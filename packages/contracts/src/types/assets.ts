@@ -20,4 +20,3 @@ export interface PipelineAsset {
   lastAssessmentDate: string;
   lastAssessmentScore: number;
 }
-

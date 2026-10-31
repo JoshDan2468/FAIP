@@ -7,24 +7,44 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-.output
-.vinxi
-.tanstack/**
-.nitro
+# Environment and Local Secrets
+.env
+.env*.local
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
 *.local
-
-# Wrangler / Cloudflare
-.wrangler/
 .dev.vars
+*.pem
+*.key
 
-# Editor directories and files
+# Always preserve example environment templates
+!.env.example
+!apps/*/.env.example
+!services/*/.env.example
+
+# Dependencies
+node_modules/
+
+# Build & Compiler Artifacts
+dist/
+dist-ssr/
+.output/
+.vinxi/
+.tanstack/**
+.nitro/
+.wrangler/
+
+# Test coverage
+coverage/
+
+# Editor & OS files
 .vscode/*
 !.vscode/extensions.json
-.idea
+.idea/
 .DS_Store
+Thumbs.db
 *.suo
 *.ntvs*
 *.njsproj

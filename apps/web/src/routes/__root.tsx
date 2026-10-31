@@ -11,6 +11,7 @@ import {
 import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { env } from "../lib/env";
 
 function NotFoundComponent() {
   return (
@@ -74,13 +75,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "FAIP — Flow Assurance Intelligence Platform" },
+      { title: env.VITE_APP_NAME },
       {
         name: "description",
         content:
           "FAIP is an AI-powered predictive engineering platform for pipeline flow assurance: hydrate risk assessment, operating scenario analysis and technical reporting.",
       },
-      { property: "og:title", content: "FAIP — Flow Assurance Intelligence Platform" },
+      { property: "og:title", content: env.VITE_APP_NAME },
       {
         property: "og:description",
         content:

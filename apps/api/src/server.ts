@@ -20,32 +20,17 @@
  */
 
 import type { PredictionRequest, PredictionResponse } from "@faip/contracts";
-
-export interface ApiConfig {
-  port: number;
-  databaseUrl: string;
-  frontendOrigin: string;
-  inferenceServiceUrl: string;
-}
-
-export function loadApiConfig(): ApiConfig {
-  return {
-    port: Number(process.env.PORT || 4000),
-    databaseUrl: process.env.DATABASE_URL || "",
-    frontendOrigin: process.env.FRONTEND_ORIGIN || "http://localhost:5173",
-    inferenceServiceUrl: process.env.INFERENCE_SERVICE_URL || "http://localhost:8000",
-  };
-}
+import { serverEnv, type ServerEnv } from "./config/env";
 
 export async function proxyInferencePrediction(
   request: PredictionRequest,
-  config: ApiConfig,
+  env: ServerEnv = serverEnv,
 ): Promise<PredictionResponse> {
-  const response = await fetch(`${config.inferenceServiceUrl}/predict`, {
+  const response = await fetch(`${env.INFERENCE_SERVICE_URL}/predict`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${process.env.INTERNAL_SERVICE_KEY || "dev-internal-key"}`,
+      Authorization: `Bearer ${env.INTERNAL_SERVICE_KEY}`,
     },
     body: JSON.stringify(request),
   });
@@ -57,3 +42,4 @@ export async function proxyInferencePrediction(
   return (await response.json()) as PredictionResponse;
 }
 
+export { serverEnv };
