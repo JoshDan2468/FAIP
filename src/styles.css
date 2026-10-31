@@ -1,0 +1,190 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * FAIP design system.
+ * Brand: deep navy #071827, dark slate #142B3D, technical teal #00A6A6.
+ * Light-first enterprise engineering aesthetic: white/off-white/slate surfaces,
+ * navy text, teal used sparingly for precision accents and data emphasis.
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+
+  /* FAIP brand scale */
+  --color-navy: var(--brand-navy);
+  --color-navy-deep: var(--brand-navy-deep);
+  --color-slate-deep: var(--brand-slate);
+  --color-teal: var(--brand-teal);
+  --color-teal-strong: var(--brand-teal-strong);
+  --color-teal-soft: var(--brand-teal-soft);
+  --color-surface-alt: var(--surface-alt);
+  --color-hairline: var(--hairline);
+  --color-risk-low: var(--risk-low);
+  --color-risk-medium: var(--risk-medium);
+  --color-risk-high: var(--risk-high);
+  --color-risk-critical: var(--risk-critical);
+
+  --font-sans: "IBM Plex Sans", "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+:root {
+  --radius: 0.5rem;
+
+  /* Brand values */
+  --brand-navy: oklch(0.176 0.033 236.5); /* #071827 */
+  --brand-navy-deep: oklch(0.128 0.027 236.9); /* deeper hero base */
+  --brand-slate: oklch(0.27 0.038 235.2); /* #142B3D */
+  --brand-teal: oklch(0.657 0.112 194.8); /* #00A6A6 */
+  --brand-teal-strong: oklch(0.56 0.105 197);
+  --brand-teal-soft: oklch(0.94 0.03 195);
+  --surface-alt: oklch(0.981 0.003 228.8); /* #F7F9FA */
+  --hairline: oklch(0.93 0.008 235);
+  --risk-low: oklch(0.63 0.13 155);
+  --risk-medium: oklch(0.75 0.14 80);
+  --risk-high: oklch(0.65 0.19 45);
+  --risk-critical: oklch(0.58 0.22 25);
+
+  /* Semantic tokens (light) */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.176 0.033 236.5);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.176 0.033 236.5);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.176 0.033 236.5);
+  --primary: oklch(0.176 0.033 236.5);
+  --primary-foreground: oklch(0.985 0.002 228.8);
+  --secondary: oklch(0.965 0.005 232);
+  --secondary-foreground: oklch(0.27 0.038 235.2);
+  --muted: oklch(0.965 0.005 232);
+  --muted-foreground: oklch(0.5 0.028 235);
+  --accent: oklch(0.657 0.112 194.8);
+  --accent-foreground: oklch(0.985 0.002 228.8);
+  --destructive: oklch(0.58 0.22 25);
+  --destructive-foreground: oklch(0.985 0.002 228.8);
+  --border: oklch(0.93 0.008 235);
+  --input: oklch(0.91 0.01 235);
+  --ring: oklch(0.657 0.112 194.8);
+}
+
+.dark {
+  --background: oklch(0.176 0.033 236.5);
+  --foreground: oklch(0.985 0.002 228.8);
+  --card: oklch(0.23 0.036 235);
+  --card-foreground: oklch(0.985 0.002 228.8);
+  --popover: oklch(0.23 0.036 235);
+  --popover-foreground: oklch(0.985 0.002 228.8);
+  --primary: oklch(0.985 0.002 228.8);
+  --primary-foreground: oklch(0.176 0.033 236.5);
+  --secondary: oklch(0.3 0.04 235);
+  --secondary-foreground: oklch(0.985 0.002 228.8);
+  --muted: oklch(0.3 0.04 235);
+  --muted-foreground: oklch(0.72 0.02 235);
+  --accent: oklch(0.657 0.112 194.8);
+  --accent-foreground: oklch(0.176 0.033 236.5);
+  --destructive: oklch(0.65 0.2 25);
+  --destructive-foreground: oklch(0.985 0.002 228.8);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.657 0.112 194.8);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Subtle entrance animations for the landing page */
+@keyframes faip-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@utility animate-fade-up {
+  animation: faip-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Slow ambient drift used on the hero imagery (image fallback for video) */
+@keyframes faip-drift {
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.08) translate3d(-1.2%, -0.8%, 0);
+  }
+}
+
+@utility animate-hero-drift {
+  animation: faip-drift 26s ease-in-out infinite alternate;
+}
+
+@utility delay-100 {
+  animation-delay: 100ms;
+}
+@utility delay-200 {
+  animation-delay: 200ms;
+}
+@utility delay-300 {
+  animation-delay: 300ms;
+}
+
+/* Fine grid texture used on light technical sections */
+@utility grid-texture {
+  background-image:
+    linear-gradient(to right, var(--hairline) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--hairline) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
