@@ -7,31 +7,12 @@
  * later; its exports are the seam to swap.
  */
 
-export type FaipRole = "individual-engineer" | "researcher" | "organisation";
+export type { FaipRole, FaipPlanChoice } from "@faip/contracts";
+import type { FaipRole, FaipPlanChoice, FaipUser as BaseFaipUser } from "@faip/contracts";
 
-export interface FaipPlanChoice {
-  plan: "Free" | "Professional Team" | "Enterprise";
-  billing: "monthly" | "annual";
-  seats: number;
-}
-
-export interface FaipUser {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
+export interface FaipUser extends BaseFaipUser {
   /** Demo only — never do this in production. */
   password: string;
-  role: FaipRole;
-  jobTitle?: string;
-  organisation?: string;
-  usage?: string[];
-  workspaceName?: string;
-  teamSize?: number;
-  companyName?: string;
-  plan?: FaipPlanChoice | null;
-  onboarded?: boolean;
-  createdAt: string;
 }
 
 const USERS_KEY = "faip.mock.users";

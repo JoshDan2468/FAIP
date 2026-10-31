@@ -1,53 +1,17 @@
 /**
  * Demonstration data for the FAIP engineering workspace.
  *
- * The project brief specifies a frontend-first prototype with fictional
- * assets, assessments and reports clearly labelled as demonstration data.
- * A real backend replaces this module later.
+ * Types are imported and re-exported from the shared contracts package.
  */
 
-export type RiskLevel = "Low" | "Medium" | "High";
-
-export type AssetStatus = "Operational" | "Monitored" | "Shutdown planned";
-
-export interface PipelineAsset {
-  id: string;
-  name: string;
-  field: string;
-  region: string;
-  diameterIn: number;
-  lengthKm: number;
-  service: string;
-  waterDepthM: number;
-  seabedTempC: number;
-  insulation: string;
-  /** Current margin to the hydrate formation curve, °C. */
-  hydrateMarginC: number;
-  status: AssetStatus;
-  riskLevel: RiskLevel;
-  lastAssessmentDate: string;
-  lastAssessmentScore: number;
-}
-
-export interface AssessmentRecord {
-  id: string;
-  assetId: string;
-  assetName: string;
-  createdAt: string;
-  scenario: string;
-  score: number;
-  classification: RiskLevel;
-  engineer: string;
-  note: string;
-}
-
-export interface ActivityItem {
-  id: string;
-  time: string;
-  actor: string;
-  action: string;
-  detail: string;
-}
+export type {
+  RiskLevel,
+  AssetStatus,
+  PipelineAsset,
+  AssessmentRecord,
+  ActivityItem,
+} from "@faip/contracts";
+import type { PipelineAsset, AssessmentRecord, ActivityItem, RiskLevel } from "@faip/contracts";
 
 export const DEMO_ASSETS: PipelineAsset[] = [
   {
@@ -262,6 +226,7 @@ export const DEMO_ACTIVITY: ActivityItem[] = [
 ];
 
 export function riskLevelFromScore(score: number): RiskLevel {
+  if (score >= 80) return "Critical";
   if (score >= 65) return "High";
   if (score >= 40) return "Medium";
   return "Low";
@@ -269,7 +234,7 @@ export function riskLevelFromScore(score: number): RiskLevel {
 
 /** Hand-rolled SVG risk distribution, SSR-safe by design. */
 export function riskSummary(assets: PipelineAsset[]) {
-  const summary: Record<RiskLevel, number> = { Low: 0, Medium: 0, High: 0 };
+  const summary: Record<RiskLevel, number> = { Low: 0, Medium: 0, High: 0, Critical: 0 };
   for (const asset of assets) summary[asset.riskLevel] += 1;
   return summary;
 }
