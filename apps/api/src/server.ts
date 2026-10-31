@@ -56,3 +56,4 @@ export async function proxyInferencePrediction(
 
   return (await response.json()) as PredictionResponse;
 }
+

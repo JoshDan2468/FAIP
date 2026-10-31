@@ -22,3 +22,4 @@ export interface SubscriptionDetails {
   currentPeriodStart?: string;
   currentPeriodEnd?: string;
 }
+

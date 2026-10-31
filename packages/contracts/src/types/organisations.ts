@@ -23,3 +23,4 @@ export interface OrganisationMember {
   joinedAt: string;
   status: "active" | "invited" | "suspended";
 }
+

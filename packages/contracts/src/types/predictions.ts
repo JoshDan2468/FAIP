@@ -35,3 +35,4 @@ export interface PredictionResponse {
   isDemonstration: boolean;
   warnings?: string[];
 }
+
