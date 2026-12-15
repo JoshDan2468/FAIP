@@ -9,8 +9,8 @@ type ServerEntry = {
 
 type WorkerEnv = { API_INTERNAL_URL?: string };
 
-export async function proxyApi(request: Request, env: WorkerEnv): Promise<Response> {
-  const origin = env.API_INTERNAL_URL;
+export async function proxyApi(request: Request, env?: WorkerEnv): Promise<Response> {
+  const origin = env?.API_INTERNAL_URL ?? process.env["API_INTERNAL_URL"];
   if (!origin) return new Response("API service unavailable", { status: 503 });
   let target: URL;
   try {

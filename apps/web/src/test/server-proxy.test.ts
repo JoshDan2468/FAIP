@@ -25,6 +25,26 @@ describe("same-origin API edge proxy", () => {
     expect(response.status).toBe(200);
   });
 
+  it("uses the Node process environment when the hosting adapter provides no env object", async () => {
+    const originalOrigin = process.env["API_INTERNAL_URL"];
+    process.env["API_INTERNAL_URL"] = "https://faip-api.onrender.com";
+    const fetchMock = vi.fn(async () => new Response("ok", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    try {
+      const response = await proxyApi(new Request("https://faip.example.com/api/v1/health/ready"));
+      expect(response.status).toBe(200);
+      expect(fetchMock).toHaveBeenCalledOnce();
+      expect(fetchMock.mock.calls[0]?.[0]).toBeInstanceOf(Request);
+      expect((fetchMock.mock.calls[0]?.[0] as Request).url).toBe(
+        "https://faip-api.onrender.com/api/v1/health/ready",
+      );
+    } finally {
+      if (originalOrigin === undefined) delete process.env["API_INTERNAL_URL"];
+      else process.env["API_INTERNAL_URL"] = originalOrigin;
+    }
+  });
+
   it("fails closed for missing or unsafe upstream origins", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
