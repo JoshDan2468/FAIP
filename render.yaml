@@ -19,22 +19,26 @@ services:
         value: "false"
       - key: LOG_LEVEL
         value: info
+      - key: DATABASE_POOL_MAX
+        value: "5"
+      - key: ALLOW_LOCAL_MIGRATIONS
+        value: "false"
       - key: DATABASE_URL
         sync: false
       - key: AUTH_DATABASE_URL
         sync: false
       - key: AUTH_BASE_URL
-        sync: false
+        value: https://faip-indol.vercel.app
       - key: FRONTEND_ORIGIN
-        sync: false
+        value: https://faip-indol.vercel.app
       - key: BETTER_AUTH_SECRET
-        sync: false
+        generateValue: true
       - key: SMTP_HOST
-        sync: false
+        value: in-v3.mailjet.com
       - key: SMTP_PORT
-        sync: false
+        value: "2525"
       - key: SMTP_SECURE
-        value: "true"
+        value: "false"
       - key: SMTP_USER
         sync: false
       - key: SMTP_PASSWORD

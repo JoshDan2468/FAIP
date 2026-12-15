@@ -165,9 +165,11 @@ BEGIN
    CASE WHEN TG_TABLE_NAME='engineering_projects' THEN 'engineering_project' ELSE 'pipeline_asset' END,NEW.id,'{"outcome":"success"}');
  RETURN NEW;
 END $$;
+GRANT faip_org_policy TO CURRENT_USER;
 GRANT CREATE ON SCHEMA public TO faip_org_policy;
 ALTER FUNCTION public.faip_engineering_revision() OWNER TO faip_org_policy;
 REVOKE CREATE ON SCHEMA public FROM faip_org_policy;
+REVOKE faip_org_policy FROM CURRENT_USER;
 REVOKE ALL ON FUNCTION public.faip_engineering_revision(),public.faip_engineering_guard() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.faip_engineering_guard() TO faip_runtime;
 CREATE TRIGGER engineering_project_revision AFTER INSERT OR UPDATE ON public.engineering_projects FOR EACH ROW EXECUTE FUNCTION public.faip_engineering_revision();

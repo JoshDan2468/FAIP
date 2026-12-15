@@ -1,4 +1,6 @@
 -- Financial observations and consent limits do not confer tenant authority.
+GRANT faip_billing TO CURRENT_USER;
+ALTER FUNCTION public.faip_sandbox_apply(jsonb) OWNER TO CURRENT_USER;
 CREATE OR REPLACE FUNCTION public.faip_sandbox_apply(p jsonb) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE a public.sandbox_billing_accounts; op public.sandbox_billing_operations; org uuid; qty integer=(p->>'seats')::integer; ending timestamptz=(p->>'periodEnd')::timestamptz; starting timestamptz=(p->>'periodStart')::timestamptz; newstatus text; oldtx public.sandbox_billing_transactions; occupied integer;
 BEGIN
@@ -75,13 +77,19 @@ BEGIN
  UPDATE public.sandbox_billing_operations SET reason_code='PRORATION_CONFIRMATION_REQUIRED' WHERE id=p_id AND lease_id=p_lease AND state='failed';
 END $$;
 --> statement-breakpoint
+GRANT CREATE ON SCHEMA public TO faip_billing;
+GRANT faip_billing TO CURRENT_USER;
 ALTER FUNCTION public.faip_sandbox_quote_rejected(uuid,uuid) OWNER TO faip_billing;
+REVOKE CREATE ON SCHEMA public FROM faip_billing;
+REVOKE faip_billing FROM CURRENT_USER;
 --> statement-breakpoint
 REVOKE ALL ON FUNCTION public.faip_sandbox_quote_rejected(uuid,uuid) FROM PUBLIC;
 --> statement-breakpoint
 GRANT EXECUTE ON FUNCTION public.faip_sandbox_quote_rejected(uuid,uuid) TO faip_payments;
 
 --> statement-breakpoint
+GRANT faip_billing TO CURRENT_USER;
+ALTER FUNCTION public.faip_sandbox_request(uuid,text,text,integer,integer,uuid,integer) OWNER TO CURRENT_USER;
 CREATE OR REPLACE FUNCTION public.faip_sandbox_request(p_org uuid,p_kind text,p_interval text,p_seats integer,p_version integer,p_request uuid,p_max integer DEFAULT NULL) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE a public.sandbox_billing_accounts; op public.sandbox_billing_operations; actor uuid=nullif(current_setting('app.user_id',true),'')::uuid; result uuid; sub public.organisation_subscriptions; occupied integer;
 BEGIN
@@ -117,3 +125,9 @@ BEGIN
  INSERT INTO public.audit_events(scope,actor_user_id,organisation_id,action,target_type,target_id) VALUES('organisation',actor,p_org,'billing.command_requested','billing_operation',result);
  RETURN result;
 END $$;
+GRANT CREATE ON SCHEMA public TO faip_billing;
+GRANT faip_billing TO CURRENT_USER;
+ALTER FUNCTION public.faip_sandbox_apply(jsonb) OWNER TO faip_billing;
+ALTER FUNCTION public.faip_sandbox_request(uuid,text,text,integer,integer,uuid,integer) OWNER TO faip_billing;
+REVOKE CREATE ON SCHEMA public FROM faip_billing;
+REVOKE faip_billing FROM CURRENT_USER;

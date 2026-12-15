@@ -31,7 +31,9 @@ describe("environment and migration guards", () => {
     expect(() =>
       validateServerEnv({ ...production, AUTH_BASE_URL: "https://other.test" }),
     ).toThrow();
-    expect(() => validateServerEnv({ ...production, SMTP_SECURE: "false" })).toThrow();
+    expect(
+      validateServerEnv({ ...production, SMTP_PORT: "2525", SMTP_SECURE: "false" }).SMTP_SECURE,
+    ).toBe(false);
     expect(() => validateServerEnv({ ...production, SMTP_PASSWORD: undefined })).toThrow();
     expect(() => validateServerEnv({ ...production, MAIL_FROM: "no-reply@faip.example" })).toThrow();
   });

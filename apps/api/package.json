@@ -14,7 +14,7 @@
     "test:integration": "vitest run src/tests/database.integration.test.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --import tsx src/database/migrate-cli.ts",
-    "db:render-beta:init": "node --import tsx src/database/render-beta-init.ts",
+    "db:neon:init": "node --import tsx src/database/neon-init.ts",
     "db:local-user": "node --import tsx src/database/local-user.ts",
     "pretest:integration": "npm run build",
     "lint": "eslint src",

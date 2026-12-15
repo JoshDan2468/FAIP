@@ -40,12 +40,21 @@ GRANT UPDATE(workspace_kind,organisation_size,website,registration_number,email_
 --> statement-breakpoint
 -- A completed profile is required for tenant operations. Invitation acceptance
 -- and the user's own workspace list remain available during onboarding.
+GRANT faip_org_policy TO CURRENT_USER;
+ALTER FUNCTION public.faip_organisation_role(uuid) OWNER TO CURRENT_USER;
 CREATE OR REPLACE FUNCTION public.faip_organisation_role(p_org uuid) RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$
  SELECT m.role::text FROM public.organisation_memberships m JOIN public.users u ON u.id=m.user_id JOIN public.organisations o ON o.id=m.organisation_id
  WHERE m.organisation_id=p_org AND p_org=nullif(current_setting('app.organisation_id',true),'')::uuid
  AND m.user_id=nullif(current_setting('app.user_id',true),'')::uuid AND m.status='active' AND u.status='active' AND u.email_verified_at IS NOT NULL AND NOT u.onboarding_required AND o.status='active'
 $$;
+GRANT CREATE ON SCHEMA public TO faip_org_policy;
+GRANT faip_org_policy TO CURRENT_USER;
+ALTER FUNCTION public.faip_organisation_role(uuid) OWNER TO faip_org_policy;
+REVOKE CREATE ON SCHEMA public FROM faip_org_policy;
+REVOKE faip_org_policy FROM CURRENT_USER;
 --> statement-breakpoint
+GRANT faip_org_policy TO CURRENT_USER;
+ALTER FUNCTION public.faip_create_organisation(text,text,text,text) OWNER TO CURRENT_USER;
 CREATE OR REPLACE FUNCTION public.faip_create_organisation(p_name text,p_industry text,p_country text,p_description text) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE actor uuid:=nullif(current_setting('app.user_id',true),'')::uuid; result uuid;
 BEGIN
@@ -56,6 +65,11 @@ BEGIN
  INSERT INTO public.audit_events(scope,actor_user_id,organisation_id,action,target_type,target_id) VALUES('organisation',actor,result,'organisation.created','organisation',result);
  RETURN result;
 END $$;
+GRANT CREATE ON SCHEMA public TO faip_org_policy;
+GRANT faip_org_policy TO CURRENT_USER;
+ALTER FUNCTION public.faip_create_organisation(text,text,text,text) OWNER TO faip_org_policy;
+REVOKE CREATE ON SCHEMA public FROM faip_org_policy;
+REVOKE faip_org_policy FROM CURRENT_USER;
 --> statement-breakpoint
 CREATE FUNCTION public.faip_create_workspace(p_name text,p_industry text,p_country text,p_kind text,p_size text,p_website text,p_registration text,p_domain text) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE result uuid;
@@ -68,11 +82,13 @@ BEGIN
  RETURN result;
 END $$;
 --> statement-breakpoint
+GRANT faip_org_policy TO CURRENT_USER;
 GRANT CREATE ON SCHEMA public TO faip_org_policy;
 --> statement-breakpoint
 ALTER FUNCTION public.faip_create_workspace(text,text,text,text,text,text,text,text) OWNER TO faip_org_policy;
 --> statement-breakpoint
 REVOKE CREATE ON SCHEMA public FROM faip_org_policy;
+REVOKE faip_org_policy FROM CURRENT_USER;
 --> statement-breakpoint
 REVOKE ALL ON FUNCTION public.faip_create_workspace(text,text,text,text,text,text,text,text) FROM PUBLIC;
 --> statement-breakpoint
@@ -85,11 +101,13 @@ CREATE FUNCTION public.faip_my_workspaces(p_limit integer,p_after uuid) RETURNS 
  AND (p_after IS NULL OR o.id>p_after) ORDER BY o.id LIMIT least(101,greatest(1,p_limit))
 $$;
 --> statement-breakpoint
+GRANT faip_org_policy TO CURRENT_USER;
 GRANT CREATE ON SCHEMA public TO faip_org_policy;
 --> statement-breakpoint
 ALTER FUNCTION public.faip_my_workspaces(integer,uuid) OWNER TO faip_org_policy;
 --> statement-breakpoint
 REVOKE CREATE ON SCHEMA public FROM faip_org_policy;
+REVOKE faip_org_policy FROM CURRENT_USER;
 --> statement-breakpoint
 REVOKE ALL ON FUNCTION public.faip_my_workspaces(integer,uuid) FROM PUBLIC;
 --> statement-breakpoint
@@ -110,11 +128,13 @@ BEGIN
  INSERT INTO public.audit_events(scope,actor_user_id,organisation_id,action,target_type,target_id) VALUES('organisation',actor,p_org,'member.left','membership',current_member.id);
 END $$;
 --> statement-breakpoint
+GRANT faip_org_policy TO CURRENT_USER;
 GRANT CREATE ON SCHEMA public TO faip_org_policy;
 --> statement-breakpoint
 ALTER FUNCTION public.faip_leave_organisation(uuid) OWNER TO faip_org_policy;
 --> statement-breakpoint
 REVOKE CREATE ON SCHEMA public FROM faip_org_policy;
+REVOKE faip_org_policy FROM CURRENT_USER;
 --> statement-breakpoint
 REVOKE ALL ON FUNCTION public.faip_leave_organisation(uuid) FROM PUBLIC;
 --> statement-breakpoint

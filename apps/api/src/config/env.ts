@@ -110,11 +110,14 @@ export const serverEnvSchema = z
         });
       if (env.AUTH_BASE_URL && !env.AUTH_BASE_URL.startsWith("https://"))
         ctx.addIssue({ code: "custom", path: ["AUTH_BASE_URL"], message: "HTTPS required" });
-      if (!env.SMTP_SECURE || env.MAIL_FROM.endsWith(".example"))
+      // With authenticated SMTP, createMailer requires STARTTLS whenever
+      // implicit TLS is disabled. This supports Render Free's allowed 2525
+      // SMTP port while still rejecting plaintext mail transport.
+      if (env.MAIL_FROM.endsWith(".example"))
         ctx.addIssue({
           code: "custom",
           path: ["SMTP_HOST"],
-          message: "Verified TLS mail delivery required",
+          message: "A verified sender address is required",
         });
       if (!env.SMTP_USER || !env.SMTP_PASSWORD)
         ctx.addIssue({ code: "custom", path: ["SMTP_USER"], message: "Authenticated SMTP delivery required" });

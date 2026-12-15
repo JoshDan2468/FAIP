@@ -1,5 +1,6 @@
 DO $$ BEGIN
  IF NOT EXISTS(SELECT FROM pg_roles WHERE rolname='faip_payments') THEN CREATE ROLE faip_payments NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS; END IF;
+ REVOKE faip_payments FROM CURRENT_USER;
  IF EXISTS(SELECT FROM pg_roles WHERE rolname='faip_payments' AND (rolsuper OR rolbypassrls OR rolcanlogin OR rolinherit OR rolcreatedb OR rolcreaterole OR rolreplication)) OR EXISTS(SELECT FROM pg_auth_members WHERE member=(SELECT oid FROM pg_roles WHERE rolname='faip_payments')) OR EXISTS(SELECT FROM pg_class WHERE relowner=(SELECT oid FROM pg_roles WHERE rolname='faip_payments')) THEN RAISE EXCEPTION 'Unsafe payments role'; END IF;
 END $$;
 --> statement-breakpoint
@@ -38,6 +39,8 @@ CREATE POLICY billing_factor_proof ON public.auth_two_factors FOR SELECT TO faip
 CREATE POLICY sandbox_service_audit ON public.audit_events FOR INSERT TO faip_billing WITH CHECK(scope='organisation' AND (actor_user_id IS NULL OR (actor_user_id=nullif(current_setting('app.user_id',true),'')::uuid AND action='billing.command_requested')) AND action LIKE 'billing.%' AND target_type IN('billing_operation','billing_transaction','billing_account'));
 --> statement-breakpoint
 -- Preserve history: supersede the Phase7A function with a managed-account guard.
+GRANT faip_billing TO CURRENT_USER;
+ALTER FUNCTION public.faip_configure_subscription(uuid,uuid,integer,integer,boolean) OWNER TO CURRENT_USER;
 ALTER FUNCTION public.faip_configure_subscription(uuid,uuid,integer,integer,boolean) RENAME TO faip_configure_subscription_7a;
 REVOKE ALL ON FUNCTION public.faip_configure_subscription_7a(uuid,uuid,integer,integer,boolean) FROM faip_runtime;
 CREATE FUNCTION public.faip_configure_subscription(p_org uuid,p_plan uuid,p_seats integer,p_expected integer,p_cancel boolean DEFAULT false) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
@@ -208,7 +211,9 @@ END $$;
 --> statement-breakpoint
 -- Function ownership and callable surfaces are explicit; worker never owns tables.
 GRANT CREATE ON SCHEMA public TO faip_billing;
+GRANT faip_billing TO CURRENT_USER;
 ALTER FUNCTION public.faip_configure_subscription(uuid,uuid,integer,integer,boolean) OWNER TO faip_billing;
+ALTER FUNCTION public.faip_configure_subscription_7a(uuid,uuid,integer,integer,boolean) OWNER TO faip_billing;
 ALTER FUNCTION public.faip_sandbox_request(uuid,text,text,integer,integer,uuid,integer) OWNER TO faip_billing;
 ALTER FUNCTION public.faip_sandbox_ingest(text,text,text,text,timestamptz) OWNER TO faip_billing;
 ALTER FUNCTION public.faip_sandbox_claim(text,text,uuid) OWNER TO faip_billing;
@@ -218,6 +223,7 @@ ALTER FUNCTION public.faip_sandbox_apply(jsonb) OWNER TO faip_billing;
 ALTER FUNCTION public.faip_sandbox_observe(jsonb) OWNER TO faip_billing;
 ALTER FUNCTION public.faip_sandbox_seat_ceiling() OWNER TO faip_billing;
 REVOKE CREATE ON SCHEMA public FROM faip_billing;
+REVOKE faip_billing FROM CURRENT_USER;
 REVOKE ALL ON FUNCTION public.faip_configure_subscription(uuid,uuid,integer,integer,boolean),public.faip_sandbox_request(uuid,text,text,integer,integer,uuid,integer),public.faip_sandbox_ingest(text,text,text,text,timestamptz),public.faip_sandbox_claim(text,text,uuid),public.faip_sandbox_finish(uuid,uuid,text,text,text),public.faip_sandbox_event_result(text,uuid,boolean,text),public.faip_sandbox_apply(jsonb),public.faip_sandbox_observe(jsonb),public.faip_sandbox_seat_ceiling() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.faip_configure_subscription(uuid,uuid,integer,integer,boolean),public.faip_sandbox_request(uuid,text,text,integer,integer,uuid,integer) TO faip_runtime;
 GRANT EXECUTE ON FUNCTION public.faip_sandbox_ingest(text,text,text,text,timestamptz),public.faip_sandbox_claim(text,text,uuid),public.faip_sandbox_finish(uuid,uuid,text,text,text),public.faip_sandbox_event_result(text,uuid,boolean,text),public.faip_sandbox_apply(jsonb),public.faip_sandbox_observe(jsonb) TO faip_payments;
@@ -226,8 +232,10 @@ CREATE FUNCTION public.faip_sandbox_expire_leases() RETURNS void LANGUAGE sql SE
  UPDATE public.sandbox_billing_operations SET state='unknown',reason_code='INTERRUPTED_COMMAND' WHERE state='submitting' AND lease_until<clock_timestamp()
 $$;
 GRANT CREATE ON SCHEMA public TO faip_billing;
+GRANT faip_billing TO CURRENT_USER;
 ALTER FUNCTION public.faip_sandbox_expire_leases() OWNER TO faip_billing;
 REVOKE CREATE ON SCHEMA public FROM faip_billing;
+REVOKE faip_billing FROM CURRENT_USER;
 REVOKE ALL ON FUNCTION public.faip_sandbox_expire_leases() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.faip_sandbox_expire_leases() TO faip_payments;
 --> statement-breakpoint
@@ -236,8 +244,10 @@ CREATE FUNCTION public.faip_sandbox_reconcile_receipt(p_org uuid,p_ok boolean) R
  SELECT 'organisation',NULL,organisation_id,'billing.reconciled','billing_account',id,jsonb_build_object('outcome',CASE WHEN p_ok THEN 'success' ELSE 'denied' END,'reasonCode',CASE WHEN p_ok THEN 'VERIFIED' ELSE 'RECONCILIATION_DEFERRED' END) FROM public.sandbox_billing_accounts WHERE organisation_id=p_org
 $$;
 GRANT CREATE ON SCHEMA public TO faip_billing;
+GRANT faip_billing TO CURRENT_USER;
 ALTER FUNCTION public.faip_sandbox_reconcile_receipt(uuid,boolean) OWNER TO faip_billing;
 REVOKE CREATE ON SCHEMA public FROM faip_billing;
+REVOKE faip_billing FROM CURRENT_USER;
 REVOKE ALL ON FUNCTION public.faip_sandbox_reconcile_receipt(uuid,boolean) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.faip_sandbox_reconcile_receipt(uuid,boolean) TO faip_payments;
 --> statement-breakpoint
@@ -258,8 +268,10 @@ BEGIN
  END IF;
 END $$;
 GRANT CREATE ON SCHEMA public TO faip_billing;
+GRANT faip_billing TO CURRENT_USER;
 ALTER FUNCTION public.faip_sandbox_checkout_outcome(uuid,text,text) OWNER TO faip_billing;
 REVOKE CREATE ON SCHEMA public FROM faip_billing;
+REVOKE faip_billing FROM CURRENT_USER;
 REVOKE ALL ON FUNCTION public.faip_sandbox_checkout_outcome(uuid,text,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.faip_sandbox_checkout_outcome(uuid,text,text) TO faip_payments;
 

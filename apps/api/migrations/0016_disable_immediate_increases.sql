@@ -1,4 +1,6 @@
 -- No provider atomic price cap has been established; fail closed.
+GRANT faip_billing TO CURRENT_USER;
+ALTER FUNCTION public.faip_sandbox_request(uuid,text,text,integer,integer,uuid,integer) OWNER TO CURRENT_USER;
 CREATE OR REPLACE FUNCTION public.faip_sandbox_request(p_org uuid,p_kind text,p_interval text,p_seats integer,p_version integer,p_request uuid,p_max integer DEFAULT NULL) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE a public.sandbox_billing_accounts; op public.sandbox_billing_operations; actor uuid=nullif(current_setting('app.user_id',true),'')::uuid; result uuid; sub public.organisation_subscriptions; occupied integer;
 BEGIN
@@ -37,6 +39,11 @@ BEGIN
 END $$;
 
 --> statement-breakpoint
+GRANT CREATE ON SCHEMA public TO faip_billing;
+GRANT faip_billing TO CURRENT_USER;
+ALTER FUNCTION public.faip_sandbox_request(uuid,text,text,integer,integer,uuid,integer) OWNER TO faip_billing;
+REVOKE CREATE ON SCHEMA public FROM faip_billing;
+REVOKE faip_billing FROM CURRENT_USER;
 -- Only a leased, queued legacy increase may be retired. No mutation/retry of unknown charges.
 CREATE FUNCTION public.faip_sandbox_block_increase(p_id uuid,p_lease uuid) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE op public.sandbox_billing_operations;
@@ -51,7 +58,11 @@ BEGIN
  VALUES('organisation',NULL,op.organisation_id,'billing.increase_disabled','billing_operation',p_id,jsonb_build_object('reasonCode','IMMEDIATE_SEAT_INCREASE_DISABLED'));
 END $$;
 --> statement-breakpoint
+GRANT CREATE ON SCHEMA public TO faip_billing;
+GRANT faip_billing TO CURRENT_USER;
 ALTER FUNCTION public.faip_sandbox_block_increase(uuid,uuid) OWNER TO faip_billing;
+REVOKE CREATE ON SCHEMA public FROM faip_billing;
+REVOKE faip_billing FROM CURRENT_USER;
 --> statement-breakpoint
 REVOKE ALL ON FUNCTION public.faip_sandbox_block_increase(uuid,uuid) FROM PUBLIC;
 --> statement-breakpoint

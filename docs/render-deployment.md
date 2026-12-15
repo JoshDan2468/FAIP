@@ -1,60 +1,66 @@
-# Render deployment
+# Render and Neon beta deployment
 
-The root [`render.yaml`](../render.yaml) defines a free Render Node web service for the API. In Render, create a Blueprint from the GitHub repository `JoshDan2468/flowassurance_v2` and choose the free instance plan. The service builds from the repository root so npm workspaces and `packages/contracts` are available. The Blueprint keeps `BILLING_ENABLED=false` and `INFERENCE_DEMO_ENABLED=false`.
+The root [`render.yaml`](../render.yaml) defines a free Render Node web service for the API. The service builds from the repository root so npm workspaces and `packages/contracts` are available. `BILLING_ENABLED` and `INFERENCE_DEMO_ENABLED` remain `false`.
 
-## Required production configuration
+The database for this deployment is the existing Neon project `Flow_assurance`, production branch, database `neondb`, not the existing Render `faip-beta-db`. The Render database is left untouched. All 25 checked-in migrations have been applied and verified, and the API uses separate restricted `faip_runtime` and `faip_auth` logins. Their pooled URLs are in ignored local file `apps/api/.env.neon-secrets.local`. A Neon owner/admin connection is used only by the one-time initialization command; it must never be configured on the Render web service.
 
-Set these Blueprint prompted environment values in Render:
+## Neon database initialization
 
-- `DATABASE_URL`: PostgreSQL URL for the restricted `faip_runtime` application login.
-- `AUTH_DATABASE_URL`: PostgreSQL URL for the separate restricted `faip_auth` login. It can point to the same database as `DATABASE_URL`, but must use a different login.
-- `AUTH_BASE_URL` and `FRONTEND_ORIGIN`: set both to the exact public HTTPS origin of the frontend. The web Cloudflare Worker forwards `/api/*` to the Render API using its server-only `API_INTERNAL_URL`, so browser auth, secure cookies and CORS retain the existing single-origin design.
-- `BETTER_AUTH_SECRET`: a new random secret with at least 32 characters.
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `MAIL_FROM`: authenticated TLS SMTP credentials and a sender address verified by that provider.
+For a fresh environment, create a Neon project and database for FAIP, then use its **direct** TLS connection string for initialization (hostname has no `-pooler` suffix and query includes `sslmode=require`). For this beta, initialization is complete. The initialization procedure:
 
-Do not use the local values in `apps/api/.env.example`. Do not expose migration credentials (`DATABASE_MIGRATION_URL`) as service environment variables. Apply the reviewed SQL migrations using a separate operator connection before the service starts; the readiness endpoint checks database access and migrations are not run at startup.
+1. Verifies the URL is a Neon direct endpoint, TLS is required, and `FAIP_CLOUD_DATABASE_CONFIRM` exactly equals `faip-neon-beta`.
+2. Requires the connected operator to be a Neon administrator or database role with role-creation privilege.
+3. Applies every checked-in Drizzle migration under a session advisory lock.
+4. Creates new random login roles, refuses to overwrite existing roles, grants each only its matching FAIP restricted role, and verifies their role attributes.
+5. Writes pooled `DATABASE_URL` and `AUTH_DATABASE_URL` values to ignored file `apps/api/.env.neon-secrets.local`; it never prints connection URLs or passwords.
 
-The health check is `/api/v1/health/ready`. Render supplies `PORT`; the service binds to `0.0.0.0`. Billing and the internal model demo remain disabled.
+Run from `apps/api` in a private terminal. Provide `DATABASE_MIGRATION_URL` and `FAIP_CLOUD_DATABASE_CONFIRM=faip-neon-beta` to that command only, then run:
 
-## Cloud database initialization
+```sh
+npm run db:neon:init
+```
 
-The explicit initializer is restricted to a TLS Render hostname and requires the exact target acknowledgement `FAIP_CLOUD_DATABASE_CONFIRM=faip-beta-db`. It applies the checked-in Drizzle migration journal under the existing advisory lock, then creates two newly named logins (`faip_beta_runtime`, `faip_beta_auth`) with generated passwords. It refuses to replace existing roles. Each login inherits only its matching restricted role (`faip_runtime` or `faip_auth`); the script verifies both logins have no superuser, create-database, create-role, replication or RLS-bypass privileges. It writes the two connection URLs to the ignored `apps/api/.env.render-secrets.local` file and never prints them.
+The admin URL must be the direct endpoint because migrations use session advisory locks; the generated runtime URLs use Neon’s `-pooler` endpoint. Keep the generated file private, paste each URL into the matching Render environment field, then remove the local file. Do not put `DATABASE_MIGRATION_URL` on the Render service. The normal app startup does not run migrations.
 
-Run it from `apps/api` in a private terminal after setting `DATABASE_MIGRATION_URL` to the external TLS connection URL for **faip-beta-db** and setting the target acknowledgement. This is the only cloud-database operation; the existing local migration command remains loopback-only. Keep the generated file private, paste the two values into the matching Render service variables, then remove the local file. No migrations run on app startup.
+## Render configuration
 
-## Consolidated deployment sequence
+Use the `faip-api` service from the Blueprint on the Free plan, repository `JoshDan2468/FAIP`, branch `main`, and repository root as the Root Directory. The build and start commands are defined in `render.yaml`. Health check path is `/api/v1/health/ready`. Render injects `PORT`; the service binds to `0.0.0.0`.
 
-1. Push the deployment changes and `render.yaml` to the GitHub branch Render should deploy.
-2. In Render, provision the Blueprint on the free plan and set the required web service variables above. `PORT` is supplied by Render; set `HOST=0.0.0.0`, `DATABASE_POOL_MAX=5`, and leave `NODE_ENV=production`, `AUTH_PROVIDER=better-auth`, billing and inference demo disabled.
-3. From a private terminal, run the cloud initializer against the external TLS URL for `faip-beta-db`. Paste its generated `DATABASE_URL` and `AUTH_DATABASE_URL` values into Render. Never add the operator URL or migration flag to the web service.
-4. Configure the frontend's Cloudflare Worker variable `API_INTERNAL_URL` to the Render service's HTTPS URL (for example `https://faip-api.onrender.com`). The Worker serves the public frontend origin and proxies only `/api/*` to that fixed backend origin.
-5. Set `AUTH_BASE_URL` and `FRONTEND_ORIGIN` on Render to that frontend's exact public HTTPS origin. Set authenticated TLS SMTP values and a sender verified by the email provider. Generate `BETTER_AUTH_SECRET` with a cryptographically secure random generator (at least 32 characters).
-6. After migrations and all values are in place, deploy the web service and confirm `/api/v1/health/ready` is healthy through both the Render API URL and public frontend `/api/v1/health/ready`. This step publishes the service and should be performed only after approval.
+Set these values in the Render Blueprint/service configuration:
 
-| Variable                                               | Value source                                                                                                   |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `NODE_ENV`                                             | Literal `production`                                                                                           |
-| `HOST`                                                 | Literal `0.0.0.0`                                                                                              |
-| `PORT`                                                 | Injected by Render; do not enter a fixed production port                                                       |
-| `LOG_LEVEL`                                            | `info`                                                                                                         |
-| `DATABASE_POOL_MAX`                                    | `5` for the free beta database connection limit                                                                |
-| `AUTH_PROVIDER`                                        | Literal `better-auth`                                                                                          |
-| `BILLING_ENABLED`                                      | Literal `false`                                                                                                |
-| `INFERENCE_DEMO_ENABLED`                               | Literal `false`                                                                                                |
-| `DATABASE_URL`                                         | Generated restricted `faip_beta_runtime` URL from the cloud initializer                                        |
-| `AUTH_DATABASE_URL`                                    | Generated restricted `faip_beta_auth` URL from the cloud initializer                                           |
-| `AUTH_BASE_URL`, `FRONTEND_ORIGIN`                     | Same public HTTPS origin of the frontend/Cloudflare Worker                                                     |
-| `BETTER_AUTH_SECRET`                                   | Independently generated random secret, 32+ characters                                                          |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | Authenticated TLS SMTP provider credentials; port 465 for implicit TLS, or provider's documented TLS port/mode |
-| `SMTP_SECURE`                                          | `true` for implicit TLS on 465; use the code's supported TLS mode only if the provider requires another port   |
-| `MAIL_FROM`                                            | Verified sender address from the SMTP provider                                                                 |
-| `MAIL_FROM_NAME`                                       | `FAIP` or approved sender display name                                                                         |
-| Cloudflare `API_INTERNAL_URL`                          | Render API HTTPS origin; set as server-side Worker variable, never `VITE_*`                                    |
+| Variable | Value/source |
+| --- | --- |
+| `NODE_ENV` | `production` |
+| `HOST` | `0.0.0.0` |
+| `PORT` | Injected by Render; leave the existing form default if shown |
+| `LOG_LEVEL` | `info` |
+| `DATABASE_POOL_MAX` | `5` |
+| `ALLOW_LOCAL_MIGRATIONS` | `false` |
+| `AUTH_PROVIDER` | `better-auth` |
+| `DATABASE_URL` | Generated restricted runtime login URL from `apps/api/.env.neon-secrets.local` (pooled Neon host) |
+| `AUTH_DATABASE_URL` | Generated distinct restricted identity login URL from the same ignored file (pooled Neon host) |
+| `AUTH_BASE_URL` | Set in Blueprint to the current public frontend origin, `https://faip-indol.vercel.app` |
+| `FRONTEND_ORIGIN` | Set in Blueprint to the same exact public frontend origin |
+| `BETTER_AUTH_SECRET` | Blueprint asks Render to generate a fresh 256-bit secret |
+| `BILLING_ENABLED` | `false` |
+| `INFERENCE_DEMO_ENABLED` | `false` |
+| `SMTP_HOST` | Set in Blueprint to `in-v3.mailjet.com` |
+| `SMTP_PORT` | Set in Blueprint to `2525` for Mailjet STARTTLS on Render Free |
+| `SMTP_SECURE` | `false` (the API still requires authenticated STARTTLS) |
+| `SMTP_USER`, `SMTP_PASSWORD` | Fresh Mailjet SMTP credentials after rotating the values exposed in the earlier screenshot |
+| `MAIL_FROM` | Sender address verified with Mailjet |
+| `MAIL_FROM_NAME` | `FAIP` or the approved display name |
 
-The Render free service sleeps after 15 minutes without inbound traffic. A free Render Postgres database expires after 30 days; the existing `faip-beta-db` must be checked for its current plan and expiry before using it for persistent beta accounts.
+Do not use local sample credentials in `apps/api/.env.example`. The public frontend routes `/api/*` through its server-side proxy to the Render API. Set the frontend platform’s server-only `API_INTERNAL_URL` to the Render API HTTPS origin, without `/api` (for example `https://faip-api.onrender.com`). Never expose this as a `VITE_` variable. Browser auth and CORS continue to use the shared frontend origin.
 
-## Free-plan limits
+## Consolidated deployment procedure
 
-Render Free web services sleep after 15 minutes without inbound traffic and can take about a minute to wake. Render Free Postgres, where offered, expires after 30 days. For ongoing storage, use a PostgreSQL provider with a free plan that meets the app's access and backup needs, and keep a separate backup. Database role grants and the FAIP migrations still need to be applied there. The free web service is suitable for a deploy preview; it does not provide production uptime guarantees.
+1. Review and push the deployment changes and `render.yaml` to `main`.
+2. In Render, create a Blueprint instance from `JoshDan2468/FAIP` on `main`. Keep the service root directory blank (repository root), accept the `faip-api` Free web service, and use the Blueprint's build/start commands. This monorepo needs root-level `npm ci` so the workspaces are installed.
+3. In the Blueprint's initial secret prompts, securely copy the two pooled URLs from `apps/api/.env.neon-secrets.local` into `DATABASE_URL` and `AUTH_DATABASE_URL`. Enter a newly rotated Mailjet username/API key and password/secret key, and a verified sender for `MAIL_FROM`. Delete the local secrets file after entry.
+4. Set Vercel's server-only `API_INTERNAL_URL` to the HTTPS origin shown for the new Render service. Keep the Blueprint's `AUTH_BASE_URL` and `FRONTEND_ORIGIN` at the same frontend origin.
+5. Review the free plan, environment fields, and database roles. Do not click **Deploy** until you explicitly approve. After deployment, verify `/api/v1/health/ready` through Render and the public frontend `/api/v1/health/ready` proxy.
 
-See [Render's free service limits](https://render.com/docs/free) and [FAIP database setup](database-foundation.md).
+The free Render web service sleeps after inactivity; Neon’s free-plan compute and storage quotas also apply. Keep a separate database backup before beta data matters.
+
+See [Render Free limits](https://render.com/docs/free), [Neon connection pooling](https://neon.tech/docs/connect/connection-pooling), [Neon role management](https://neon.tech/docs/manage/roles), and [FAIP database setup](database-foundation.md).

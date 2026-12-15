@@ -3,11 +3,18 @@ DO $$ BEGIN
  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='faip_reporting') THEN
   CREATE ROLE faip_reporting NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
  END IF;
+ REVOKE faip_reporting FROM CURRENT_USER;
  IF EXISTS (SELECT FROM pg_roles WHERE rolname='faip_reporting' AND (rolsuper OR rolbypassrls OR rolcanlogin OR rolcreaterole OR rolcreatedb OR rolinherit OR rolreplication))
- OR EXISTS(SELECT 1 FROM pg_auth_members WHERE roleid=(SELECT oid FROM pg_roles WHERE rolname='faip_reporting') OR member=(SELECT oid FROM pg_roles WHERE rolname='faip_reporting'))
- OR EXISTS(SELECT 1 FROM pg_class WHERE relowner=(SELECT oid FROM pg_roles WHERE rolname='faip_reporting'))
- OR EXISTS(SELECT 1 FROM pg_namespace WHERE nspowner=(SELECT oid FROM pg_roles WHERE rolname='faip_reporting'))
- THEN RAISE EXCEPTION 'Unsafe reporting role'; END IF;
+ THEN RAISE EXCEPTION 'Unsafe reporting role attributes'; END IF;
+ IF EXISTS(SELECT 1 FROM pg_auth_members m WHERE
+   (m.roleid=(SELECT oid FROM pg_roles WHERE rolname='faip_reporting') AND
+    (m.member<>(SELECT oid FROM pg_roles WHERE rolname=current_user) OR NOT(m.admin_option AND NOT m.inherit_option AND NOT m.set_option)))
+   OR m.member=(SELECT oid FROM pg_roles WHERE rolname='faip_reporting'))
+ THEN RAISE EXCEPTION 'Unsafe reporting role membership'; END IF;
+ IF EXISTS(SELECT 1 FROM pg_class WHERE relowner=(SELECT oid FROM pg_roles WHERE rolname='faip_reporting'))
+ THEN RAISE EXCEPTION 'Unsafe reporting role relation ownership'; END IF;
+ IF EXISTS(SELECT 1 FROM pg_namespace WHERE nspowner=(SELECT oid FROM pg_roles WHERE rolname='faip_reporting'))
+ THEN RAISE EXCEPTION 'Unsafe reporting role schema ownership'; END IF;
 END $$;
 --> statement-breakpoint
 GRANT USAGE ON SCHEMA public TO faip_reporting;
@@ -94,8 +101,10 @@ BEGIN
 END $$;
 --> statement-breakpoint
 GRANT CREATE ON SCHEMA public TO faip_reporting;
+GRANT faip_reporting TO CURRENT_USER;
 ALTER FUNCTION public.faip_require_reporter() OWNER TO faip_reporting;
 ALTER FUNCTION public.faip_admin_report(text,jsonb,uuid) OWNER TO faip_reporting;
 REVOKE CREATE ON SCHEMA public FROM faip_reporting;
+REVOKE faip_reporting FROM CURRENT_USER;
 REVOKE ALL ON FUNCTION public.faip_require_reporter(),public.faip_admin_report(text,jsonb,uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.faip_admin_report(text,jsonb,uuid) TO faip_runtime;

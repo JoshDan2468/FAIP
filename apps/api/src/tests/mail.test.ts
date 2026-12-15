@@ -67,6 +67,40 @@ describe("transactional SMTP mailer", () => {
     }
   });
 
+  it("requires STARTTLS for authenticated SMTP on Render Free's port 2525", async () => {
+    const startTlsEnv = validateServerEnv({
+      NODE_ENV: "production",
+      DATABASE_URL: "postgresql://local@127.0.0.1:5432/faip_dev",
+      AUTH_PROVIDER: "better-auth",
+      AUTH_DATABASE_URL: "postgresql://identity@127.0.0.1:5432/faip_dev",
+      AUTH_BASE_URL: "https://faip.test",
+      FRONTEND_ORIGIN: "https://faip.test",
+      BETTER_AUTH_SECRET: "a".repeat(64),
+      SMTP_HOST: "in-v3.mailjet.com",
+      SMTP_PORT: "2525",
+      SMTP_SECURE: "false",
+      SMTP_USER: "test-api-key",
+      SMTP_PASSWORD: "test-secret-key",
+      MAIL_FROM: "no-reply@faip.test",
+    });
+
+    await createMailer(startTlsEnv).send({
+      to: "engineer@faip.test",
+      kind: "verification",
+      url: "https://faip.test",
+    });
+
+    expect(smtp.createTransport).toHaveBeenCalledWith(
+      expect.objectContaining({
+        host: "in-v3.mailjet.com",
+        port: 2525,
+        secure: false,
+        requireTLS: true,
+        auth: { user: "test-api-key", pass: "test-secret-key" },
+      }),
+    );
+  });
+
   it("sends a compact verification link and the FAIP card without changing the signed token", async () => {
     const authEnv = validateServerEnv({
       DATABASE_URL: "postgresql://local@127.0.0.1:5432/faip_dev",

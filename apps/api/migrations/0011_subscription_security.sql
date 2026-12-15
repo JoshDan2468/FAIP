@@ -2,8 +2,12 @@
 DO $$ BEGIN
  IF NOT EXISTS(SELECT FROM pg_roles WHERE rolname='faip_billing') THEN
  CREATE ROLE faip_billing NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS; END IF;
+ REVOKE faip_billing FROM CURRENT_USER;
  IF EXISTS(SELECT FROM pg_roles WHERE rolname='faip_billing' AND (rolsuper OR rolbypassrls OR rolcanlogin OR rolcreaterole OR rolcreatedb OR rolinherit OR rolreplication))
- OR EXISTS(SELECT FROM pg_auth_members WHERE roleid=(SELECT oid FROM pg_roles WHERE rolname='faip_billing') OR member=(SELECT oid FROM pg_roles WHERE rolname='faip_billing'))
+ OR EXISTS(SELECT FROM pg_auth_members m WHERE
+   (m.roleid=(SELECT oid FROM pg_roles WHERE rolname='faip_billing') AND
+    (m.member<>(SELECT oid FROM pg_roles WHERE rolname=current_user) OR NOT(m.admin_option AND NOT m.inherit_option AND NOT m.set_option)))
+   OR m.member=(SELECT oid FROM pg_roles WHERE rolname='faip_billing'))
  OR EXISTS(SELECT FROM pg_class WHERE relowner=(SELECT oid FROM pg_roles WHERE rolname='faip_billing'))
  OR EXISTS(SELECT FROM pg_namespace WHERE nspowner=(SELECT oid FROM pg_roles WHERE rolname='faip_billing')) THEN RAISE EXCEPTION 'Unsafe billing role'; END IF;
 END $$;
@@ -132,10 +136,12 @@ BEGIN
 END $$;
 --> statement-breakpoint
 GRANT CREATE ON SCHEMA public TO faip_billing;
+GRANT faip_billing TO CURRENT_USER;
 ALTER FUNCTION public.faip_subscription_guard() OWNER TO faip_billing;
 ALTER FUNCTION public.faip_sync_subscription_seat() OWNER TO faip_billing;
 ALTER FUNCTION public.faip_configure_subscription(uuid,uuid,integer,integer,boolean) OWNER TO faip_billing;
 REVOKE CREATE ON SCHEMA public FROM faip_billing;
+REVOKE faip_billing FROM CURRENT_USER;
 REVOKE ALL ON FUNCTION public.faip_subscription_guard(),public.faip_sync_subscription_seat(),public.faip_configure_subscription(uuid,uuid,integer,integer,boolean) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.faip_configure_subscription(uuid,uuid,integer,integer,boolean) TO faip_runtime;
 --> statement-breakpoint
@@ -174,8 +180,10 @@ BEGIN
  RETURN result;
 END $$;
 GRANT CREATE ON SCHEMA public TO faip_reporting;
+GRANT faip_reporting TO CURRENT_USER;
 ALTER FUNCTION public.faip_admin_subscriptions(integer,integer,uuid) OWNER TO faip_reporting;
 REVOKE CREATE ON SCHEMA public FROM faip_reporting;
+REVOKE faip_reporting FROM CURRENT_USER;
 REVOKE ALL ON FUNCTION public.faip_admin_subscriptions(integer,integer,uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.faip_admin_subscriptions(integer,integer,uuid) TO faip_runtime;
 --> statement-breakpoint
@@ -192,7 +200,9 @@ CREATE FUNCTION public.faip_subscription_snapshot(p_org uuid) RETURNS jsonb LANG
  WHERE public.faip_organisation_role(p_org) IS NOT NULL
 $$;
 GRANT CREATE ON SCHEMA public TO faip_billing;
+GRANT faip_billing TO CURRENT_USER;
 ALTER FUNCTION public.faip_subscription_snapshot(uuid) OWNER TO faip_billing;
 REVOKE CREATE ON SCHEMA public FROM faip_billing;
+REVOKE faip_billing FROM CURRENT_USER;
 REVOKE ALL ON FUNCTION public.faip_subscription_snapshot(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.faip_subscription_snapshot(uuid) TO faip_runtime;

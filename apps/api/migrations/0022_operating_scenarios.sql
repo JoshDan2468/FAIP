@@ -105,9 +105,11 @@ BEGIN
  RETURN NEW;
 END $$;
 --> statement-breakpoint
+GRANT faip_org_policy TO CURRENT_USER;
 GRANT CREATE ON SCHEMA public TO faip_org_policy;
 ALTER FUNCTION public.faip_operating_scenario_revision() OWNER TO faip_org_policy;
 REVOKE CREATE ON SCHEMA public FROM faip_org_policy;
+REVOKE faip_org_policy FROM CURRENT_USER;
 REVOKE ALL ON FUNCTION public.faip_operating_scenario_revision(),public.faip_operating_scenario_guard() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.faip_operating_scenario_guard() TO faip_runtime;
 CREATE TRIGGER operating_scenario_guard BEFORE INSERT OR UPDATE ON public.operating_scenarios FOR EACH ROW EXECUTE FUNCTION public.faip_operating_scenario_guard();

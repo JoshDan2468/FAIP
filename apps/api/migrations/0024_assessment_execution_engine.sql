@@ -3,32 +3,40 @@ DO $$ BEGIN
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='faip_assessment_policy') THEN
     CREATE ROLE faip_assessment_policy NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
   END IF;
+  REVOKE faip_assessment_policy FROM CURRENT_USER;
   IF EXISTS (SELECT FROM pg_roles WHERE rolname='faip_assessment_policy'
     AND (rolsuper OR rolbypassrls OR rolcanlogin OR rolinherit OR rolcreatedb OR rolcreaterole OR rolreplication))
-    OR EXISTS (SELECT FROM pg_auth_members WHERE member=(SELECT oid FROM pg_roles WHERE rolname='faip_assessment_policy'))
-    OR EXISTS (SELECT FROM pg_auth_members WHERE roleid=(SELECT oid FROM pg_roles WHERE rolname='faip_assessment_policy'))
+    OR EXISTS (SELECT FROM pg_auth_members m WHERE
+      m.member=(SELECT oid FROM pg_roles WHERE rolname='faip_assessment_policy') OR
+      (m.roleid=(SELECT oid FROM pg_roles WHERE rolname='faip_assessment_policy') AND
+       (m.member<>(SELECT oid FROM pg_roles WHERE rolname=current_user) OR NOT(m.admin_option AND NOT m.inherit_option AND NOT m.set_option))))
     OR EXISTS (SELECT FROM pg_class WHERE relowner=(SELECT oid FROM pg_roles WHERE rolname='faip_assessment_policy')) THEN
     RAISE EXCEPTION 'Unsafe assessment policy role';
   END IF;
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='faip_assessment_worker') THEN
     CREATE ROLE faip_assessment_worker NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
   END IF;
+  REVOKE faip_assessment_worker FROM CURRENT_USER;
   IF EXISTS (SELECT FROM pg_roles WHERE rolname='faip_assessment_worker'
     AND (rolsuper OR rolbypassrls OR rolcanlogin OR rolinherit OR rolcreatedb OR rolcreaterole OR rolreplication))
-    OR EXISTS (SELECT FROM pg_auth_members WHERE member=(SELECT oid FROM pg_roles WHERE rolname='faip_assessment_worker'))
-    OR EXISTS (SELECT FROM pg_auth_members WHERE roleid=(SELECT oid FROM pg_roles WHERE rolname='faip_assessment_worker'))
+    OR EXISTS (SELECT FROM pg_auth_members m WHERE
+      m.member=(SELECT oid FROM pg_roles WHERE rolname='faip_assessment_worker') OR
+      (m.roleid=(SELECT oid FROM pg_roles WHERE rolname='faip_assessment_worker') AND
+       (m.member<>(SELECT oid FROM pg_roles WHERE rolname=current_user) OR NOT(m.admin_option AND NOT m.inherit_option AND NOT m.set_option))))
     OR EXISTS (SELECT FROM pg_class WHERE relowner=(SELECT oid FROM pg_roles WHERE rolname='faip_assessment_worker')) THEN
     RAISE EXCEPTION 'Unsafe assessment worker role';
   END IF;
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='faip_assessment_approver') THEN
     CREATE ROLE faip_assessment_approver NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
   END IF;
+  REVOKE faip_assessment_approver FROM CURRENT_USER;
   IF EXISTS (SELECT FROM pg_roles WHERE rolname='faip_assessment_approver'
     AND (rolsuper OR rolbypassrls OR rolcanlogin OR rolinherit OR rolcreatedb OR rolcreaterole OR rolreplication))
-    OR EXISTS (SELECT FROM pg_auth_members WHERE member=(SELECT oid FROM pg_roles WHERE rolname='faip_assessment_approver'))
+    OR EXISTS (SELECT FROM pg_auth_members m WHERE m.member=(SELECT oid FROM pg_roles WHERE rolname='faip_assessment_approver'))
     OR EXISTS (SELECT FROM pg_auth_members m WHERE m.roleid=(SELECT oid FROM pg_roles WHERE rolname='faip_assessment_approver')
-      AND (NOT EXISTS(SELECT FROM pg_roles WHERE rolname='faip_owner')
-        OR m.member<>(SELECT oid FROM pg_roles WHERE rolname='faip_owner'))) THEN
+      AND ((m.member<>(SELECT oid FROM pg_roles WHERE rolname='faip_owner') AND
+            (m.member<>(SELECT oid FROM pg_roles WHERE rolname=current_user) OR NOT(m.admin_option AND NOT m.inherit_option AND NOT m.set_option)))
+        OR (NOT EXISTS(SELECT FROM pg_roles WHERE rolname='faip_owner') AND m.member<>(SELECT oid FROM pg_roles WHERE rolname=current_user)))) THEN
     RAISE EXCEPTION 'Unsafe assessment approver role';
   END IF;
   IF EXISTS (SELECT FROM pg_roles WHERE rolname='faip_owner') THEN
@@ -353,7 +361,11 @@ BEGIN
   RETURN NEW;
 END $$;
 --> statement-breakpoint
+COMMENT ON FUNCTION public.faip_assessment_enqueue(uuid,uuid,uuid) IS 'Queues an existing immutable assessment only after its exact model version has an explicit approval record.';
+COMMENT ON FUNCTION public.faip_assessment_claim(uuid,integer) IS 'Atomically claims one approved assessment using row locking and a bounded lease.';
+--> statement-breakpoint
 GRANT CREATE ON SCHEMA public TO faip_assessment_policy;
+GRANT faip_assessment_policy TO CURRENT_USER;
 ALTER FUNCTION public.faip_assessment_execution_audit() OWNER TO faip_assessment_policy;
 ALTER FUNCTION public.faip_assessment_model_is_approved(text) OWNER TO faip_assessment_policy;
 ALTER FUNCTION public.faip_assessment_enqueue(uuid,uuid,uuid) OWNER TO faip_assessment_policy;
@@ -363,6 +375,7 @@ ALTER FUNCTION public.faip_assessment_fail(uuid,uuid,text) OWNER TO faip_assessm
 ALTER FUNCTION public.faip_assessment_release(uuid,uuid) OWNER TO faip_assessment_policy;
 ALTER FUNCTION public.faip_assessment_reap_expired() OWNER TO faip_assessment_policy;
 REVOKE CREATE ON SCHEMA public FROM faip_assessment_policy;
+REVOKE faip_assessment_policy FROM CURRENT_USER;
 --> statement-breakpoint
 REVOKE ALL ON FUNCTION public.faip_assessment_payload_valid(jsonb,jsonb),
   public.faip_assessment_output_valid(text,jsonb),public.faip_assessment_model_is_approved(text),
@@ -383,5 +396,3 @@ CREATE TRIGGER engineering_assessment_execution_audit AFTER UPDATE OF status ON 
 REVOKE ALL ON public.faip_scientific_model_approvals FROM PUBLIC,faip_runtime,faip_auth,faip_reporting,faip_billing,faip_payments,faip_assessment_worker;
 --> statement-breakpoint
 COMMENT ON TABLE public.faip_scientific_model_approvals IS 'Version-pinned scientific authorization; intentionally has no seeded approval and no application write grant.';
-COMMENT ON FUNCTION public.faip_assessment_enqueue(uuid,uuid,uuid) IS 'Queues an existing immutable assessment only after its exact model version has an explicit approval record.';
-COMMENT ON FUNCTION public.faip_assessment_claim(uuid,integer) IS 'Atomically claims one approved assessment using row locking and a bounded lease.';

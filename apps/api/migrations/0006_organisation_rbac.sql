@@ -83,6 +83,7 @@ $$;
 --> statement-breakpoint
 -- Assign a dedicated non-login owner, revoke default PUBLIC execution and
 -- remove temporary schema CREATE. Neither runtime can become this role.
+GRANT faip_org_policy TO CURRENT_USER;
 GRANT CREATE ON SCHEMA public TO faip_org_policy;
 ALTER FUNCTION public.faip_organisation_role(uuid) OWNER TO faip_org_policy;
 ALTER FUNCTION public.faip_create_organisation(text,text,text,text) OWNER TO faip_org_policy;
@@ -91,6 +92,7 @@ ALTER FUNCTION public.faip_member_directory(uuid,integer,uuid) OWNER TO faip_org
 ALTER FUNCTION public.faip_accept_invitation(uuid,text) OWNER TO faip_org_policy;
 ALTER FUNCTION public.faip_member_lookup(uuid,uuid,text) OWNER TO faip_org_policy;
 REVOKE CREATE ON SCHEMA public FROM faip_org_policy;
+REVOKE faip_org_policy FROM CURRENT_USER;
 REVOKE ALL ON FUNCTION public.faip_organisation_role(uuid),public.faip_create_organisation(text,text,text,text),public.faip_my_organisations(integer,uuid),public.faip_member_directory(uuid,integer,uuid),public.faip_accept_invitation(uuid,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.faip_member_lookup(uuid,uuid,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.faip_organisation_role(uuid),public.faip_create_organisation(text,text,text,text),public.faip_my_organisations(integer,uuid),public.faip_member_directory(uuid,integer,uuid),public.faip_accept_invitation(uuid,text) TO faip_runtime;

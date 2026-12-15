@@ -19,6 +19,11 @@ CREATE POLICY reporting_session_freshness ON public.auth_sessions FOR SELECT TO 
 CREATE POLICY reporting_factor_status ON public.auth_two_factors FOR SELECT TO faip_reporting USING(true);
 --> statement-breakpoint
 -- A valid grant never substitutes for the current session's second factor.
+-- The reporter helper is owned by faip_reporting. Temporarily move ownership
+-- to the migration principal so Neon can replace it without broadening the
+-- reporting role's memberships or runtime permissions.
+GRANT faip_reporting TO CURRENT_USER;
+ALTER FUNCTION public.faip_require_reporter() OWNER TO CURRENT_USER;
 CREATE OR REPLACE FUNCTION public.faip_require_reporter() RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 BEGIN
  IF NOT EXISTS(SELECT 1 FROM public.users u JOIN public.platform_administrators g ON g.user_id=u.id
@@ -31,4 +36,9 @@ BEGIN
  AND p.verified_at<=clock_timestamp() AND p.verified_at>=clock_timestamp()-interval '5 minutes')
  THEN RAISE EXCEPTION 'Verified platform session required' USING ERRCODE='42501'; END IF;
 END $$;
+GRANT CREATE ON SCHEMA public TO faip_reporting;
+GRANT faip_reporting TO CURRENT_USER;
+ALTER FUNCTION public.faip_require_reporter() OWNER TO faip_reporting;
+REVOKE CREATE ON SCHEMA public FROM faip_reporting;
+REVOKE faip_reporting FROM CURRENT_USER;
 REVOKE ALL ON FUNCTION public.faip_require_reporter() FROM PUBLIC;
