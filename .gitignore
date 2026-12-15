@@ -39,6 +39,7 @@ apps/api/flowassurance_modelv2_1-main/models/*.joblib
 dist/
 dist-ssr/
 .output/
+.vercel/
 .vinxi/
 .tanstack/**
 .nitro/
