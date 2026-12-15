@@ -1,0 +1,17 @@
+{
+  "scope": "M01 pre-implementation diagnosis only",
+  "observed": "Personal and company engineering overviews display Engineering overview unavailable",
+  "endpoint": "GET /api/v1/organisations/:organisationId/engineering-summary",
+  "httpStatus": 500,
+  "controlEndpoint": "GET /api/v1/organisations/:organisationId/projects?limit=25",
+  "controlHttpStatus": 200,
+  "databaseCode": "42883",
+  "databaseMessage": "function jsonb_object_length(jsonb) does not exist",
+  "source": "apps/api/src/modules/engineering/routes.ts:691",
+  "mechanism": "Undefined JSONB object-length function in the scenario summary SQL causes the combined summary request to fail, including for empty workspaces",
+  "method": "Original disposable fixture reproduced both errors. Evidence-only copy instrumented pooled query rejection to capture SQLSTATE/message; no application source changed.",
+  "proposal": "Replace the expression with a correlated count over jsonb_object_keys(s.model_inputs), preserving existing type/range/tenant checks; regression-test empty and populated summaries",
+  "implemented": false,
+  "fixtureStopped": true,
+  "automatedSuiteRun": false
+}

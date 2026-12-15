@@ -1,0 +1,30 @@
+FAIP
+Flow Assurance Intelligence Platform
+R
+Review Individual
+
+WORKSPACE SETUP
+
+Create a company workspace
+
+You become the initial owner. Invite colleagues after the workspace is created.
+
+Company workspace
+
+The account creating this workspace becomes its initial owner.
+
+Registered or trading company name
+Country
+Industry or business category
+Organisation size
+Select team size
+1 person
+2–10
+11–50
+51–200
+201+
+Optional company details
+
+Company details are self-declared. Verification has not been requested; creating a workspace does not establish legal company status.
+
+Create workspace

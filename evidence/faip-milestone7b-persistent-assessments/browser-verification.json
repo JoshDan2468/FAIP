@@ -1,0 +1,39 @@
+{
+  "steps": [
+    {
+      "step": "Disposable authenticated QA workspace and saved engineering records loaded",
+      "status": "passed"
+    },
+    {
+      "step": "Project → asset → scenario selection; all inputs present; readiness remains blocked",
+      "status": "passed"
+    },
+    {
+      "step": "Assessment snapshot prepared and opened in history",
+      "status": "passed"
+    },
+    {
+      "step": "Persistent assessment snapshot, revision and provenance reopened after reload; no model output",
+      "status": "passed"
+    },
+    {
+      "step": "390px mobile layout, one main landmark, no horizontal overflow",
+      "status": "passed",
+      "viewport": 390,
+      "document": 390,
+      "mainLandmarks": 1
+    },
+    {
+      "step": "Prediction execution stays unavailable and assessment remains awaiting scientific authorization",
+      "status": "passed"
+    }
+  ],
+  "consoleErrors": [],
+  "qaRecordIds": {
+    "organisationId": "cf570c7e-611f-44fd-9a49-73a431fe4156",
+    "projectId": "a0b23748-8643-4a35-a801-6177a653ed2e",
+    "assetId": "30a6e496-7159-4e87-95a1-66082290a26a",
+    "scenarioId": "8cee5b34-2c87-4116-9194-ec296f80598f"
+  },
+  "recording": "assessment-preparation-flow.webm"
+}

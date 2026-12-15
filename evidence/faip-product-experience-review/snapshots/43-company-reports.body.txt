@@ -1,0 +1,45 @@
+FAIP
+Flow Assurance Intelligence Platform
+R
+Review Company Owner
+ENGINEERING WORKSPACE
+WORKSPACE
+Overview
+Projects
+Pipeline assets
+ENGINEERING
+Assessments
+3D Asset Explorer
+Reports & Exports
+COMPANY
+Team
+Organisation settings
+ACCOUNT
+My profile
+Plan & Usage
+Settings
+FAIP
+Engineering intelligence
+Workspaces
+Review Engineering Ltd
+
+Company Workspace · Owner
+
+Active workspace
+Review Engineering Ltd
+
+ENGINEERING RECORDS
+
+Reports & Exports
+
+Download review documents from persisted assessment snapshots. Each export preserves the saved inputs and provenance; prediction execution remains disabled.
+
+Refresh
+
+Review exports only
+
+PDFs contain the immutable assessment input and provenance snapshot. They do not contain a validated hydrate prediction, model output, operating recommendation, or frozen asset specification. Exported PDF files are generated in the browser and are not stored by FAIP.
+
+No assessment reports yet
+
+Prepare an assessment snapshot from a saved operating scenario. The snapshot will appear here for review-only PDF export.

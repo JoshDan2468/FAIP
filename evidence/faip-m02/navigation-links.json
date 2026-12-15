@@ -1,0 +1,42 @@
+[
+  {
+    "href": "http://127.0.0.1:60918/app/workspaces/d1c915f2-7db4-4b34-9ebf-d5333db7ad62/assessments",
+    "name": "New Prediction"
+  },
+  {
+    "href": "http://127.0.0.1:60918/app/workspaces/d1c915f2-7db4-4b34-9ebf-d5333db7ad62",
+    "name": "Overview"
+  },
+  {
+    "href": "http://127.0.0.1:60918/app/workspaces/d1c915f2-7db4-4b34-9ebf-d5333db7ad62/projects",
+    "name": "Projects"
+  },
+  {
+    "href": "http://127.0.0.1:60918/app/workspaces/d1c915f2-7db4-4b34-9ebf-d5333db7ad62/assets",
+    "name": "Pipeline assets"
+  },
+  {
+    "href": "http://127.0.0.1:60918/app/workspaces/d1c915f2-7db4-4b34-9ebf-d5333db7ad62/assessments",
+    "name": "Assessments"
+  },
+  {
+    "href": "http://127.0.0.1:60918/app/workspaces/d1c915f2-7db4-4b34-9ebf-d5333db7ad62/explorer",
+    "name": "3D Asset Explorer"
+  },
+  {
+    "href": "http://127.0.0.1:60918/app/workspaces/d1c915f2-7db4-4b34-9ebf-d5333db7ad62/reports",
+    "name": "Reports"
+  },
+  {
+    "href": "http://127.0.0.1:60918/app/profile",
+    "name": "My profile"
+  },
+  {
+    "href": "http://127.0.0.1:60918/app/workspaces/d1c915f2-7db4-4b34-9ebf-d5333db7ad62/billing",
+    "name": "Plan & Usage"
+  },
+  {
+    "href": "http://127.0.0.1:60918/security",
+    "name": "Settings"
+  }
+]

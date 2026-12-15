@@ -1,0 +1,9 @@
+{
+  "smtpVerified": false,
+  "mailSent": false,
+  "smtpFailureCode": "EDNS",
+  "senderCheckHttpStatus": 200,
+  "senderFound": true,
+  "senderStatus": "Active",
+  "senderDomain": "gmail.com"
+}

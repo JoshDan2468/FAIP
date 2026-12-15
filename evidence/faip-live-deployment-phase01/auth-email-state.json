@@ -1,0 +1,25 @@
+{
+  "users": [
+    {
+      "status": "active",
+      "email_verified": true,
+      "onboarding_required": false,
+      "count": 1
+    },
+    {
+      "status": "active",
+      "email_verified": true,
+      "onboarding_required": true,
+      "count": 1
+    }
+  ],
+  "codeRecords": {
+    "active_or_expired_code_records": 0,
+    "codes_issued_or_refreshed_last_15_minutes": 0,
+    "codes_issued_or_refreshed_last_minute": 0
+  },
+  "resetRecords": {
+    "non_code_verification_records": 2,
+    "non_code_records_created_last_15_minutes": 0
+  }
+}

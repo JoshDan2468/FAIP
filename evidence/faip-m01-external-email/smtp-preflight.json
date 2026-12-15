@@ -1,0 +1,16 @@
+{
+  "host": "in-v3.mailjet.com",
+  "port": 465,
+  "implicitTLS": true,
+  "credentialsPresent": true,
+  "senderConfigured": true,
+  "senderDisplayIsFAIP": false,
+  "messagesSent": 0,
+  "smtpConnectivityAuthentication": "passed",
+  "spf": "record present",
+  "spfMentionsMailjet": false,
+  "dmarc": "record present",
+  "dkim": "Cannot verify without configured selector or received message authentication headers",
+  "senderProviderAuthorisation": "Not established by SMTP AUTH verification",
+  "inboxDelivery": "Not attempted; awaiting recipient authorisation"
+}

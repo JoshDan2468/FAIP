@@ -1,0 +1,19 @@
+{
+  "candidateChange": "Pass the already-computed transient mapping to generate_intelligence in /report; no equations, preprocessing, model artifacts, or prediction logic changed.",
+  "sourceModified": false,
+  "validationCopySourceSha256BeforePatch": "546bea5dfca63beb797a5e7cde4fafe5b9817db0a5bb51319e0fcdf970fb4802",
+  "originalEndpoint": {
+    "httpStatus": 500,
+    "contentType": "application/json",
+    "response": {
+      "error": "PDF Generation Engine Crash: 'transient'"
+    }
+  },
+  "isolatedCandidate": {
+    "httpStatus": 200,
+    "contentType": "application/pdf",
+    "pdfBytes": 3342,
+    "validPdfSignature": true,
+    "contentDisposition": "attachment; filename=\"FAIP_Flow_Assurance_Report.pdf\""
+  }
+}

@@ -2,7 +2,7 @@ import { CheckCircle2, Minus, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { FaipPlanChoice } from "@/lib/mock-auth";
+import type { FaipPlanChoice } from "@faip/contracts";
 
 /** Prototype rule from the project brief: Professional Team requires at least 2 seats. */
 export const MIN_TEAM_SEATS = 2;

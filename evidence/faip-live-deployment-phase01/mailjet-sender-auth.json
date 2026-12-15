@@ -1,0 +1,19 @@
+{
+  "senderEndpointStatus": 200,
+  "senderPresent": true,
+  "fieldNames": [
+    "CreatedAt",
+    "DNSID",
+    "Email",
+    "EmailType",
+    "Filename",
+    "ID",
+    "IsDefaultSender",
+    "Name",
+    "Status"
+  ],
+  "status": "Active",
+  "domainAuthentication": {
+    "IsDefaultSender": false
+  }
+}

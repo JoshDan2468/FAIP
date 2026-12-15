@@ -1,0 +1,12 @@
+{
+  "scenarios": [
+    "empty personal workspace (01-personal-empty-desktop.png)",
+    "personal workspace with project and asset records (02-personal-populated-desktop.png)",
+    "mobile personal dashboard and accessible drawer (03-personal-populated-mobile.png)",
+    "company owner workspace (04-company-owner-desktop.png)",
+    "restricted viewer company workspace; create actions hidden (05-company-viewer-desktop.png)",
+    "New Asset quick action reaches project prerequisite; recording excludes credentials",
+    "one main landmark verified on dashboard pages",
+    "expired live session redirected to visible sign-in screen after a live 200 session check"
+  ]
+}

@@ -1,55 +1,88 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { EngineeringDraftProvider } from "@/components/app/EngineeringDraft";
+import { useRef, useState } from "react";
+import { createFileRoute, Link, Outlet, redirect, useRouter } from "@tanstack/react-router";
+import { ChevronDown, LogOut, Settings, UserRound } from "lucide-react";
 import { LogoLink } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
+import { getServerSession } from "@/lib/session";
+import { signOut } from "@/lib/auth-client";
+import "@/components/app/engineering-shell.css";
 
 export const Route = createFileRoute("/app")({
-  head: () => ({
-    meta: [
-      { title: "Engineering Workspace — FAIP" },
-      {
-        name: "description",
-        content:
-          "The FAIP engineering workspace: pipeline assets, assessments, scenario comparison and reports.",
-      },
-      { property: "og:title", content: "Engineering Workspace — FAIP" },
-      {
-        property: "og:description",
-        content:
-          "The FAIP engineering workspace: pipeline assets, assessments, scenario comparison and reports.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: WorkspacePlaceholder,
+  beforeLoad: async () => {
+    const user = await getServerSession();
+    if (!user) throw redirect({ to: "/login" });
+    if (user.registration.required) throw redirect({ to: "/onboarding" });
+    return { user };
+  },
+  head: () => ({ meta: [{ title: "Engineering workspace — FAIP" }] }),
+  component: AppShell,
+  pendingComponent: () => (
+    <main role="status" className="p-8">
+      Loading your workspace…
+    </main>
+  ),
 });
-
-/** Interim screen: the full engineering workspace lands in Phase 3. */
-function WorkspacePlaceholder() {
+function AppShell() {
+  const { user } = Route.useRouteContext();
+  const router = useRouter();
+  const pending = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   return (
-    <div className="flex min-h-svh flex-col bg-surface-alt">
-      <div className="flex h-16 items-center border-b border-border bg-background px-4 sm:px-6">
-        <LogoLink size="sm" />
-      </div>
-      <div className="flex flex-1 items-center justify-center px-4">
-        <div className="max-w-md text-center">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            Engineering workspace
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            The dashboard, pipeline asset management, assessments, scenario comparison and reporting
-            screens are built in Phases 3–5 of this prototype.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button asChild>
-              <Link to="/">
-                <ArrowLeft className="mr-1 h-4 w-4" />
-                Back to Home
-              </Link>
+    <div className="engineering-shell">
+      <header className="engineering-topbar">
+        <LogoLink size="sm" showSubtitle={false} />
+        <span className="engineering-product-name">Flow Assurance Intelligence Platform</span>
+        <details className="engineering-user-menu">
+          <summary>
+            <span className="engineering-avatar">{user.displayName.slice(0, 1)}</span>
+            <span className="hidden sm:inline">{user.displayName}</span>
+            <ChevronDown size={14} />
+          </summary>
+          <div>
+            <Link to="/app/profile">
+              <UserRound size={16} /> My profile
+            </Link>
+            <Link to="/security">
+              <Settings size={16} /> Account security
+            </Link>
+            <Button
+              variant="ghost"
+              disabled={busy}
+              onClick={async () => {
+                if (pending.current) return;
+                pending.current = true;
+                setBusy(true);
+                setError("");
+                try {
+                  await signOut();
+                  router.options.context.queryClient.clear();
+                  await router.invalidate();
+                  await router.navigate({ to: "/login" });
+                } catch {
+                  setError("Unable to sign out. Please try again.");
+                } finally {
+                  pending.current = false;
+                  setBusy(false);
+                }
+              }}
+            >
+              <LogOut size={16} />
+              {busy ? "Signing out…" : "Sign out"}
             </Button>
           </div>
-        </div>
+        </details>
+      </header>
+      {error && (
+        <p role="alert" className="p-4 text-destructive">
+          {error}
+        </p>
+      )}
+      <div className="engineering-app-outlet">
+        <EngineeringDraftProvider userId={user.id}>
+          <Outlet />
+        </EngineeringDraftProvider>
       </div>
     </div>
   );

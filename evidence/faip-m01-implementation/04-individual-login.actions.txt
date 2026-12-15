@@ -1,0 +1,10 @@
+- link "FAIP home" [ref=e33, url=http://127.0.0.1:56770/]
+- heading "Sign in to FAIP" [level=1, ref=e27]
+- textbox "Email address" [required, ref=e28]: m01-browser-individual@faip.example
+- link "Forgot password?" [ref=e29, url=http://127.0.0.1:56770/forgot-password]
+- textbox "Password" [required, ref=e34]: ••••••••••••••••••••••••••
+- button "Show password" [ref=e35]
+- button "Sign In" [ref=e30]
+- link "Need a verification code?" [ref=e31, url=http://127.0.0.1:56770/verify-email]
+- link "Create an account" [ref=e32, url=http://127.0.0.1:56770/signup]
+- button "Pause background video" [ref=e26]

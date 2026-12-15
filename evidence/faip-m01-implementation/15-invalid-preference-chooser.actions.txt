@@ -1,0 +1,7 @@
+- link "FAIP home" [ref=e331, url=http://127.0.0.1:56770/]
+- heading "Your workspaces" [level=1, ref=e332]
+- link "Create organisation" [ref=e333, url=http://127.0.0.1:56770/app/organisations/new]
+- link "M01 Second Workspace Owner Company workspace Company verification not completed Engineering · Nigeria" [ref=e334, url=http://127.0.0.1:56770/app/workspaces/2c64b6ae-903c-45c4-9c12-7556ce18d235]
+  - heading "M01 Second Workspace" [level=2, ref=e336]
+- link "M01 Browser Engineering Ltd Owner Company workspace Company verification not completed Energy engineering · Nigeria" [ref=e335, url=http://127.0.0.1:56770/app/workspaces/30721a7c-787f-463e-9942-513a268caee8]
+  - heading "M01 Browser Engineering Ltd" [level=2, ref=e337]

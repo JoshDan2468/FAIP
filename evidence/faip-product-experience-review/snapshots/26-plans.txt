@@ -1,0 +1,7 @@
+- link "FAIP home" [ref=e485, url=http://127.0.0.1:49572/]
+- link "Your workspaces" [ref=e486, url=http://127.0.0.1:49572/app]
+- region "Choose the shape of your workspace" [ref=e487]
+  - heading "Choose the shape of your workspace" [level=1, ref=e488]
+  - heading "Free" [level=2, ref=e489]
+  - heading "Professional Team" [level=2, ref=e490]
+  - heading "Enterprise" [level=2, ref=e491]

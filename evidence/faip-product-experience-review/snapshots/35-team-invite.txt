@@ -1,0 +1,8 @@
+- heading "Invite a colleague" [level=2, ref=e642]
+- textbox "Email address" [required, ref=e644]
+- combobox "Organisation role" [expanded=false, ref=e646]: Engineer
+  - option "Administrator" [ref=e647]
+  - option "Engineer" [selected, ref=e648]
+  - option "Viewer" [ref=e649]
+- button "Send invitation" [ref=e645]
+- button "Close" [ref=e643]

@@ -1,0 +1,32 @@
+FAIP Milestone 7B verification (2026-11-21)
+
+Database
+- PostgreSQL integration suite: 132 passed, 0 failed. Includes a runtime-role attempt to insert a snapshot that differs from the persisted scenario revision; the database guard rejects it. Uses an embedded disposable PostgreSQL cluster and applies the repository migrations only to that cluster.
+- Persistent faip_dev: not connected to or modified. Migration 0023 was not applied there.
+
+Tests and checks
+- API unit tests: 74 passed (9 files).
+- API PostgreSQL integration tests: 132 passed.
+- Frontend tests: 152 passed (20 files).
+- API typecheck: passed.
+- Web typecheck: passed.
+- API lint: passed.
+- Web lint: passed; 8 Fast Refresh warnings, 0 errors.
+- API production build: passed.
+- Web production build: passed.
+
+Build warnings
+- Vite/Rolldown warned that inlineDynamicImports is ignored when codeSplitting is enabled and recommended a debugName for a code-splitting group.
+- Vite/Rolldown emitted module-level "use client" directive warnings from bundled Radix UI dependencies.
+- These warnings did not fail the build and were not introduced as assessment-specific runtime errors.
+
+Browser evidence
+- Authenticated workflow used the disposable `serve-workspace-qa.ts` fixture, its synthetic QA owner, and visibly labelled synthetic-only project, asset, scenario values, and provenance.
+- Project → asset → scenario selection: passed.
+- All 18 required input fields present; readiness stayed blocked for unresolved scientific definitions/ranges: passed.
+- Prepare and reopen immutable snapshot: passed.
+- Reload and inspect history/input provenance: passed.
+- Prediction execution remained unavailable and output snapshot remained null: passed.
+- 390px mobile: document width 390px, one main landmark, no horizontal overflow.
+- Browser console errors: 0.
+- Recording and screenshots are alongside this file. No passwords, OTPs, tokens, or user engineering data are present.

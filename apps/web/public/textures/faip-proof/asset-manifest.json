@@ -1,0 +1,47 @@
+[
+  {
+    "file": "coast_sand_01_diffuse.jpg",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_01/coast_sand_01_diff_1k.jpg",
+    "assetPage": "https://polyhaven.com/a/coast_sand_01",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://polyhaven.com/license",
+    "sha256": "58AF2E40100F7F405703A86D593AF64379F822C4786850DEF23ECFC921450D54",
+    "bytes": 960614
+  },
+  {
+    "file": "coast_sand_01_nor_gl.jpg",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_01/coast_sand_01_nor_gl_1k.jpg",
+    "assetPage": "https://polyhaven.com/a/coast_sand_01",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://polyhaven.com/license",
+    "sha256": "FE4D045AEC99E71E80F682FCF0AD958D2DFF1FE614B73178B304D1BAC047B54A",
+    "bytes": 1146826
+  },
+  {
+    "file": "coast_sand_01_rough.jpg",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_01/coast_sand_01_rough_1k.jpg",
+    "assetPage": "https://polyhaven.com/a/coast_sand_01",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://polyhaven.com/license",
+    "sha256": "CBC3E0BF2214E04318A643C9DC81F50F33CC5F7B935A20016C5D9EFD9A6D1696",
+    "bytes": 383892
+  },
+  {
+    "file": "metal_plate_nor_gl.jpg",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate/metal_plate_nor_gl_1k.jpg",
+    "assetPage": "https://polyhaven.com/a/metal_plate",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://polyhaven.com/license",
+    "sha256": "994F851A84D52B51E97906021A1B7070EE6EAC9A789FEF041132268DE47D8E6B",
+    "bytes": 770307
+  },
+  {
+    "file": "metal_plate_rough.jpg",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate/metal_plate_rough_1k.jpg",
+    "assetPage": "https://polyhaven.com/a/metal_plate",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://polyhaven.com/license",
+    "sha256": "756308485CE742A52831453C296452F48CF0ADEAD7D85ADFFFD34C08DCE23EC1",
+    "bytes": 775206
+  }
+]

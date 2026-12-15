@@ -9,10 +9,12 @@ export function Logo({
   className,
   tone = "dark",
   size = "md",
+  showSubtitle = true,
 }: {
   className?: string;
   tone?: "dark" | "light";
   size?: "sm" | "md" | "lg";
+  showSubtitle?: boolean;
 }) {
   const textSize = size === "lg" ? "text-2xl" : size === "sm" ? "text-base" : "text-xl";
   return (
@@ -41,15 +43,17 @@ export function Logo({
         )}
       >
         FAIP
-        <span
-          className={cn(
-            "ml-2 font-normal",
-            tone === "light" ? "text-primary-foreground/60" : "text-muted-foreground",
-          )}
-        >
-          <span className="hidden sm:inline">Flow Assurance Intelligence Platform</span>
-          <span className="sm:hidden">FAIP</span>
-        </span>
+        {showSubtitle && (
+          <span
+            className={cn(
+              "ml-2 font-normal",
+              tone === "light" ? "text-primary-foreground/60" : "text-muted-foreground",
+            )}
+          >
+            <span className="hidden sm:inline">Flow Assurance Intelligence Platform</span>
+            <span className="sm:hidden">FAIP</span>
+          </span>
+        )}
       </span>
     </span>
   );

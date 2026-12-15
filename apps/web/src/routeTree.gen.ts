@@ -10,20 +10,60 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AcceptInvitationRouteImport } from './routes/accept-invitation'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AppRouteImport } from './routes/app'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as PlansRouteImport } from './routes/plans'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as RegisterCompanyRouteImport } from './routes/register-company'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SecurityRouteImport } from './routes/security'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as TwoFactorRouteImport } from './routes/two-factor'
+import { Route as VerifyEmailRouteImport } from './routes/verify-email'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminSectionRouteImport } from './routes/admin.$section'
+import { Route as AppIndexRouteImport } from './routes/app.index'
+import { Route as AppProfileRouteImport } from './routes/app.profile'
+import { Route as AppOrganisationsNewRouteImport } from './routes/app.organisations.new'
+import { Route as AppWorkspacesOrganisationIdRouteImport } from './routes/app.workspaces.$organisationId'
+import { Route as AppWorkspacesOrganisationIdIndexRouteImport } from './routes/app.workspaces.$organisationId.index'
+import { Route as AppWorkspacesOrganisationIdAssessmentsRouteImport } from './routes/app.workspaces.$organisationId.assessments'
+import { Route as AppWorkspacesOrganisationIdAssetsRouteImport } from './routes/app.workspaces.$organisationId.assets'
+import { Route as AppWorkspacesOrganisationIdBillingRouteImport } from './routes/app.workspaces.$organisationId.billing'
+import { Route as AppWorkspacesOrganisationIdExplorerRouteImport } from './routes/app.workspaces.$organisationId.explorer'
+import { Route as AppWorkspacesOrganisationIdProjectsRouteImport } from './routes/app.workspaces.$organisationId.projects'
+import { Route as AppWorkspacesOrganisationIdReportsRouteImport } from './routes/app.workspaces.$organisationId.reports'
+import { Route as AppWorkspacesOrganisationIdSettingsRouteImport } from './routes/app.workspaces.$organisationId.settings'
+import { Route as AppWorkspacesOrganisationIdTeamRouteImport } from './routes/app.workspaces.$organisationId.team'
+import { Route as AppWorkspacesOrganisationIdResultsAssessmentIdRouteImport } from './routes/app.workspaces.$organisationId.results.$assessmentId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AcceptInvitationRoute = AcceptInvitationRouteImport.update({
+  id: '/accept-invitation',
+  path: '/accept-invitation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppRoute = AppRouteImport.update({
   id: '/app',
   path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -36,9 +76,29 @@ const OnboardingRoute = OnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlansRoute = PlansRouteImport.update({
+  id: '/plans',
+  path: '/plans',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RegisterCompanyRoute = RegisterCompanyRouteImport.update({
   id: '/register-company',
   path: '/register-company',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SecurityRoute = SecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignupRoute = SignupRouteImport.update({
@@ -46,55 +106,320 @@ const SignupRoute = SignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TwoFactorRoute = TwoFactorRouteImport.update({
+  id: '/two-factor',
+  path: '/two-factor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyEmailRoute = VerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSectionRoute = AdminSectionRouteImport.update({
+  id: '/$section',
+  path: '/$section',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileRoute = AppProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOrganisationsNewRoute = AppOrganisationsNewRouteImport.update({
+  id: '/organisations/new',
+  path: '/organisations/new',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWorkspacesOrganisationIdRoute =
+  AppWorkspacesOrganisationIdRouteImport.update({
+    id: '/workspaces/$organisationId',
+    path: '/workspaces/$organisationId',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppWorkspacesOrganisationIdIndexRoute =
+  AppWorkspacesOrganisationIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AppWorkspacesOrganisationIdRoute,
+  } as any)
+const AppWorkspacesOrganisationIdAssessmentsRoute =
+  AppWorkspacesOrganisationIdAssessmentsRouteImport.update({
+    id: '/assessments',
+    path: '/assessments',
+    getParentRoute: () => AppWorkspacesOrganisationIdRoute,
+  } as any)
+const AppWorkspacesOrganisationIdAssetsRoute =
+  AppWorkspacesOrganisationIdAssetsRouteImport.update({
+    id: '/assets',
+    path: '/assets',
+    getParentRoute: () => AppWorkspacesOrganisationIdRoute,
+  } as any)
+const AppWorkspacesOrganisationIdBillingRoute =
+  AppWorkspacesOrganisationIdBillingRouteImport.update({
+    id: '/billing',
+    path: '/billing',
+    getParentRoute: () => AppWorkspacesOrganisationIdRoute,
+  } as any)
+const AppWorkspacesOrganisationIdExplorerRoute =
+  AppWorkspacesOrganisationIdExplorerRouteImport.update({
+    id: '/explorer',
+    path: '/explorer',
+    getParentRoute: () => AppWorkspacesOrganisationIdRoute,
+  } as any)
+const AppWorkspacesOrganisationIdProjectsRoute =
+  AppWorkspacesOrganisationIdProjectsRouteImport.update({
+    id: '/projects',
+    path: '/projects',
+    getParentRoute: () => AppWorkspacesOrganisationIdRoute,
+  } as any)
+const AppWorkspacesOrganisationIdReportsRoute =
+  AppWorkspacesOrganisationIdReportsRouteImport.update({
+    id: '/reports',
+    path: '/reports',
+    getParentRoute: () => AppWorkspacesOrganisationIdRoute,
+  } as any)
+const AppWorkspacesOrganisationIdSettingsRoute =
+  AppWorkspacesOrganisationIdSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AppWorkspacesOrganisationIdRoute,
+  } as any)
+const AppWorkspacesOrganisationIdTeamRoute =
+  AppWorkspacesOrganisationIdTeamRouteImport.update({
+    id: '/team',
+    path: '/team',
+    getParentRoute: () => AppWorkspacesOrganisationIdRoute,
+  } as any)
+const AppWorkspacesOrganisationIdResultsAssessmentIdRoute =
+  AppWorkspacesOrganisationIdResultsAssessmentIdRouteImport.update({
+    id: '/results/$assessmentId',
+    path: '/results/$assessmentId',
+    getParentRoute: () => AppWorkspacesOrganisationIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/app': typeof AppRoute
+  '/accept-invitation': typeof AcceptInvitationRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/app': typeof AppRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
+  '/plans': typeof PlansRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/register-company': typeof RegisterCompanyRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
+  '/two-factor': typeof TwoFactorRoute
+  '/verify-email': typeof VerifyEmailRoute
+  '/admin/$section': typeof AdminSectionRoute
+  '/app/profile': typeof AppProfileRoute
+  '/admin/': typeof AdminIndexRoute
+  '/app/': typeof AppIndexRoute
+  '/app/organisations/new': typeof AppOrganisationsNewRoute
+  '/app/workspaces/$organisationId': typeof AppWorkspacesOrganisationIdRouteWithChildren
+  '/app/workspaces/$organisationId/assessments': typeof AppWorkspacesOrganisationIdAssessmentsRoute
+  '/app/workspaces/$organisationId/assets': typeof AppWorkspacesOrganisationIdAssetsRoute
+  '/app/workspaces/$organisationId/billing': typeof AppWorkspacesOrganisationIdBillingRoute
+  '/app/workspaces/$organisationId/explorer': typeof AppWorkspacesOrganisationIdExplorerRoute
+  '/app/workspaces/$organisationId/projects': typeof AppWorkspacesOrganisationIdProjectsRoute
+  '/app/workspaces/$organisationId/reports': typeof AppWorkspacesOrganisationIdReportsRoute
+  '/app/workspaces/$organisationId/settings': typeof AppWorkspacesOrganisationIdSettingsRoute
+  '/app/workspaces/$organisationId/team': typeof AppWorkspacesOrganisationIdTeamRoute
+  '/app/workspaces/$organisationId/': typeof AppWorkspacesOrganisationIdIndexRoute
+  '/app/workspaces/$organisationId/results/$assessmentId': typeof AppWorkspacesOrganisationIdResultsAssessmentIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/app': typeof AppRoute
+  '/accept-invitation': typeof AcceptInvitationRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
+  '/plans': typeof PlansRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/register-company': typeof RegisterCompanyRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
+  '/two-factor': typeof TwoFactorRoute
+  '/verify-email': typeof VerifyEmailRoute
+  '/admin/$section': typeof AdminSectionRoute
+  '/app/profile': typeof AppProfileRoute
+  '/admin': typeof AdminIndexRoute
+  '/app': typeof AppIndexRoute
+  '/app/organisations/new': typeof AppOrganisationsNewRoute
+  '/app/workspaces/$organisationId/assessments': typeof AppWorkspacesOrganisationIdAssessmentsRoute
+  '/app/workspaces/$organisationId/assets': typeof AppWorkspacesOrganisationIdAssetsRoute
+  '/app/workspaces/$organisationId/billing': typeof AppWorkspacesOrganisationIdBillingRoute
+  '/app/workspaces/$organisationId/explorer': typeof AppWorkspacesOrganisationIdExplorerRoute
+  '/app/workspaces/$organisationId/projects': typeof AppWorkspacesOrganisationIdProjectsRoute
+  '/app/workspaces/$organisationId/reports': typeof AppWorkspacesOrganisationIdReportsRoute
+  '/app/workspaces/$organisationId/settings': typeof AppWorkspacesOrganisationIdSettingsRoute
+  '/app/workspaces/$organisationId/team': typeof AppWorkspacesOrganisationIdTeamRoute
+  '/app/workspaces/$organisationId': typeof AppWorkspacesOrganisationIdIndexRoute
+  '/app/workspaces/$organisationId/results/$assessmentId': typeof AppWorkspacesOrganisationIdResultsAssessmentIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/app': typeof AppRoute
+  '/accept-invitation': typeof AcceptInvitationRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/app': typeof AppRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
+  '/plans': typeof PlansRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/register-company': typeof RegisterCompanyRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
+  '/two-factor': typeof TwoFactorRoute
+  '/verify-email': typeof VerifyEmailRoute
+  '/admin/$section': typeof AdminSectionRoute
+  '/app/profile': typeof AppProfileRoute
+  '/admin/': typeof AdminIndexRoute
+  '/app/': typeof AppIndexRoute
+  '/app/organisations/new': typeof AppOrganisationsNewRoute
+  '/app/workspaces/$organisationId': typeof AppWorkspacesOrganisationIdRouteWithChildren
+  '/app/workspaces/$organisationId/assessments': typeof AppWorkspacesOrganisationIdAssessmentsRoute
+  '/app/workspaces/$organisationId/assets': typeof AppWorkspacesOrganisationIdAssetsRoute
+  '/app/workspaces/$organisationId/billing': typeof AppWorkspacesOrganisationIdBillingRoute
+  '/app/workspaces/$organisationId/explorer': typeof AppWorkspacesOrganisationIdExplorerRoute
+  '/app/workspaces/$organisationId/projects': typeof AppWorkspacesOrganisationIdProjectsRoute
+  '/app/workspaces/$organisationId/reports': typeof AppWorkspacesOrganisationIdReportsRoute
+  '/app/workspaces/$organisationId/settings': typeof AppWorkspacesOrganisationIdSettingsRoute
+  '/app/workspaces/$organisationId/team': typeof AppWorkspacesOrganisationIdTeamRoute
+  '/app/workspaces/$organisationId/': typeof AppWorkspacesOrganisationIdIndexRoute
+  '/app/workspaces/$organisationId/results/$assessmentId': typeof AppWorkspacesOrganisationIdResultsAssessmentIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/app' | '/login' | '/onboarding' | '/register-company' | '/signup'
+    | '/'
+    | '/accept-invitation'
+    | '/admin'
+    | '/app'
+    | '/forgot-password'
+    | '/login'
+    | '/onboarding'
+    | '/plans'
+    | '/privacy-policy'
+    | '/register-company'
+    | '/reset-password'
+    | '/security'
+    | '/signup'
+    | '/two-factor'
+    | '/verify-email'
+    | '/admin/$section'
+    | '/app/profile'
+    | '/admin/'
+    | '/app/'
+    | '/app/organisations/new'
+    | '/app/workspaces/$organisationId'
+    | '/app/workspaces/$organisationId/assessments'
+    | '/app/workspaces/$organisationId/assets'
+    | '/app/workspaces/$organisationId/billing'
+    | '/app/workspaces/$organisationId/explorer'
+    | '/app/workspaces/$organisationId/projects'
+    | '/app/workspaces/$organisationId/reports'
+    | '/app/workspaces/$organisationId/settings'
+    | '/app/workspaces/$organisationId/team'
+    | '/app/workspaces/$organisationId/'
+    | '/app/workspaces/$organisationId/results/$assessmentId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/app' | '/login' | '/onboarding' | '/register-company' | '/signup'
+  to:
+    | '/'
+    | '/accept-invitation'
+    | '/forgot-password'
+    | '/login'
+    | '/onboarding'
+    | '/plans'
+    | '/privacy-policy'
+    | '/register-company'
+    | '/reset-password'
+    | '/security'
+    | '/signup'
+    | '/two-factor'
+    | '/verify-email'
+    | '/admin/$section'
+    | '/app/profile'
+    | '/admin'
+    | '/app'
+    | '/app/organisations/new'
+    | '/app/workspaces/$organisationId/assessments'
+    | '/app/workspaces/$organisationId/assets'
+    | '/app/workspaces/$organisationId/billing'
+    | '/app/workspaces/$organisationId/explorer'
+    | '/app/workspaces/$organisationId/projects'
+    | '/app/workspaces/$organisationId/reports'
+    | '/app/workspaces/$organisationId/settings'
+    | '/app/workspaces/$organisationId/team'
+    | '/app/workspaces/$organisationId'
+    | '/app/workspaces/$organisationId/results/$assessmentId'
   id:
     | '__root__'
     | '/'
+    | '/accept-invitation'
+    | '/admin'
     | '/app'
+    | '/forgot-password'
     | '/login'
     | '/onboarding'
+    | '/plans'
+    | '/privacy-policy'
     | '/register-company'
+    | '/reset-password'
+    | '/security'
     | '/signup'
+    | '/two-factor'
+    | '/verify-email'
+    | '/admin/$section'
+    | '/app/profile'
+    | '/admin/'
+    | '/app/'
+    | '/app/organisations/new'
+    | '/app/workspaces/$organisationId'
+    | '/app/workspaces/$organisationId/assessments'
+    | '/app/workspaces/$organisationId/assets'
+    | '/app/workspaces/$organisationId/billing'
+    | '/app/workspaces/$organisationId/explorer'
+    | '/app/workspaces/$organisationId/projects'
+    | '/app/workspaces/$organisationId/reports'
+    | '/app/workspaces/$organisationId/settings'
+    | '/app/workspaces/$organisationId/team'
+    | '/app/workspaces/$organisationId/'
+    | '/app/workspaces/$organisationId/results/$assessmentId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AppRoute: typeof AppRoute
+  AcceptInvitationRoute: typeof AcceptInvitationRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  AppRoute: typeof AppRouteWithChildren
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   OnboardingRoute: typeof OnboardingRoute
+  PlansRoute: typeof PlansRoute
+  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RegisterCompanyRoute: typeof RegisterCompanyRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  SecurityRoute: typeof SecurityRoute
   SignupRoute: typeof SignupRoute
+  TwoFactorRoute: typeof TwoFactorRoute
+  VerifyEmailRoute: typeof VerifyEmailRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -106,11 +431,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/accept-invitation': {
+      id: '/accept-invitation'
+      path: '/accept-invitation'
+      fullPath: '/accept-invitation'
+      preLoaderRoute: typeof AcceptInvitationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/app': {
       id: '/app'
       path: '/app'
       fullPath: '/app'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -127,11 +473,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/plans': {
+      id: '/plans'
+      path: '/plans'
+      fullPath: '/plans'
+      preLoaderRoute: typeof PlansRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/register-company': {
       id: '/register-company'
       path: '/register-company'
       fullPath: '/register-company'
       preLoaderRoute: typeof RegisterCompanyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/security': {
+      id: '/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof SecurityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signup': {
@@ -141,16 +515,221 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/two-factor': {
+      id: '/two-factor'
+      path: '/two-factor'
+      fullPath: '/two-factor'
+      preLoaderRoute: typeof TwoFactorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify-email': {
+      id: '/verify-email'
+      path: '/verify-email'
+      fullPath: '/verify-email'
+      preLoaderRoute: typeof VerifyEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/$section': {
+      id: '/admin/$section'
+      path: '/$section'
+      fullPath: '/admin/$section'
+      preLoaderRoute: typeof AdminSectionRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/app/': {
+      id: '/app/'
+      path: '/'
+      fullPath: '/app/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/profile': {
+      id: '/app/profile'
+      path: '/profile'
+      fullPath: '/app/profile'
+      preLoaderRoute: typeof AppProfileRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/organisations/new': {
+      id: '/app/organisations/new'
+      path: '/organisations/new'
+      fullPath: '/app/organisations/new'
+      preLoaderRoute: typeof AppOrganisationsNewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/workspaces/$organisationId': {
+      id: '/app/workspaces/$organisationId'
+      path: '/workspaces/$organisationId'
+      fullPath: '/app/workspaces/$organisationId'
+      preLoaderRoute: typeof AppWorkspacesOrganisationIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/workspaces/$organisationId/': {
+      id: '/app/workspaces/$organisationId/'
+      path: '/'
+      fullPath: '/app/workspaces/$organisationId/'
+      preLoaderRoute: typeof AppWorkspacesOrganisationIdIndexRouteImport
+      parentRoute: typeof AppWorkspacesOrganisationIdRoute
+    }
+    '/app/workspaces/$organisationId/assessments': {
+      id: '/app/workspaces/$organisationId/assessments'
+      path: '/assessments'
+      fullPath: '/app/workspaces/$organisationId/assessments'
+      preLoaderRoute: typeof AppWorkspacesOrganisationIdAssessmentsRouteImport
+      parentRoute: typeof AppWorkspacesOrganisationIdRoute
+    }
+    '/app/workspaces/$organisationId/assets': {
+      id: '/app/workspaces/$organisationId/assets'
+      path: '/assets'
+      fullPath: '/app/workspaces/$organisationId/assets'
+      preLoaderRoute: typeof AppWorkspacesOrganisationIdAssetsRouteImport
+      parentRoute: typeof AppWorkspacesOrganisationIdRoute
+    }
+    '/app/workspaces/$organisationId/billing': {
+      id: '/app/workspaces/$organisationId/billing'
+      path: '/billing'
+      fullPath: '/app/workspaces/$organisationId/billing'
+      preLoaderRoute: typeof AppWorkspacesOrganisationIdBillingRouteImport
+      parentRoute: typeof AppWorkspacesOrganisationIdRoute
+    }
+    '/app/workspaces/$organisationId/explorer': {
+      id: '/app/workspaces/$organisationId/explorer'
+      path: '/explorer'
+      fullPath: '/app/workspaces/$organisationId/explorer'
+      preLoaderRoute: typeof AppWorkspacesOrganisationIdExplorerRouteImport
+      parentRoute: typeof AppWorkspacesOrganisationIdRoute
+    }
+    '/app/workspaces/$organisationId/projects': {
+      id: '/app/workspaces/$organisationId/projects'
+      path: '/projects'
+      fullPath: '/app/workspaces/$organisationId/projects'
+      preLoaderRoute: typeof AppWorkspacesOrganisationIdProjectsRouteImport
+      parentRoute: typeof AppWorkspacesOrganisationIdRoute
+    }
+    '/app/workspaces/$organisationId/reports': {
+      id: '/app/workspaces/$organisationId/reports'
+      path: '/reports'
+      fullPath: '/app/workspaces/$organisationId/reports'
+      preLoaderRoute: typeof AppWorkspacesOrganisationIdReportsRouteImport
+      parentRoute: typeof AppWorkspacesOrganisationIdRoute
+    }
+    '/app/workspaces/$organisationId/settings': {
+      id: '/app/workspaces/$organisationId/settings'
+      path: '/settings'
+      fullPath: '/app/workspaces/$organisationId/settings'
+      preLoaderRoute: typeof AppWorkspacesOrganisationIdSettingsRouteImport
+      parentRoute: typeof AppWorkspacesOrganisationIdRoute
+    }
+    '/app/workspaces/$organisationId/team': {
+      id: '/app/workspaces/$organisationId/team'
+      path: '/team'
+      fullPath: '/app/workspaces/$organisationId/team'
+      preLoaderRoute: typeof AppWorkspacesOrganisationIdTeamRouteImport
+      parentRoute: typeof AppWorkspacesOrganisationIdRoute
+    }
+    '/app/workspaces/$organisationId/results/$assessmentId': {
+      id: '/app/workspaces/$organisationId/results/$assessmentId'
+      path: '/results/$assessmentId'
+      fullPath: '/app/workspaces/$organisationId/results/$assessmentId'
+      preLoaderRoute: typeof AppWorkspacesOrganisationIdResultsAssessmentIdRouteImport
+      parentRoute: typeof AppWorkspacesOrganisationIdRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminSectionRoute: typeof AdminSectionRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminSectionRoute: AdminSectionRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+interface AppWorkspacesOrganisationIdRouteChildren {
+  AppWorkspacesOrganisationIdAssessmentsRoute: typeof AppWorkspacesOrganisationIdAssessmentsRoute
+  AppWorkspacesOrganisationIdAssetsRoute: typeof AppWorkspacesOrganisationIdAssetsRoute
+  AppWorkspacesOrganisationIdBillingRoute: typeof AppWorkspacesOrganisationIdBillingRoute
+  AppWorkspacesOrganisationIdExplorerRoute: typeof AppWorkspacesOrganisationIdExplorerRoute
+  AppWorkspacesOrganisationIdProjectsRoute: typeof AppWorkspacesOrganisationIdProjectsRoute
+  AppWorkspacesOrganisationIdReportsRoute: typeof AppWorkspacesOrganisationIdReportsRoute
+  AppWorkspacesOrganisationIdSettingsRoute: typeof AppWorkspacesOrganisationIdSettingsRoute
+  AppWorkspacesOrganisationIdTeamRoute: typeof AppWorkspacesOrganisationIdTeamRoute
+  AppWorkspacesOrganisationIdIndexRoute: typeof AppWorkspacesOrganisationIdIndexRoute
+  AppWorkspacesOrganisationIdResultsAssessmentIdRoute: typeof AppWorkspacesOrganisationIdResultsAssessmentIdRoute
+}
+
+const AppWorkspacesOrganisationIdRouteChildren: AppWorkspacesOrganisationIdRouteChildren =
+  {
+    AppWorkspacesOrganisationIdAssessmentsRoute:
+      AppWorkspacesOrganisationIdAssessmentsRoute,
+    AppWorkspacesOrganisationIdAssetsRoute:
+      AppWorkspacesOrganisationIdAssetsRoute,
+    AppWorkspacesOrganisationIdBillingRoute:
+      AppWorkspacesOrganisationIdBillingRoute,
+    AppWorkspacesOrganisationIdExplorerRoute:
+      AppWorkspacesOrganisationIdExplorerRoute,
+    AppWorkspacesOrganisationIdProjectsRoute:
+      AppWorkspacesOrganisationIdProjectsRoute,
+    AppWorkspacesOrganisationIdReportsRoute:
+      AppWorkspacesOrganisationIdReportsRoute,
+    AppWorkspacesOrganisationIdSettingsRoute:
+      AppWorkspacesOrganisationIdSettingsRoute,
+    AppWorkspacesOrganisationIdTeamRoute: AppWorkspacesOrganisationIdTeamRoute,
+    AppWorkspacesOrganisationIdIndexRoute:
+      AppWorkspacesOrganisationIdIndexRoute,
+    AppWorkspacesOrganisationIdResultsAssessmentIdRoute:
+      AppWorkspacesOrganisationIdResultsAssessmentIdRoute,
+  }
+
+const AppWorkspacesOrganisationIdRouteWithChildren =
+  AppWorkspacesOrganisationIdRoute._addFileChildren(
+    AppWorkspacesOrganisationIdRouteChildren,
+  )
+
+interface AppRouteChildren {
+  AppProfileRoute: typeof AppProfileRoute
+  AppIndexRoute: typeof AppIndexRoute
+  AppOrganisationsNewRoute: typeof AppOrganisationsNewRoute
+  AppWorkspacesOrganisationIdRoute: typeof AppWorkspacesOrganisationIdRouteWithChildren
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppProfileRoute: AppProfileRoute,
+  AppIndexRoute: AppIndexRoute,
+  AppOrganisationsNewRoute: AppOrganisationsNewRoute,
+  AppWorkspacesOrganisationIdRoute:
+    AppWorkspacesOrganisationIdRouteWithChildren,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AppRoute: AppRoute,
+  AcceptInvitationRoute: AcceptInvitationRoute,
+  AdminRoute: AdminRouteWithChildren,
+  AppRoute: AppRouteWithChildren,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   OnboardingRoute: OnboardingRoute,
+  PlansRoute: PlansRoute,
+  PrivacyPolicyRoute: PrivacyPolicyRoute,
   RegisterCompanyRoute: RegisterCompanyRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  SecurityRoute: SecurityRoute,
   SignupRoute: SignupRoute,
+  TwoFactorRoute: TwoFactorRoute,
+  VerifyEmailRoute: VerifyEmailRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

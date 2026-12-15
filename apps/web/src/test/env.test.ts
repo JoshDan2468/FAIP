@@ -7,7 +7,7 @@ describe("Frontend Environment Validation", () => {
     expect(validated.VITE_APP_NAME).toBe("FAIP — Flow Assurance Intelligence Platform");
     expect(validated.VITE_APP_ENV).toBe("development");
     expect(validated.VITE_API_BASE_URL).toBe("http://localhost:4000/api");
-    expect(validated.VITE_ENABLE_DEMO_MODE).toBe(true);
+    expect(validated.VITE_ENABLE_DEMO_MODE).toBe(false);
   });
 
   it("correctly parses and transforms custom values", () => {

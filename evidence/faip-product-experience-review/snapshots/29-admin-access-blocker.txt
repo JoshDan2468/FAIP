@@ -1,0 +1,4 @@
+- heading "Platform access unavailable" [level=1, ref=e525]
+- link "Set up or verify MFA" [ref=e526, url=http://127.0.0.1:49572/security]
+- link "Refresh your sign-in" [ref=e527, url=http://127.0.0.1:49572/login]
+- link "Return to workspaces" [ref=e528, url=http://127.0.0.1:49572/app]

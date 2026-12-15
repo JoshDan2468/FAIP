@@ -1,0 +1,113 @@
+FAIP
+Flow Assurance Intelligence Platform
+Hydrate Risk
+Analysis Report
+PROJECT
+Asset rendering proof
+PIPELINE ASSET
+North Export Flowline
+Analysis completed: 2026-11-29 05:15:52 UTC
+Report reference: FAIP-HRA-20261129061850836
+Report issued: 2026-11-29 06:18:50 UTC
+RESEARCH DEMONSTRATION
+Model outputs have not been validated for operational engineering decisions. This report records saved results; it does
+not provide operating recommendations.
+FAIP-HRA-20261129061850836 1 / 6
+01
+Analysis summary
+The completed saved analysis reports medium hydrate risk, with hydrate detected. The raw severity score is
+0.2049; maximum subcooling is 24 in an unconfirmed model unit. The transient result contains 100 samples.
+Prediction result Persisted value
+Hydrate risk classification MEDIUM
+Classification code 1
+Raw severity score 0.2049
+Hydrate detected Yes
+Maximum subcooling 24 (unit unconfirmed)
+Transient samples 100
+Model FAIP Research Model v2.1
+Current saved pipeline properties
+These properties are the current asset revision at export time. Geometry and names were not frozen with the historical
+assessment; they are not the submitted model inputs.
+Asset property Current saved value
+Asset North Export Flowline
+Identifier / revision FL-201 / 1
+Length / outside diameter 10000 m / 323.9 mm
+Wall thickness / water depth 20 mm / 1200 m
+Design pressure / temperature 250 barg / 90 deg C
+Material / insulation API 5L X65 / Foam system
+Last updated 2026-11-29 01:09:57 UTC
+FAIP  |  Hydrate Risk Analysis Report
+FAIP-HRA-20261129061850836 2 / 6
+02
+Submitted engineering parameters
+All 18 values are reproduced from the immutable assessment input snapshot. Units, reference bases and operating
+ranges have not received scientific confirmation; no conversions are applied.
+Parameter Model field Submitted value Unit / basis
+Inlet temperature T_inlet 40 Unconfirmed
+Inlet pressure P_inlet 220 Unconfirmed
+Gas flow input Q_gas 55 Unconfirmed
+Oil flow input Q_oil 8000 Unconfirmed
+Water flow input Q_water 6500 Unconfirmed
+Pipeline diameter D_pipe 0.2 Unconfirmed
+Seawater temperature T_seawater 4 Unconfirmed
+Gas gravity gas_gravity 0.74 Unconfirmed
+Oil API gravity oil_API 31 Unconfirmed
+Salinity salinity 1 Unconfirmed
+H2S composition H2S 0.03 Unconfirmed
+CO2 composition CO2 2.5 Unconfirmed
+Wax content wax_content 4 Unconfirmed
+Asphaltene index asphaltene_index 1.2 Unconfirmed
+Insulation code insulation 0 Unconfirmed
+Chemical injection input chemical_injection 0 Unconfirmed
+Age input age_days 1500 Unconfirmed
+Shutdown duration shutdown_time 48 Unconfirmed
+Saved scenario revision: 1. Current pipeline specifications are listed separately and are not substituted for the model's diameter
+or insulation inputs.
+FAIP  |  Hydrate Risk Analysis Report
+FAIP-HRA-20261129061850836 3 / 6
+03
+Transient analysis
+Actual persisted model series
+42.16
+0
+34.096
+9.6
+26.032
+19.2
+17.968
+28.8
+9.904
+38.4
+1.84
+48
+Model time (unit unconfirmed)
+Temperature (unit unconfirmed)
+Returned temperature Hydrate equilibrium
+Sample count: 100. Equilibrium value: 28. Minimum returned temperature: 4.000039834914725. Values are in the
+model's unconfirmed units. The chart is transient, not a spatial pipeline temperature profile.
+FAIP  |  Hydrate Risk Analysis Report
+FAIP-HRA-20261129061850836 4 / 6
+04
+Pipeline visualization
+External view
+Illustrative assembly and environment; display-scaled. Not surveyed geometry, a spatial prediction or a hydrate blockage map.
+Longitudinal cutaway
+Illustrative assembly and environment; display-scaled. Not surveyed geometry, a spatial prediction or a hydrate blockage map.
+FAIP  |  Hydrate Risk Analysis Report
+FAIP-HRA-20261129061850836 5 / 6
+05
+Cross-section and model information
+Transverse cross-section
+Illustrative assembly and environment; display-scaled. Not surveyed geometry, a spatial prediction or a hydrate blockage map.
+FAIP Research Model v2.1
+Analysis status: Completed. Source scenario revision: 1. This report uses the saved outputs associated with the
+assessment's pinned model version. Export does not execute the model.
+Scientific and visualization limitations
+Research demonstration outputs have not been validated for operational engineering decisions. Input units,
+reference bases, operating ranges and model validation remain unresolved. Severity is a raw model output, not
+probability or confidence. No operational recommendation is made.
+The visualization is an illustrative, display-scaled assembly. Added layers, equipment, materials and seabed are not
+verified asset construction. The model does not predict hydrate location, size, distribution or blockage position.
+Current asset properties were not frozen with the analysis.
+FAIP  |  Hydrate Risk Analysis Report
+FAIP-HRA-20261129061850836 6 / 6

@@ -1,0 +1,30 @@
+{
+  "status": 200,
+  "returnedRows": 94,
+  "fieldNames": [
+    "ArrivedAt",
+    "AttachmentCount",
+    "AttemptCount",
+    "ContactAlt",
+    "ContactID",
+    "Delay",
+    "DestinationID",
+    "FilterTime",
+    "ID",
+    "IsClickTracked",
+    "IsHTMLPartIncluded",
+    "IsOpenTracked",
+    "IsTextPartIncluded",
+    "IsUnsubTracked",
+    "MessageSize",
+    "SenderID",
+    "SpamassRules",
+    "SpamassassinScore",
+    "StateID",
+    "StatePermanent",
+    "Status",
+    "Subject",
+    "UUID"
+  ],
+  "recentFaipMessageStatuses": {}
+}

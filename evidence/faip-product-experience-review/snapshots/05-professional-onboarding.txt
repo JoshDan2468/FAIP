@@ -1,0 +1,16 @@
+- link "FAIP home" [ref=e86, url=http://127.0.0.1:49572/]
+- heading "Your engineering profile" [level=1, ref=e77]
+- textbox "Full name" [required, ref=e78]: Review Individual
+- textbox "Professional title" [required, ref=e79]
+- combobox "Engineering discipline" [required, ref=e80]
+- textbox "Country" [required, ref=e81]
+- combobox "Intended use" [expanded=false, ref=e82]: Select one
+  - option "Select one" [selected, ref=e87]
+  - option "Engineering projects" [ref=e88]
+  - option "Research" [ref=e89]
+  - option "Learning or training" [ref=e90]
+  - option "Other professional use" [ref=e91]
+- button "Save draft" [ref=e83]
+- button "Continue to workspace" [ref=e84]
+- button "Sign out" [ref=e85]
+- button "Play background video" [ref=e76]

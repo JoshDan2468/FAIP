@@ -1,0 +1,44 @@
+{
+  "configurationValid": true,
+  "configuration": {
+    "authentication": "better-auth",
+    "environment": "development",
+    "host": "127.0.0.1",
+    "port": 4000,
+    "frontendOrigin": "http://localhost:5173",
+    "authBase": "http://localhost:5173",
+    "smtp": {
+      "host": "in-v3.mailjet.com",
+      "port": 465,
+      "secure": true,
+      "credentialsConfigured": true,
+      "senderConfigured": true
+    },
+    "billingEnabled": false,
+    "inferenceConfigured": false
+  },
+  "runtimeReady": true,
+  "identityReady": true,
+  "accountStates": [
+    {
+      "persona": "individual-engineer",
+      "onboarding_kind": "individual",
+      "onboarding_required": false,
+      "email_verified": true,
+      "count": 1
+    },
+    {
+      "persona": "individual-engineer",
+      "onboarding_kind": "individual",
+      "onboarding_required": true,
+      "email_verified": true,
+      "count": 1
+    }
+  ],
+  "migrations": {
+    "sourceCount": 25,
+    "appliedCount": 25,
+    "pending": [],
+    "hashesAndOrderMatch": true
+  }
+}

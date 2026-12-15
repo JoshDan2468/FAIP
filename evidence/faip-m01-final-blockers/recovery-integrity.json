@@ -1,0 +1,8 @@
+{
+  "originalCluster": true,
+  "identityMembershipEngineeringRowsUnchanged": true,
+  "passwordHashesPreserved": true,
+  "mfaAccounts": 0,
+  "newApplicationSigningSecret": true,
+  "requiresFreshLogin": true
+}

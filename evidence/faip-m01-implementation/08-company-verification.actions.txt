@@ -1,0 +1,8 @@
+- link "FAIP home" [ref=e115, url=http://127.0.0.1:56770/]
+- heading "Verify your email" [level=1, ref=e109]
+- textbox "Six-digit code" [ref=e112]
+- button "Verify email" [disabled, ref=e113]
+- button "Resend code in 49s" [disabled, ref=e114]
+- link "Return to registration" [ref=e110, url=http://127.0.0.1:56770/signup]
+- link "Sign in" [ref=e111, url=http://127.0.0.1:56770/login]
+- button "Play background video" [ref=e108]

@@ -1,0 +1,1 @@
+ALTER TABLE "sandbox_billing_operations" ADD COLUMN "maximum_charge_minor" integer;

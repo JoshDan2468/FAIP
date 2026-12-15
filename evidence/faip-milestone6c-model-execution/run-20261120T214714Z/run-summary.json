@@ -1,0 +1,47 @@
+{
+  "generatedAtUtc": "2026-11-20T21:47:14.358782+00:00",
+  "environment": {
+    "python": "3.12.6"
+  },
+  "sampleSource": "Original pipeline_utils.py __main__ baseline_scenario; byte-for-byte same JSON values as services/inference/tests/fixtures/input.json",
+  "sampleIsScientificallyValidated": false,
+  "modelVersion": "legacy-v2.1-6dd24a11d145",
+  "legacySourceSha256": "546bea5dfca63beb797a5e7cde4fafe5b9817db0a5bb51319e0fcdf970fb4802",
+  "artifacts": {
+    "scaler.joblib": {
+      "sha256": "b6fac29dcf66b2f7507a2fa985bbbfa2f759c8b430608713c1158e8338c91df7",
+      "bytes": 1575
+    },
+    "classifier.joblib": {
+      "sha256": "bf7de648b26a7e5a7f171e376eda9b5d2037a685e3de52c8cfbb9288b957cdb9",
+      "bytes": 1790730
+    },
+    "regressor.joblib": {
+      "sha256": "8fe77d7fa4623e6761572496ffb7b13a97b0f9d10c206d63c9d87aa06b69cbb6",
+      "bytes": 1484092
+    }
+  },
+  "runtimeDependencies": {
+    "fastapi": "0.136.3",
+    "uvicorn": "0.49.0",
+    "pydantic": "2.14.2",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "scikit_learn": "1.6.1",
+    "xgboost": "3.2.0",
+    "joblib": "1.5.3",
+    "reportlab": "5.1.0",
+    "httpx": "0.28.1"
+  },
+  "originalApi": {},
+  "faipPrivateService": {},
+  "errors": [
+    {
+      "stage": "run",
+      "type": "UnicodeEncodeError",
+      "message": "'charmap' codec can't encode character '\\u274c' in position 72: character maps to <undefined>",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\DANIEL~1\\AppData\\Local\\Temp\\faip-m6c-91b47d60ab284367ad463b525701eea8\\legacy-original-api\\app\\main.py\", line 49, in <module>\n    print(\"Models loaded successfully ✅\")\n  File \"C:\\Python312\\Lib\\encodings\\cp1252.py\", line 19, in encode\n    return codecs.charmap_encode(input,self.errors,encoding_table)[0]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nUnicodeEncodeError: 'charmap' codec can't encode character '\\u2705' in position 27: character maps to <undefined>\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"C:\\Users\\DANIEL~1\\AppData\\Local\\Temp\\faip-m6c-91b47d60ab284367ad463b525701eea8\\run_model_demo.py\", line 84, in <module>\n    from app.main import app as legacy_app\n  File \"C:\\Users\\DANIEL~1\\AppData\\Local\\Temp\\faip-m6c-91b47d60ab284367ad463b525701eea8\\legacy-original-api\\app\\main.py\", line 51, in <module>\n    print(\"Model loading failed via structural path, trying local root fallback... ❌\")\n  File \"C:\\Python312\\Lib\\encodings\\cp1252.py\", line 19, in encode\n    return codecs.charmap_encode(input,self.errors,encoding_table)[0]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nUnicodeEncodeError: 'charmap' codec can't encode character '\\u274c' in position 72: character maps to <undefined>\n"
+    }
+  ],
+  "note": "Execution evidence only; software operation/parity is not scientific validation. All model loading occurred in this disposable Python virtual environment using a temporary source/artifact copy and an in-process ASGI test client; no listener or database was used."
+}

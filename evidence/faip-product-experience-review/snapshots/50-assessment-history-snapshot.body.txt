@@ -1,0 +1,501 @@
+FAIP
+Flow Assurance Intelligence Platform
+R
+Review Individual
+ENGINEERING WORKSPACE
+WORKSPACE
+Overview
+Projects
+Pipeline assets
+ENGINEERING
+Assessments
+3D Asset Explorer
+Reports & Exports
+ACCOUNT
+My profile
+Plan & Usage
+Settings
+FAIP
+Engineering intelligence
+Workspaces
+Review Individual's workspace
+
+Personal Workspace · Owner
+
+Active workspace
+Review Individual's workspace
+
+ENGINEERING RECORDS
+
+Assessment preparation
+
+Review a saved operating scenario, prepare an immutable assessment snapshot, and follow its workspace-scoped history. Prediction execution remains unavailable.
+
+Preparation only
+1
+Select authorised engineering records
+Workspace
+Review Individual's workspace
+Project
+Choose a project
+Product Review Pipeline
+Pipeline asset
+Choose an asset
+REVIEW-FL-01 · Review Flowline
+Operating scenario
+Choose a draft scenario
+Review operating case · Revision 3
+
+SELECTED SCENARIO
+
+Review operating case
+Draft · Revision 3
+Download engineering review PDF
+Workspace
+Review Individual's workspace
+Project
+Product Review Pipeline
+Pipeline asset
+REVIEW-FL-01 · Review Flowline
+Scenario revision
+Revision 3 · updated 24/11/2026 UTC
+
+Synthetic inspection values only; units unresolved; no engineering interpretation.
+
+Open project
+Asset configuration
+Scenario draft
+
+SAME-ASSET REVIEW
+
+Compare operating scenarios
+
+Compare saved values and provenance from this asset. Differences are descriptive only; they are not engineering interpretations.
+
+A second scenario is needed
+
+Save another operating scenario for this same pipeline asset before comparing values.
+
+Assessment readiness — blocked
+PREPARATION ONLY
+
+Preparation only. Scientific units, definitions and operating ranges remain unapproved, so this scenario cannot be executed.
+
+Missing required inputs
+No missing fields reported
+Invalid input formats
+No invalid formats reported by the readiness service
+Engineering configuration
+Not assessed — there are no approved configuration validation rules for this model contract.
+Units and definitions unresolved
+T_inletP_inletQ_gasQ_oilQ_waterD_pipeT_seawatergas_gravityoil_APIsalinityH2SCO2wax_contentasphaltene_indexinsulationchemical_injectionage_daysshutdown_time
+Scientific ranges unapproved
+T_inletP_inletQ_gasQ_oilQ_waterD_pipeT_seawatergas_gravityoil_APIsalinityH2SCO2wax_contentasphaltene_indexinsulationchemical_injectionage_daysshutdown_time
+Source notes missing
+No missing source notes reported
+
+Model execution unavailable. This scenario is not scientifically validated, and FAIP prediction execution is disabled.
+
+LEGACY MODEL CONTRACT · LEGACY-V2.1
+
+Saved engineering inputs
+
+Values and source notes are shown exactly as saved. Units, meanings, ownership and valid ranges remain unresolved pending engineering approval.
+
+18 of 18 required values present
+T_inlet
+
+finite number
+
+Saved value
+
+30
+
+Unit unresolved
+
+Source / provenance
+
+Synthetic product inspection value; not measured or scientifically validated.
+
+P_inlet
+
+finite number
+
+Saved value
+
+100
+
+Unit unresolved
+
+Source / provenance
+
+Synthetic product inspection value; not measured or scientifically validated.
+
+Q_gas
+
+finite number
+
+Saved value
+
+1
+
+Unit unresolved
+
+Source / provenance
+
+Synthetic product inspection value; not measured or scientifically validated.
+
+Q_oil
+
+finite number
+
+Saved value
+
+1
+
+Unit unresolved
+
+Source / provenance
+
+Synthetic product inspection value; not measured or scientifically validated.
+
+Q_water
+
+finite number
+
+Saved value
+
+1
+
+Unit unresolved
+
+Source / provenance
+
+Synthetic product inspection value; not measured or scientifically validated.
+
+D_pipe
+
+finite number
+
+Saved value
+
+0.3
+
+Unit unresolved
+
+Source / provenance
+
+Synthetic product inspection value; not measured or scientifically validated.
+
+T_seawater
+
+finite number
+
+Saved value
+
+4
+
+Unit unresolved
+
+Source / provenance
+
+Synthetic product inspection value; not measured or scientifically validated.
+
+gas_gravity
+
+finite number
+
+Saved value
+
+0.7
+
+Unit unresolved
+
+Source / provenance
+
+Synthetic product inspection value; not measured or scientifically validated.
+
+oil_API
+
+finite number
+
+Saved value
+
+35
+
+Unit unresolved
+
+Source / provenance
+
+Synthetic product inspection value; not measured or scientifically validated.
+
+salinity
+
+finite number
+
+Saved value
+
+3
+
+Unit unresolved
+
+Source / provenance
+
+Synthetic product inspection value; not measured or scientifically validated.
+
+H2S
+
+finite number
+
+Saved value
+
+0
+
+Unit unresolved
+
+Source / provenance
+
+Synthetic product inspection value; not measured or scientifically validated.
+
+CO2
+
+finite number
+
+Saved value
+
+0
+
+Unit unresolved
+
+Source / provenance
+
+Synthetic product inspection value; not measured or scientifically validated.
+
+wax_content
+
+finite number
+
+Saved value
+
+1
+
+Unit unresolved
+
+Source / provenance
+
+Synthetic product inspection value; not measured or scientifically validated.
+
+asphaltene_index
+
+finite number
+
+Saved value
+
+1
+
+Unit unresolved
+
+Source / provenance
+
+Synthetic product inspection value; not measured or scientifically validated.
+
+insulation
+
+integer
+
+Saved value
+
+1
+
+Unit unresolved
+
+Source / provenance
+
+Synthetic product inspection value; not measured or scientifically validated.
+
+chemical_injection
+
+finite number
+
+Saved value
+
+0
+
+Unit unresolved
+
+Source / provenance
+
+Synthetic product inspection value; not measured or scientifically validated.
+
+age_days
+
+finite number
+
+Saved value
+
+100
+
+Unit unresolved
+
+Source / provenance
+
+Synthetic product inspection value; not measured or scientifically validated.
+
+shutdown_time
+
+finite number
+
+Saved value
+
+12
+
+Unit unresolved
+
+Source / provenance
+
+Synthetic product inspection value; not measured or scientifically validated.
+
+Review contract meanings and unresolved assumptions
+
+PERSISTENT RECORDS
+
+Assessment history
+
+Prepared records preserve the selected scenario revision and its exact inputs and provenance. They do not contain prediction results.
+
+Execution disabled
+
+Scientific authorization required
+
+Units, scientific definitions and approved operating ranges remain unresolved. Preparation records a review snapshot only; model execution remains unavailable.
+
+Saved assessments
+Refresh
+Revision 3
+Awaiting Scientific Authorization
+24 Nov 2026, 22:54 UTC · Model legacy-v2.1-6dd24a11d145
+55bbd0a6-c854-424c-b42c-cab2f089ecf1
+Prepare from selected scenario
+Prepare assessment snapshot
+
+Assessment snapshot prepared. Scientific authorization is still required; no prediction was run.
+
+Source revision
+Revision 3
+Status
+Awaiting Scientific Authorization
+Model version target
+legacy-v2.1-6dd24a11d145 · not executed
+Input snapshot SHA-256
+629747b6b1febd13e5a51e1e0aae81a78e1b73535b1260acb9b242926090094d
+
+Prepared 24 Nov 2026, 22:54 UTC. No model output or prediction was created.
+
+Return to source scenario
+T_inlet
+
+30
+
+Unit unresolved · Source: Synthetic product inspection value; not measured or scientifically validated.
+
+P_inlet
+
+100
+
+Unit unresolved · Source: Synthetic product inspection value; not measured or scientifically validated.
+
+Q_gas
+
+1
+
+Unit unresolved · Source: Synthetic product inspection value; not measured or scientifically validated.
+
+Q_oil
+
+1
+
+Unit unresolved · Source: Synthetic product inspection value; not measured or scientifically validated.
+
+Q_water
+
+1
+
+Unit unresolved · Source: Synthetic product inspection value; not measured or scientifically validated.
+
+D_pipe
+
+0.3
+
+Unit unresolved · Source: Synthetic product inspection value; not measured or scientifically validated.
+
+T_seawater
+
+4
+
+Unit unresolved · Source: Synthetic product inspection value; not measured or scientifically validated.
+
+gas_gravity
+
+0.7
+
+Unit unresolved · Source: Synthetic product inspection value; not measured or scientifically validated.
+
+oil_API
+
+35
+
+Unit unresolved · Source: Synthetic product inspection value; not measured or scientifically validated.
+
+salinity
+
+3
+
+Unit unresolved · Source: Synthetic product inspection value; not measured or scientifically validated.
+
+H2S
+
+0
+
+Unit unresolved · Source: Synthetic product inspection value; not measured or scientifically validated.
+
+CO2
+
+0
+
+Unit unresolved · Source: Synthetic product inspection value; not measured or scientifically validated.
+
+wax_content
+
+1
+
+Unit unresolved · Source: Synthetic product inspection value; not measured or scientifically validated.
+
+asphaltene_index
+
+1
+
+Unit unresolved · Source: Synthetic product inspection value; not measured or scientifically validated.
+
+insulation
+
+1
+
+Unit unresolved · Source: Synthetic product inspection value; not measured or scientifically validated.
+
+chemical_injection
+
+0
+
+Unit unresolved · Source: Synthetic product inspection value; not measured or scientifically validated.
+
+age_days
+
+100
+
+Unit unresolved · Source: Synthetic product inspection value; not measured or scientifically validated.
+
+shutdown_time
+
+12
+
+Unit unresolved · Source: Synthetic product inspection value; not measured or scientifically validated.

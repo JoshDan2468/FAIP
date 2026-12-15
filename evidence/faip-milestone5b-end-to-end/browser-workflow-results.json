@@ -1,0 +1,45 @@
+{
+  "result": "PASS",
+  "environment": "repository dev:demo disposable PostgreSQL with local email capture",
+  "registrationAndSeparateLogin": "passed",
+  "workspaceCreation": "passed",
+  "projectAndAssetPersistence": "passed",
+  "explorer": {
+    "savedAsset": true,
+    "webglCanvas": true,
+    "modes": ["external", "cross-section", "hydrate"],
+    "segmentInspection": true
+  },
+  "scenarios": {
+    "baselineRevision": 1,
+    "duplicateCreated": true,
+    "provenancePreserved": true,
+    "editedRevision": 2,
+    "staleConflictStatus": 409
+  },
+  "assessment": {
+    "savedRecordsSelected": true,
+    "readinessBlocked": true,
+    "comparison": true,
+    "predictionExecutionDisabled": true
+  },
+  "exports": {
+    "engineeringReviewPages": 2,
+    "scenarioComparisonPages": 4,
+    "allPagesRenderedAndVisuallyInspected": true
+  },
+  "mobile": {
+    "width": 390,
+    "explorerHorizontalOverflow": false,
+    "assessmentHorizontalOverflow": false
+  },
+  "logoutAndProtectedRoute": "passed",
+  "tenantIsolation": {
+    "foreignWorkspaceResponse": 404,
+    "itemsReturned": false
+  },
+  "uncaughtBrowserErrors": 0,
+  "api5xxResponses": 0,
+  "persistentFaipDevUsed": false,
+  "migration0022Applied": false
+}

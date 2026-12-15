@@ -1,0 +1,5 @@
+- link "FAIP home" [ref=e414, url=http://127.0.0.1:56770/]
+- heading "Join your team" [level=1, ref=e413]
+- link "Sign in" [ref=e416, url=http://127.0.0.1:56770/login]
+- link "Create account" [ref=e417, url=http://127.0.0.1:56770/signup]
+- button "Pause background video" [ref=e415]

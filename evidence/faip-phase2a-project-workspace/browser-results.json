@@ -1,0 +1,27 @@
+{
+  "environment": "disposable embedded PostgreSQL with local email capture",
+  "completed": [
+    "owner sign-in and profile completion",
+    "created isolated company workspace",
+    "created and opened persisted project with empty asset state",
+    "edited project as an authorised owner",
+    "created a persisted asset with the project pinned",
+    "confirmed asset appears under its associated project",
+    "checked mobile layout and keyboard-accessible navigation",
+    "verified workspace-scoped project lookup returns not found across tenants",
+    "invited synthetic colleague as read-only viewer using local email capture",
+    "verified invited viewer can read but does not receive project or asset create/edit actions",
+    "verified restricted member is denied access to another workspace"
+  ],
+  "checks": {
+    "projectEmptyState": true,
+    "projectEdit": true,
+    "assetAssociation": true,
+    "desktop": true,
+    "mobile": true,
+    "mobileNavigation": true,
+    "ownerCrossTenantLookupStatus": 404,
+    "viewerCreateActionsHidden": true,
+    "viewerCrossWorkspaceStatus": 404
+  }
+}

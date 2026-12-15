@@ -1,0 +1,6 @@
+{
+  "assertion": "No outer jacket vertices occupy camera-facing +Y/+Z sector (10\u201380 degrees) in longitudinal inspection region",
+  "testedOuterVertices": 522,
+  "wrongSectorVertices": 0,
+  "passed": true
+}

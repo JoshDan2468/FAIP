@@ -1,0 +1,14 @@
+- link "FAIP home" [ref=e6, url=http://127.0.0.1:56770/]
+- heading "Create your account" [level=1, ref=e2]
+- button "Change account type" [ref=e7]
+- textbox "Full name" [required, ref=e8]: M01 Individual Engineer
+- textbox "Email address" [required, ref=e9]: m01-browser-individual@faip.example
+- textbox "Password" [required, ref=e13]: ••••••••••••••••••••••••••
+- button "Show password" [ref=e14]
+- textbox "Confirm password" [required, ref=e15]: ••••••••••••••••••••••••••
+- button "Show confirm password" [ref=e16]
+- checkbox "I agree to the Privacy Policy." [checked=true, ref=e10]
+- link "Privacy Policy" [ref=e17, url=http://127.0.0.1:56770/privacy-policy]
+- button "Register" [ref=e11]
+- link "Sign in" [ref=e12, url=http://127.0.0.1:56770/login]
+- button "Play background video" [ref=e1]

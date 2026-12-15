@@ -1,0 +1,4 @@
+- link "FAIP home" [ref=e1467, url=http://127.0.0.1:49572/]
+- heading "Privacy Policy" [level=1, ref=e1465]
+- link "Return to registration" [ref=e1466, url=http://127.0.0.1:49572/signup]
+- button "Pause background video" [ref=e1464]

@@ -1,0 +1,26 @@
+{
+  "transport": "real loopback HTTP; uvicorn bound to 127.0.0.1 in temporary virtual environment; Node adapter createInferenceClient called directly; no public FAIP route",
+  "healthHttpStatus": 200,
+  "authenticatedReadinessHttpStatus": 200,
+  "readyResponse": {
+    "status": "ready",
+    "modelVersion": "legacy-v2.1-6dd24a11d145"
+  },
+  "nodeAdapterExitCode": 0,
+  "adapterResponseModelVersion": "legacy-v2.1-6dd24a11d145",
+  "adapterPredictionMatchesOriginalLegacyApi": true,
+  "predictionSummary": {
+    "classification": 1,
+    "severity": 0.2049,
+    "risk_level": "MEDIUM",
+    "operational_status": "🟡 AMBER ALERT: Active crystal formation. Monitor pressures closely.",
+    "physics": {
+      "max_subcooling": 24,
+      "hydrate_flag": true
+    }
+  },
+  "apiProcessExitCodeAfterShutdown": 1,
+  "tokenRecorded": false,
+  "apiProcessStopped": true,
+  "shutdownExitCodeExplanation": "The loopback Uvicorn process was terminated after successful checks; Windows returned code 1 for this process cleanup. Process inspection confirmed it exited and no inference service process remained."
+}

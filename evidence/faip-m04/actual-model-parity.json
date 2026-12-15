@@ -1,0 +1,17 @@
+{
+  "completed": true,
+  "demoOnly": true,
+  "all18InputsMatch": true,
+  "classificationMatches": true,
+  "severityMatches": true,
+  "riskMatches": true,
+  "hydrateMatches": true,
+  "subcoolingMatches": true,
+  "timeSeriesMatches": false,
+  "temperatureSeriesMatches": false,
+  "equilibriumMatches": true,
+  "attemptCount": 1,
+  "maxTimeAbsoluteDifference": 7.105427357601002E-15,
+  "maxTemperatureAbsoluteDifference": 3.552713678800501E-15,
+  "transientSeriesWithin1e12Tolerance": true
+}

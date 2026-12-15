@@ -1,0 +1,22 @@
+- link "FAIP home" [ref=e686, url=http://127.0.0.1:56770/]
+- heading "Professional profile" [level=1, ref=e687]
+- textbox "Full name" [required, ref=e688]: M01 Individual Engineer
+- textbox "Professional title (optional)" [ref=e689]: M01 Optional Engineer
+- combobox "Engineering discipline (optional)" [ref=e690]
+- textbox "Country (optional)" [ref=e691]
+- combobox "Intended use (optional)" [expanded=false, ref=e692]: Select one
+  - option "Select one" [selected, ref=e697]
+  - option "Engineering projects" [ref=e698]
+  - option "Research" [ref=e699]
+  - option "Learning or training" [ref=e700]
+  - option "Other professional use" [ref=e701]
+- combobox "Experience range Optional" [expanded=false, ref=e694]: Prefer not to say
+  - option "Prefer not to say" [selected, ref=e702]
+  - option "0–2 years" [ref=e703]
+  - option "3–5 years" [ref=e704]
+  - option "6–10 years" [ref=e705]
+  - option "11–20 years" [ref=e706]
+  - option "More than 20 years" [ref=e707]
+- textbox "Organisation or employer Optional" [ref=e695]
+- textbox "Professional membership or certification Optional" [ref=e696]
+- button "Save profile" [ref=e693]

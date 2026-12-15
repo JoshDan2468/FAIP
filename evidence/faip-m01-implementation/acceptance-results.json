@@ -1,0 +1,117 @@
+[
+  {
+    "criterion": "Individual choice before details",
+    "result": "PASS",
+    "evidence": "Browser account-choice screen and registration; frontend tests."
+  },
+  {
+    "criterion": "Company choice before details",
+    "result": "PASS",
+    "evidence": "Browser explicit Company selection; company URL preselection."
+  },
+  {
+    "criterion": "Registration intent survives verification/login",
+    "result": "PASS",
+    "evidence": "Real individual/company signup, email-code verification and login; saved onboardingKind/persona."
+  },
+  {
+    "criterion": "Automatic personal workspace",
+    "result": "PASS",
+    "evidence": "Real browser registration to dashboard, no confirmation/profile gate."
+  },
+  {
+    "criterion": "Concurrent/repeated/interrupted personal provisioning",
+    "result": "PASS",
+    "evidence": "Real disposable PostgreSQL integration: five concurrent requests using a five-connection pool; lost-response/retry simulation; existing membership retained."
+  },
+  {
+    "criterion": "Company required metadata and optional deferral",
+    "result": "PASS",
+    "evidence": "Real company form to dashboard; initial setup omits optional fields; existing server/database constraints unchanged."
+  },
+  {
+    "criterion": "Optional professional enrichment",
+    "result": "PASS",
+    "evidence": "Real browser saved title while other enrichment empty; reload retained value; dashboard remained accessible."
+  },
+  {
+    "criterion": "Returning single-workspace users",
+    "result": "PASS",
+    "evidence": "Real company and individual logout/login to direct dashboard; route tests."
+  },
+  {
+    "criterion": "Last authorised workspace",
+    "result": "PASS",
+    "evidence": "Real multi-workspace account; /app resumed last visited authorised workspace. User-scoped preference tests."
+  },
+  {
+    "criterion": "Invalid/revoked last-workspace fallback",
+    "result": "PASS WITH LIMIT",
+    "evidence": "Browser injected an unavailable ID and reached authorised chooser; unit tests cover removed IDs; existing integration covers removed membership/tenant denial. A real membership revocation during browser navigation was not performed."
+  },
+  {
+    "criterion": "Workspace switcher and complete list",
+    "result": "PASS WITH LIMIT",
+    "evidence": "Real switcher and All workspaces links exercised; server pagination now accumulates complete authorised list. High-membership-count browser case not exercised."
+  },
+  {
+    "criterion": "Invited member registration and explicit acceptance",
+    "result": "PASS",
+    "evidence": "Real invitation created through Team, mail catcher link, registration/verification/login/acceptance to Engineer company dashboard; one company membership and no personal workspace."
+  },
+  {
+    "criterion": "Invalid invitation and no unrelated provisioning",
+    "result": "PASS",
+    "evidence": "Real-auth disposable integration tests sealed invalid invitations and retained zero unrelated workspaces; existing revoked/expired/wrong-email/seat rules regression suite."
+  },
+  {
+    "criterion": "Password recovery",
+    "result": "PASS",
+    "evidence": "Real mail catcher reset; browser update succeeded; old password rejected; new password still required MFA. API tests cover invalid/reused reset tokens and revoked sessions."
+  },
+  {
+    "criterion": "MFA",
+    "result": "PASS",
+    "evidence": "Real enrollment with generated authenticator, invalid code rejection, correct-code login to dashboard; API/frontend MFA regressions. Recovery-code replay coverage automated, not repeated in browser."
+  },
+  {
+    "criterion": "Verification and registration error states",
+    "result": "PASS",
+    "evidence": "Browser password mismatch and invalid email code; correct code then succeeds. Automated expiry/resend/rate-limit/duplicate-account checks."
+  },
+  {
+    "criterion": "Interrupted verification/company setup",
+    "result": "PASS",
+    "evidence": "Browser reload retained verification email; company onboarding reload resumed Company form with no type selection. Unsaved company field values are not persisted."
+  },
+  {
+    "criterion": "Authorisation/tenant isolation/data preservation",
+    "result": "PASS",
+    "evidence": "Real restricted-role PostgreSQL suite; cross-tenant summary denied; engineering summary before/after repeated setup unchanged; existing identity/record/membership tests."
+  },
+  {
+    "criterion": "Empty/populated summary counts for both kinds",
+    "result": "PASS",
+    "evidence": "Real PostgreSQL API tests: empty counts and two saved scenarios with 0 and 3 raw input keys; browser empty individual/company dashboards."
+  },
+  {
+    "criterion": "Responsive desktop/mobile",
+    "result": "PASS",
+    "evidence": "1440x1000 and 390x844 browser screenshots inspected; document width equalled viewport width on signup/setup/dashboards."
+  },
+  {
+    "criterion": "Keyboard and accessibility",
+    "result": "PARTIAL",
+    "evidence": "Native labelled fields/buttons, frontend accessibility assertions and focus behavior retained. Browser axe invocation returned zero executed/passed rules, so it is inconclusive. Full keyboard-only/screen-reader audit remains manual; no WCAG certification claimed."
+  },
+  {
+    "criterion": "Scientific execution restrictions",
+    "result": "PASS",
+    "evidence": "No execution wiring or model changes; existing execution/entitlement denials pass integration regressions."
+  },
+  {
+    "criterion": "Lint",
+    "result": "PARTIAL",
+    "evidence": "API lint and changed-web-file lint pass. Full web lint fails with 19 existing formatting errors in three baseline-unchanged files and 8 existing Fast Refresh warnings."
+  }
+]

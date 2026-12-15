@@ -1,0 +1,22 @@
+FAIP
+
+SUBSEA ENGINEERING
+
+Flow assurance for subsea pipelines
+
+Organise engineering projects and pipeline assets in one secure workspace.
+
+Verify your second factor
+
+Complete your sign-in or refresh a sensitive session. A challenge alone does not grant access.
+
+Authenticator code
+
+Enter the current six-digit code from your authenticator app.
+
+Verify second factor
+Use a recovery code
+
+If your sign-in challenge expired, sign in again. If both your authenticator and recovery codes are unavailable, contact your authorised platform support process; email recovery alone cannot remove MFA.
+
+Pause background video

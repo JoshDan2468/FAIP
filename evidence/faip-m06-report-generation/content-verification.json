@@ -1,0 +1,16 @@
+{
+  "checks": {
+    "six_A4_pages": true,
+    "all_18_parameters_match": true,
+    "persisted_result_values_match": true,
+    "snapshot_and_execution_unchanged": true,
+    "no_internal_ids_or_paths": true,
+    "three_illustrative_views": true,
+    "all_99_chart_segments_match_saved_series": true,
+    "current_asset_not_historical_notice": true
+  },
+  "chartSegmentsVerified": 99,
+  "pageCount": 6,
+  "executionAttemptsBefore": 1,
+  "executionAttemptsAfter": 1
+}

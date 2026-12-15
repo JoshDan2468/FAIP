@@ -1,0 +1,20 @@
+{
+  "source": "https://polyhaven.com/a/coast_rocks_01",
+  "license": "CC0-1.0",
+  "licenseURL": "https://polyhaven.com/license",
+  "authors": "Rob Tuytel (photography/processing); Rico Cilliers (cleanup)",
+  "modifications": "Blender decimation, ground-centred normalization, 512px JPEG texture repacking",
+  "triangles": 17999,
+  "bytes": 566492,
+  "originalPolygons": 679936,
+  "boundsBlenderMin": [
+    -2.999999761581421,
+    -2.1444733142852783,
+    0.0
+  ],
+  "boundsBlenderMax": [
+    2.999999761581421,
+    2.1444733142852783,
+    0.3294631540775299
+  ]
+}

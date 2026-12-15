@@ -1,0 +1,42 @@
+{
+  "generator": "Blender 5.1 Python",
+  "license": "Original FAIP geometry; no third-party mesh content",
+  "coordinateContract": "glTF +X pipe axis; nominal inner jacket radius 1. Upright manifold +Y. Accessories and layers illustrative.",
+  "assets": [
+    {
+      "file": "manifold.glb",
+      "triangles": 92844,
+      "vertices": 47040,
+      "meshObjects": 4,
+      "bytes": 2670864
+    },
+    {
+      "file": "collar-saddle.glb",
+      "triangles": 37628,
+      "vertices": 19008,
+      "meshObjects": 3,
+      "bytes": 1090148
+    },
+    {
+      "file": "jacket-external.glb",
+      "triangles": 7680,
+      "vertices": 3888,
+      "meshObjects": 3,
+      "bytes": 227824
+    },
+    {
+      "file": "jacket-cutaway.glb",
+      "triangles": 23508,
+      "vertices": 11856,
+      "meshObjects": 3,
+      "bytes": 689108
+    },
+    {
+      "file": "jacket-section.glb",
+      "triangles": 7680,
+      "vertices": 3888,
+      "meshObjects": 3,
+      "bytes": 227756
+    }
+  ]
+}

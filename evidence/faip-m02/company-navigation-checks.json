@@ -1,0 +1,24 @@
+[
+  {
+    "name": "Team",
+    "result": {
+      "alerts": [],
+      "headings": [
+        "Team members",
+        "Invitations",
+        "Transfer ownership"
+      ],
+      "title": "Engineering workspace — FAIP"
+    }
+  },
+  {
+    "name": "Organisation settings",
+    "result": {
+      "alerts": [],
+      "headings": [
+        "Organisation settings"
+      ],
+      "title": "Engineering workspace — FAIP"
+    }
+  }
+]

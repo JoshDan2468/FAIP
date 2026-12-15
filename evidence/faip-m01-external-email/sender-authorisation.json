@@ -1,0 +1,10 @@
+{
+  "verificationMethod": "Read-only Mailjet sender registry; no message sent",
+  "senderConfigured": true,
+  "providerResponseStatus": 200,
+  "exactSenderFound": true,
+  "exactSenderActive": true,
+  "senderStatuses": [
+    "Active"
+  ]
+}

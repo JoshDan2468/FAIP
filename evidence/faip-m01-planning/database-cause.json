@@ -1,0 +1,4 @@
+{
+  "code": "42883",
+  "message": "function jsonb_object_length(jsonb) does not exist"
+}

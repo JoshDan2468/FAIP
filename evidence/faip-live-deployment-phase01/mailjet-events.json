@@ -1,0 +1,14 @@
+{
+  "checked": true,
+  "messageApi": {
+    "status": 200,
+    "faipMessageCount": 0,
+    "statuses": {},
+    "subjects": {}
+  },
+  "eventApi": {
+    "status": 400,
+    "faipEventCount": 0,
+    "eventTypes": {}
+  }
+}

@@ -1,0 +1,5 @@
+- link "FAIP home" [ref=e529, url=http://127.0.0.1:49572/]
+- heading "Your workspaces" [level=1, ref=e530]
+- link "Create organisation" [ref=e531, url=http://127.0.0.1:49572/app/organisations/new]
+- link "Review Individual's workspace Owner Personal workspace Workspace" [ref=e532, url=http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e]
+  - heading "Review Individual's workspace" [level=2, ref=e533]

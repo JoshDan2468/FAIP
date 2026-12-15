@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "verifiedAt": "2026-11-21T05:51:14.146Z",
+  "route": "/admin/model-operations",
+  "identity": "synthetic QA platform operator; fresh MFA",
+  "baselineFieldCount": 18,
+  "baselineSha256": "3376a07a8c52e570c8e925477609acb8531e8a316e48e8a4283e0a0cb0a60044",
+  "modelVersion": "legacy-v2.1-6dd24a11d145",
+  "renderedOutputs": [
+    "classification",
+    "severity",
+    "risk label",
+    "hydrate flag",
+    "maximum subcooling",
+    "transient chart"
+  ],
+  "desktopViewport": "1440x1000",
+  "mobileViewport": "390x844",
+  "mobileHorizontalOverflow": false,
+  "pageErrorCount": 0,
+  "report": "faip-internal-model-demonstration.pdf",
+  "recording": "model-demonstration.webm"
+}

@@ -1,0 +1,36 @@
+{
+  "environment": "Disposable embedded PostgreSQL, synthetic QA account, local-only email capture",
+  "completed": [
+    "signed in from a previously onboarded disposable QA account",
+    "created or resumed a disposable company workspace, project, and pipeline asset through the application UI",
+    "reviewed persisted asset configuration",
+    "verified empty scenario state",
+    "verified fractional insulation is reported as an invalid type",
+    "saved and resumed the assessment readiness view with a draft that remains blocked",
+    "confirmed prediction execution is disabled",
+    "checked the mobile layout at 320 CSS pixels"
+  ],
+  "checks": {
+    "projectAndAssetCreatedOrResumed": true,
+    "persistedAssetConfiguration": true,
+    "emptyScenarioState": true,
+    "invalidIntegerReported": true,
+    "readinessBlockedWithUnapprovedRanges": true,
+    "predictionExecutionDisabled": true,
+    "scenarioDraftSaved": true,
+    "executionButtonAbsent": true,
+    "mobileNoHorizontalOverflow": true,
+    "mobileViewport": {
+      "viewport": 320,
+      "document": 320
+    }
+  },
+  "artefacts": [
+    "01-asset-configuration-desktop.png",
+    "02-empty-scenario-list-desktop.png",
+    "03-readiness-validation-desktop.png",
+    "04-assessment-readiness-desktop.png",
+    "05-assessment-readiness-mobile-320.png",
+    "phase2b-scenario-readiness.webm"
+  ]
+}

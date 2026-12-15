@@ -1,0 +1,54 @@
+- link "FAIP home" [ref=e99, url=http://127.0.0.1:49572/]
+- button "Collapse sidebar" [expanded=true, ref=e100]
+- navigation "Workspace navigation" [ref=e101]
+  - heading "WORKSPACE" [level=2, ref=e107]
+  - link "Overview" [ref=e108, url=http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e]
+  - link "Projects" [ref=e109, url=http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/projects]
+  - link "Pipeline assets" [ref=e110, url=http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/assets]
+  - heading "ENGINEERING" [level=2, ref=e111]
+  - link "Assessments" [ref=e112, url=http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/assessments]
+  - link "3D Asset Explorer" [ref=e113, url=http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/explorer]
+  - link "Reports & Exports" [ref=e114, url=http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/reports]
+  - heading "ACCOUNT" [level=2, ref=e115]
+  - link "My profile" [ref=e116, url=http://127.0.0.1:49572/app/profile]
+  - link "Plan & Usage" [ref=e117, url=http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/billing]
+  - link "Settings" [ref=e118, url=http://127.0.0.1:49572/security]
+- link "Workspaces" [ref=e102, url=http://127.0.0.1:49572/app]
+- heading "Review Individual's workspace" [level=1, ref=e103]
+- combobox "Active workspace" [expanded=false, ref=e104]: Review Individual's workspace
+  - option "Review Individual's workspace" [selected, ref=e119]
+- heading "Pipeline assets" [level=2, ref=e151]
+- button "New asset" [ref=e180]
+- button "Back to list" [ref=e177]
+- link "Product Review Pipeline" [ref=e181, url=http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/projects?id=bdb84e5b-42f2-4aa3-8b88-2901f867ffc4]
+- navigation "Pipeline asset workflow" [ref=e178]
+  - link "Configuration" [ref=e182, url=http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/assets?id=d237e90a-7e41-4e1c-bdc8-851cbdb58231&projectId=bdb84e5b-42f2-4aa3-8b88-2901f867ffc4&section=configuration]
+  - link "Operating scenarios" [ref=e183, url=http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/assets?id=d237e90a-7e41-4e1c-bdc8-851cbdb58231&projectId=bdb84e5b-42f2-4aa3-8b88-2901f867ffc4&section=scenarios]
+- heading "Review Flowline" [level=3, ref=e184]
+- combobox "Project" [expanded=false, ref=e199]: Product Review Pipeline
+  - option "Select a project" [disabled, ref=e202]
+  - option "Product Review Pipeline" [selected, ref=e203]
+- textbox "Asset identifier" [required, ref=e188]: REVIEW-FL-01
+- textbox "Asset name" [required, ref=e189]: Review Flowline
+- combobox "Asset type" [expanded=false, ref=e200]: Flowline
+  - option "Flowline" [selected, ref=e204]
+  - option "Export pipeline" [ref=e205]
+  - option "Riser" [ref=e206]
+  - option "Jumper" [ref=e207]
+- combobox "Status" [expanded=false, ref=e201]: Draft
+  - option "Draft" [selected, ref=e208]
+  - option "Active" [ref=e209]
+  - option "Retired" [ref=e210]
+- textbox "Material specification" [required, ref=e190]: Carbon steel
+- textbox "Insulation specification" [ref=e191]
+- textbox "Description" [ref=e192]
+- spinbutton "Length (m)" [required, ref=e193]: 10000
+- spinbutton "Outer diameter (mm)" [required, ref=e194]: 300
+- spinbutton "Wall thickness (mm)" [required, ref=e195]: 20
+- spinbutton "Design pressure (bar gauge)" [required, ref=e196]: 200
+- spinbutton "Design temperature (°C)" [required, ref=e197]: 100
+- spinbutton "Water depth (m)" [required, ref=e198]: 1000
+- button "Save asset" [ref=e187]
+- region "Revision history" [ref=e179]
+  - heading "Revision history" [level=3, ref=e185]
+- button "Delete asset" [ref=e186]

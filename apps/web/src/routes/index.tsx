@@ -1,34 +1,31 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteNav } from "@/components/landing/SiteNav";
 import { Hero } from "@/components/landing/Hero";
+import { IndustrialGallery } from "@/components/landing/IndustrialGallery";
 import {
   ChallengeSection,
-  PlatformSection,
-  CapabilitiesSection,
   HowItWorksSection,
-  SolutionsSection,
   PreviewSection,
-  PricingSection,
   FinalCtaSection,
 } from "@/components/landing/LandingSections";
 import { SiteFooter } from "@/components/landing/SiteFooter";
+import { underwaterMedia } from "@/components/landing/underwater-media";
+import "@/components/landing/landing.css";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      {
-        title: "FAIP — Predict the Risk. Protect the Flow.",
-      },
+      { title: "FAIP — Understand the Flow. Anticipate the Risk." },
       {
         name: "description",
         content:
-          "FAIP is an AI-powered predictive engineering platform for pipeline flow assurance: hydrate risk assessment, operating scenario analysis, pipeline asset management and technical reporting.",
+          "A digital workspace for pipeline flow assurance teams. Create your account, establish an organisation and build shared engineering context.",
       },
-      { property: "og:title", content: "FAIP — Predict the Risk. Protect the Flow." },
+      { property: "og:title", content: "FAIP — Understand the Flow. Anticipate the Risk." },
       {
         property: "og:description",
         content:
-          "Intelligent pipeline flow assurance assessment for engineers, consultancies and energy operators.",
+          "Explore FAIP's organisation workspace and the engineering workflows being developed for pipeline flow assurance.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -39,17 +36,14 @@ export const Route = createFileRoute("/")({
 
 function LandingPage() {
   return (
-    <div className="min-h-screen bg-background">
-      <SiteNav transparent />
-      <main>
-        <Hero />
+    <div className="landing-page">
+      <SiteNav />
+      <main id="main-content">
+        <Hero media={underwaterMedia} />
         <ChallengeSection />
-        <PlatformSection />
-        <CapabilitiesSection />
+        <IndustrialGallery />
         <HowItWorksSection />
-        <SolutionsSection />
         <PreviewSection />
-        <PricingSection />
         <FinalCtaSection />
       </main>
       <SiteFooter />

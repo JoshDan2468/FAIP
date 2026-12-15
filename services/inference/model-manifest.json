@@ -1,0 +1,10 @@
+{
+  "modelVersion": "legacy-v2.1-6dd24a11d145",
+  "source": "apps/api/flowassurance_modelv2_1-main",
+  "artifacts": {
+    "scaler.joblib": "b6fac29dcf66b2f7507a2fa985bbbfa2f759c8b430608713c1158e8338c91df7",
+    "classifier.joblib": "bf7de648b26a7e5a7f171e376eda9b5d2037a685e3de52c8cfbb9288b957cdb9",
+    "regressor.joblib": "8fe77d7fa4623e6761572496ffb7b13a97b0f9d10c206d63c9d87aa06b69cbb6"
+  },
+  "sourceMainSha256": "546bea5dfca63beb797a5e7cde4fafe5b9817db0a5bb51319e0fcdf970fb4802"
+}

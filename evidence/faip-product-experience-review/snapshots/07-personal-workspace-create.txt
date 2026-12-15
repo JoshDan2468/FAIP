@@ -1,0 +1,8 @@
+- link "FAIP home" [ref=e86, url=http://127.0.0.1:49572/]
+- heading "Choose your workspace" [level=1, ref=e77]
+- button "Workspace choices" [ref=e95]
+- heading "Personal workspace" [level=2, ref=e96]
+- textbox "Workspace name" [required, ref=e97]: Review Individual's workspace
+- button "Create workspace" [ref=e98]
+- button "Sign out" [ref=e85]
+- button "Play background video" [ref=e76]

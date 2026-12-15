@@ -1,0 +1,7 @@
+- link "FAIP home" [ref=e1474, url=http://127.0.0.1:49572/]
+- heading "Verify your second factor" [level=1, ref=e1469]
+- textbox "Authenticator code" [required, ref=e1470]
+- button "Verify second factor" [ref=e1471]
+- button "Use a recovery code" [ref=e1472]
+- link "sign in again" [ref=e1473, url=http://127.0.0.1:49572/login]
+- button "Pause background video" [ref=e1468]

@@ -1,0 +1,20 @@
+{
+  "running_url": "http://127.0.0.1:56688",
+  "external_mode_confirmed_by": "Active external fixture session and SMTP transport events",
+  "duplicate_registration": "Existing verified identity; generic duplicate response; verification process intentionally suppresses verified-account sends",
+  "reset_failure": {
+    "code": "MAIL_DELIVERY_FAILED",
+    "kind": "reset",
+    "smtpCode": "ETIMEDOUT",
+    "smtpCommand": "CONN",
+    "classification": "connection",
+    "providerResponseCode": null,
+    "utc": "2026-11-25T05:08:22.596000+00:00"
+  },
+  "verification_acceptance_utc": "2026-11-25T04:57:55.618000+00:00",
+  "provider_scope": "Current session: verification opened; no reset record returned",
+  "sent_during_investigation": 0,
+  "persistent_database_modified": false,
+  "frontend_http_status": 200,
+  "api_http_status": 200
+}

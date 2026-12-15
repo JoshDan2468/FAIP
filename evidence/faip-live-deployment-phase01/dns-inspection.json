@@ -1,0 +1,38 @@
+[
+  {
+    "host": "in-v3.mailjet.com",
+    "method": "lookup",
+    "resolved": true,
+    "addressCount": 1
+  },
+  {
+    "host": "in-v3.mailjet.com",
+    "method": "resolve4",
+    "resolved": true,
+    "addressCount": 1
+  },
+  {
+    "host": "in-v3.mailjet.com",
+    "method": "resolve6",
+    "resolved": true,
+    "addressCount": 0
+  },
+  {
+    "host": "api.mailjet.com",
+    "method": "lookup",
+    "resolved": true,
+    "addressCount": 1
+  },
+  {
+    "host": "api.mailjet.com",
+    "method": "resolve4",
+    "resolved": true,
+    "addressCount": 1
+  },
+  {
+    "host": "api.mailjet.com",
+    "method": "resolve6",
+    "resolved": false,
+    "code": "ENODATA"
+  }
+]

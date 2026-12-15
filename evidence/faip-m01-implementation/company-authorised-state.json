@@ -1,0 +1,60 @@
+{
+  "list": {
+    "items": [
+      {
+        "country": "Nigeria",
+        "createdAt": "2026-11-25T04:14:56.331Z",
+        "description": "",
+        "emailDomain": "",
+        "id": "2c64b6ae-903c-45c4-9c12-7556ce18d235",
+        "industry": "Engineering",
+        "name": "M01 Second Workspace",
+        "organisationSize": "solo",
+        "registrationNumber": "",
+        "role": "owner",
+        "status": "active",
+        "updatedAt": "2026-11-25T04:14:56.348Z",
+        "verificationStatus": "not_requested",
+        "version": 1,
+        "website": "",
+        "workspaceKind": "company"
+      },
+      {
+        "country": "Nigeria",
+        "createdAt": "2026-11-25T04:13:47.102Z",
+        "description": "",
+        "emailDomain": "",
+        "id": "30721a7c-787f-463e-9942-513a268caee8",
+        "industry": "Energy engineering",
+        "name": "M01 Browser Engineering Ltd",
+        "organisationSize": "2-10",
+        "registrationNumber": "",
+        "role": "owner",
+        "status": "active",
+        "updatedAt": "2026-11-25T04:13:47.123Z",
+        "verificationStatus": "not_requested",
+        "version": 1,
+        "website": "",
+        "workspaceKind": "company"
+      }
+    ],
+    "nextCursor": null
+  },
+  "me": {
+    "displayName": "M01 Company Engineer",
+    "email": "m01-browser-company@faip.example",
+    "emailVerified": true,
+    "id": "1e6a5247-2164-46fd-968b-75262a581b64",
+    "registration": {
+      "companyName": "",
+      "discipline": "",
+      "jobTitle": "",
+      "onboardingKind": "new-company",
+      "profileComplete": false,
+      "projectId": null,
+      "projectName": "",
+      "required": false
+    },
+    "status": "active"
+  }
+}

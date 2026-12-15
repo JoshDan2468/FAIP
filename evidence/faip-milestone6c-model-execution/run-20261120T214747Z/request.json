@@ -1,0 +1,20 @@
+{
+  "T_inlet": 40.0,
+  "P_inlet": 220.0,
+  "Q_gas": 55.0,
+  "Q_oil": 8000.0,
+  "Q_water": 6500.0,
+  "D_pipe": 0.2,
+  "T_seawater": 4.0,
+  "gas_gravity": 0.74,
+  "oil_API": 31.0,
+  "salinity": 1.0,
+  "H2S": 0.03,
+  "CO2": 2.5,
+  "wax_content": 4.0,
+  "asphaltene_index": 1.2,
+  "insulation": 0,
+  "chemical_injection": 0.0,
+  "age_days": 1500.0,
+  "shutdown_time": 48.0
+}

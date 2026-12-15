@@ -1,0 +1,7 @@
+- link "FAIP home" [ref=e514, url=http://127.0.0.1:49572/]
+- heading "Account security" [level=1, ref=e516]
+- link "Sign in again" [ref=e517, url=http://127.0.0.1:49572/login]
+- heading "Set up an authenticator" [level=2, ref=e518]
+- textbox "Current password" [required, ref=e519]
+- button "Set up authenticator" [ref=e520]
+- link "Return to workspaces" [ref=e515, url=http://127.0.0.1:49572/app]

@@ -1,0 +1,5 @@
+import {readFileSync,writeFileSync} from 'node:fs';import {parseEnv} from 'node:util';
+const e=parseEnv(readFileSync('apps/api/.env.local','utf8'));const h={Authorization:'Basic '+Buffer.from(e.SMTP_USER+':'+e.SMTP_PASSWORD).toString('base64')};
+const out={};for(const [label,path] of [['messages','message?ContactAlt='+encodeURIComponent('djoshua758@gmail.com')+'&Limit=50&ShowSubject=true'],['contact','contact/'+encodeURIComponent('djoshua758@gmail.com')]]){
+ try{const r=await fetch('https://api.mailjet.com/v3/REST/'+path,{headers:h,signal:AbortSignal.timeout(10000)});out[label]={httpStatus:r.status};if(r.ok){const b=await r.json();out[label].records=(b.Data??[]).map(x=>label==='contact'?{excludedFromCampaigns:x.IsExcludedFromCampaigns,unsubscribed:x.IsUnsubscribed}:{status:x.Status,subject:x.Subject,arrivedAt:x.ArrivedAt,sentAt:x.SentAt,spam:x.IsSpam,blocked:x.IsBlocked,bounce:x.IsBounce});}}catch{out[label]={lookup:'unavailable'};}}
+writeFileSync('evidence/faip-m01-remaining-blockers/provider-facts.json',JSON.stringify(out,null,2));console.log(JSON.stringify(out,null,2));

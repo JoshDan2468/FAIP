@@ -7,6 +7,40 @@ type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
 };
 
+type WorkerEnv = { API_INTERNAL_URL?: string };
+
+export async function proxyApi(request: Request, env: WorkerEnv): Promise<Response> {
+  const origin = env.API_INTERNAL_URL;
+  if (!origin) return new Response("API service unavailable", { status: 503 });
+  let target: URL;
+  try {
+    target = new URL(origin);
+    if (
+      target.protocol !== "https:" ||
+      target.username ||
+      target.password ||
+      target.pathname !== "/"
+    )
+      throw new Error();
+  } catch {
+    return new Response("API service unavailable", { status: 503 });
+  }
+  const incoming = new URL(request.url);
+  target.pathname = incoming.pathname;
+  target.search = incoming.search;
+  const headers = new Headers(request.headers);
+  headers.delete("host");
+  return fetch(
+    new Request(target, {
+      method: request.method,
+      headers,
+      body: request.body,
+      redirect: "manual",
+      ...(request.body ? { duplex: "half" } : {}),
+    }),
+  );
+}
+
 let serverEntryPromise: Promise<ServerEntry> | undefined;
 
 async function getServerEntry(): Promise<ServerEntry> {
@@ -45,8 +79,9 @@ function isH3SwallowedErrorBody(body: string): boolean {
 }
 
 export default {
-  async fetch(request: Request, env: unknown, ctx: unknown) {
+  async fetch(request: Request, env: WorkerEnv, ctx: unknown) {
     try {
+      if (new URL(request.url).pathname.startsWith("/api/")) return await proxyApi(request, env);
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);

@@ -1,0 +1,184 @@
+.landing-page .hero-cinema {
+  isolation: isolate;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #03111a;
+}
+.hero-film {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.hero-film-poster,
+.hero-film-video,
+.hero-film-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero-cinema-light {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 25%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hero-cinema-light::before {
+  content: "";
+  position: absolute;
+  inset: -22% -10% 8% -10%;
+  background:
+    radial-gradient(ellipse at 70% 5%, #70dfd445, transparent 54%),
+    linear-gradient(118deg, transparent 42%, #62ded916 51%, transparent 62%);
+  opacity: 0.7;
+}
+.hero-film-poster,
+.hero-film-video {
+  object-fit: cover;
+  object-position: 57% center;
+}
+.hero-film-video {
+  opacity: 0;
+  transition: opacity 0.65s ease;
+}
+.hero-film-video.is-playing {
+  opacity: 1;
+}
+.hero-film-shade {
+  background:
+    linear-gradient(90deg, #020e17db 0%, #020e17a1 38%, #020e1720 76%),
+    linear-gradient(0deg, #03111ae8, transparent 45%, #03111a55);
+}
+.landing-page .hero-cinema .landing-hero-copy {
+  position: relative;
+  padding-block: clamp(4rem, 11vh, 8.5rem) 10rem;
+  animation: none;
+}
+.landing-page .hero-cinema h1 {
+  max-width: 10em;
+  font-size: clamp(3.65rem, 7.25vw, 7rem);
+  line-height: 0.99;
+  letter-spacing: -0.05em;
+  font-weight: 500;
+  text-wrap: balance;
+}
+.hero-cinema h1 > span,
+.hero-cinema h1 > em {
+  display: block;
+}
+.hero-cinema h1 em {
+  color: #b4e4de;
+}
+.hero-scene-label {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+}
+.landing-page .hero-cinema .landing-hero-description {
+  max-width: 480px;
+  color: #dae5e9;
+  margin-top: 34px !important;
+  font-size: clamp(1rem, 1.25vw, 1.125rem);
+}
+.hero-film-status,
+.hero-film-control {
+  position: absolute;
+  right: max(28px, calc((100vw - 1320px) / 2));
+  bottom: 82px;
+  z-index: 2;
+  padding: 9px 12px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #d0e0e5;
+  background: #03111ac9;
+  border: 1px solid #9eb7c440;
+}
+.hero-film-control {
+  cursor: pointer;
+}
+.hero-film-control:focus-visible {
+  outline: 2px solid #70dfd4;
+  outline-offset: 4px;
+}
+@media (max-width: 767px) {
+  .landing-page .hero-cinema .landing-hero-copy {
+    padding-block: clamp(3.75rem, 12vh, 7rem) 10rem;
+  }
+  .landing-page .hero-cinema h1 {
+    font-size: clamp(2.85rem, 11.3vw, 4.75rem);
+  }
+  .hero-film-poster,
+  .hero-film-video {
+    object-position: 58% center;
+  }
+  .hero-film-shade {
+    background:
+      linear-gradient(90deg, #020e17d9, #020e1766),
+      linear-gradient(0deg, #03111af2, transparent 70%);
+  }
+  .hero-film-status,
+  .hero-film-control {
+    right: 20px;
+    left: 20px;
+    bottom: 110px;
+    width: fit-content;
+  }
+  .hero-cinema .landing-hero-caption {
+    align-items: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-film-video {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-cinema .landing-eyebrow,
+  .hero-cinema h1 > span,
+  .hero-cinema h1 > em,
+  .hero-cinema .landing-hero-description,
+  .hero-cinema .landing-actions {
+    animation: hero-enter 850ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  }
+  .hero-cinema h1 > span {
+    animation-delay: 90ms;
+  }
+  .hero-cinema h1 > em {
+    animation-delay: 180ms;
+  }
+  .hero-cinema .landing-hero-description {
+    animation-delay: 270ms;
+  }
+  .hero-cinema .landing-actions {
+    animation-delay: 360ms;
+  }
+
+  @supports (animation-timeline: view()) {
+    .hero-cinema .hero-film {
+      animation: hero-film-depth linear both;
+      animation-timeline: view(block);
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes hero-film-depth {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(18%);
+  }
+}

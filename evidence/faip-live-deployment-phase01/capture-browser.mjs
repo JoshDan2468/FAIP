@@ -1,0 +1,15 @@
+import {execFileSync} from 'node:child_process';
+import {existsSync} from 'node:fs';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {resolve,join} from 'node:path';
+const out=resolve('evidence/faip-live-deployment-phase01/browser-frames');await mkdir(out,{recursive:true});
+const exe='C:/Users/Daniel Joshua/AppData/Roaming/npm/node_modules/agent-browser/bin/agent-browser-win32-x64.exe';
+const ws=new WebSocket(execFileSync(exe,['--session','faip-phase01','get','cdp-url'],{encoding:'utf8'}).trim());await new Promise(r=>ws.addEventListener('open',r,{once:true}));
+let id=0;const requests=new Map(),frames=[],writes=[];
+const send=(method,params={},sessionId)=>new Promise((resolve,reject)=>{const n=++id;requests.set(n,m=>m.error?reject(Error('CDP operation failed')):resolve(m.result));ws.send(JSON.stringify({id:n,method,params,...(sessionId?{sessionId}:{})}));});
+ws.addEventListener('message',({data})=>{const m=JSON.parse(String(data));if(m.id){requests.get(m.id)?.(m);requests.delete(m.id)}else if(m.method==='Page.screencastFrame'){void send('Page.screencastFrameAck',{sessionId:m.params.sessionId},m.sessionId);if(existsSync(join(out,'pause.txt')))return;const name=`frame-${String(frames.length).padStart(5,'0')}.jpg`;frames.push({name,timestamp:m.params.metadata.timestamp});writes.push(writeFile(join(out,name),Buffer.from(m.params.data,'base64')));}});
+const {targetInfos}=await send('Target.getTargets');const target=targetInfos.find(t=>t.type==='page'&&t.url.startsWith('http://127.0.0.1:57624'));if(!target)throw Error('Expected disposable page missing');const {sessionId}=await send('Target.attachToTarget',{targetId:target.targetId,flatten:true});
+await send('Page.startScreencast',{format:'jpeg',quality:75,maxWidth:1280,maxHeight:900,everyNthFrame:6},sessionId);await writeFile(join(out,'ready.txt'),'ready');
+for(let i=0;i<240&&!existsSync(join(out,'stop.txt'));i++)await new Promise(r=>setTimeout(r,500));
+await send('Page.stopScreencast',{},sessionId);await Promise.all(writes);await writeFile(join(out,'frames.json'),JSON.stringify(frames,null,2));
+const lines=[];for(let i=0;i<frames.length;i++){lines.push(`file '${frames[i].name}'`,`duration ${Math.max(.05,Math.min(2,(frames[i+1]?.timestamp??frames[i].timestamp+1)-frames[i].timestamp))}`)}if(frames.length)lines.push(`file '${frames.at(-1).name}'`);await writeFile(join(out,'frames.ffconcat'),lines.join('\n'));await writeFile(join(out,'complete.txt'),String(frames.length));ws.close();

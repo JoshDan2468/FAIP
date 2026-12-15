@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest==9.2.0
+httpx==0.28.1
+# Only to import the preserved legacy main.py during baseline regression tests.
+reportlab==5.1.0
+pypdf==5.1.0

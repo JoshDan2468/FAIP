@@ -12,8 +12,8 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
-      "@faip/contracts": path.resolve(__dirname, "../../packages/contracts/src/index.ts"),
+      "@": path.resolve(import.meta.dirname, "./src"),
+      "@faip/contracts": path.resolve(import.meta.dirname, "../../packages/contracts/src/index.ts"),
     },
   },
 });

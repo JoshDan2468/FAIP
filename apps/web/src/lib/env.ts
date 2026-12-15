@@ -14,7 +14,7 @@ export const publicEnvSchema = z.object({
   VITE_API_BASE_URL: z.string().url().default("http://localhost:4000/api"),
   VITE_ENABLE_DEMO_MODE: z
     .string()
-    .default("true")
+    .default("false")
     .transform((val) => val === "true" || val === "1"),
 });
 

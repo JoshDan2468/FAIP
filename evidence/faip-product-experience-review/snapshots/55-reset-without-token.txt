@@ -1,0 +1,4 @@
+- link "FAIP home" [ref=e1459, url=http://127.0.0.1:49572/]
+- heading "Choose a new password" [level=1, ref=e1457]
+- link "Request a new link" [ref=e1458, url=http://127.0.0.1:49572/forgot-password]
+- button "Pause background video" [ref=e1456]

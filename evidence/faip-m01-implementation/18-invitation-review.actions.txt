@@ -1,0 +1,4 @@
+- link "FAIP home" [ref=e453, url=http://127.0.0.1:56770/]
+- heading "Join your team" [level=1, ref=e451]
+- button "Accept invitation" [ref=e452]
+- button "Pause background video" [ref=e450]

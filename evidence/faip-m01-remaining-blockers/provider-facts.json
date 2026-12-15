@@ -1,0 +1,21 @@
+{
+  "messages": {
+    "httpStatus": 200,
+    "records": [
+      {
+        "status": "opened",
+        "subject": "Verify your FAIP email address",
+        "arrivedAt": "2026-11-25T04:57:56Z"
+      }
+    ]
+  },
+  "contact": {
+    "httpStatus": 200,
+    "records": [
+      {
+        "excludedFromCampaigns": false
+      }
+    ]
+  },
+  "scope": "Current external manual acceptance session only; historic unrelated records omitted"
+}

@@ -37,3 +37,11 @@
 - `/admin/organisations`: Enterprise tenant management and license provisioning.
 - `/admin/subscriptions`: Global billing oversight and plan tiers.
 - `/admin/usage`: System-wide compute metrics and prediction telemetry.
+
+## Implemented Phase 5 routes
+
+`/app` lists workspaces; `/app/organisations/new` creates one. `/app/workspaces/$organisationId` displays the server-validated selected workspace, with `/settings` and `/team` children. `/accept-invitation?organisationId=<uuid>#token=<secret>` requires the intended verified identity. Switching clears private query state. Planned engineering/dashboard routes elsewhere in this document remain outside Phase 5 persistence. See [onboarding](organisations.md).
+
+## Implemented Phase 6 control room
+
+`/admin` is separately protected for explicit platform operators. Child paths: users, organisations, audit, health, subscriptions, usage, model-operations, settings. Reporting uses the current session and fixed internal API; unavailable commercial/prediction data stays unavailable. No ordinary workspace admin link or privileged mutation is added. See [security and definitions](phase6-completion.md).

@@ -1,0 +1,7 @@
+{
+  "knownResetStatus": 200,
+  "resetResponsesEqual": true,
+  "resetTokenReplayStatus": 400,
+  "unknownResetStatus": 200,
+  "verificationCodeReplayStatus": 400
+}

@@ -1,14 +1,23 @@
-import { useEffect, useState } from "react";
+import { redirectAuthenticatedUser } from "@/lib/auth-routing";
+import { useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, ArrowRight } from "lucide-react";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { PasswordInput } from "@/components/auth/PasswordInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { MockAuthError, getCurrentUser, signIn, signInDemoUser } from "@/lib/mock-auth";
+import { AuthenticationError, signIn } from "@/lib/auth-client";
+import { useRouter } from "@tanstack/react-router";
+import { getPendingInvitation } from "@/lib/pending-invitation";
 
 export const Route = createFileRoute("/login")({
+  validateSearch: (input: Record<string, unknown>): { reauthenticate?: boolean } =>
+    input["reauthenticate"] === true || input["reauthenticate"] === "true"
+      ? { reauthenticate: true }
+      : {},
+  beforeLoad: ({ search }) => (search.reauthenticate ? undefined : redirectAuthenticatedUser()),
   head: () => ({
     meta: [
       { title: "Sign In — FAIP" },
@@ -24,53 +33,66 @@ export const Route = createFileRoute("/login")({
 
 function LoginScreen() {
   const navigate = useNavigate();
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
+  const pending = useRef(false);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    if (getCurrentUser()) void navigate({ to: "/app" });
-  }, [navigate]);
-
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (pending.current) return;
+    const emailField = e.currentTarget.querySelector<HTMLInputElement>("#email");
+    const errors: { email?: string; password?: string } = {};
+    if (!email.trim()) errors.email = "Enter your email address.";
+    else if (!emailField?.validity.valid) errors.email = "Enter a valid email address.";
+    if (!password) errors.password = "Enter your password.";
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) return;
+    pending.current = true;
     setError(null);
     setBusy(true);
     try {
-      signIn(email, password);
-      void navigate({ to: "/app" });
+      const result = await signIn(email, password);
+      setPassword("");
+      router.options.context.queryClient.clear();
+      await router.invalidate();
+      if (result.twoFactorRedirect) await navigate({ to: "/two-factor" });
+      else {
+        const pending = await getPendingInvitation().catch(() => ({ pending: false as const }));
+        if (pending.pending)
+          await navigate({ to: "/accept-invitation", search: { organisationId: "" } });
+        else await navigate({ to: "/app" });
+      }
     } catch (err) {
-      setError(err instanceof MockAuthError ? err.message : "Something went wrong. Try again.");
+      setError(
+        err instanceof AuthenticationError ? err.message : "Something went wrong. Try again.",
+      );
     } finally {
+      pending.current = false;
       setBusy(false);
     }
-  }
-
-  function continueWithDemo() {
-    setError(null);
-    signInDemoUser();
-    void navigate({ to: "/app" });
   }
 
   return (
     <AuthShell
       footer={
         <>
-          Prototype authentication — accounts are stored locally in this browser and are not
-          production credentials.
+          New to FAIP?{" "}
+          <Link to="/signup" className="font-medium text-teal-strong hover:underline">
+            Create an account
+          </Link>
         </>
       }
     >
-      <h1 className="text-2xl font-semibold tracking-tight text-foreground">Sign in to FAIP</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        New to the platform?{" "}
-        <Link to="/signup" className="font-medium text-teal-strong hover:underline">
-          Create an account
-        </Link>
-      </p>
+      <div className="auth-form-heading">
+        <h1>Sign in to FAIP</h1>
+        <p>Access your flow assurance workspace.</p>
+      </div>
 
-      <form onSubmit={submit} className="mt-8 space-y-4">
+      <form method="post" noValidate onSubmit={submit} className="mt-7 space-y-5">
         {error && (
           <Alert variant="destructive">
             <AlertCircle className="h-4 w-4" />
@@ -78,50 +100,59 @@ function LoginScreen() {
           </Alert>
         )}
         <div className="space-y-1.5">
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">Email address</Label>
           <Input
             id="email"
+            name="email"
             type="email"
-            autoComplete="email"
-            placeholder="you@company.com"
+            autoComplete="username"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            aria-invalid={!!fieldErrors.email}
+            aria-describedby={fieldErrors.email ? "login-email-error" : undefined}
             required
           />
+          {fieldErrors.email && (
+            <p id="login-email-error" role="alert" className="text-sm text-destructive">
+              {fieldErrors.email}
+            </p>
+          )}
         </div>
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <Label htmlFor="password">Password</Label>
-            <span className="text-xs text-muted-foreground">
-              Password reset lands with the production build
-            </span>
+            <Link to="/forgot-password" className="text-xs text-teal-strong hover:underline">
+              Forgot password?
+            </Link>
           </div>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
+            name="password"
+            visibilityLabel="password"
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            aria-invalid={!!fieldErrors.password}
+            aria-describedby={fieldErrors.password ? "login-password-error" : undefined}
             required
           />
+          {fieldErrors.password && (
+            <p id="login-password-error" role="alert" className="text-sm text-destructive">
+              {fieldErrors.password}
+            </p>
+          )}
         </div>
         <Button type="submit" className="w-full" disabled={busy}>
           {busy ? "Signing in…" : "Sign In"}
+          {!busy && <ArrowRight aria-hidden="true" />}
         </Button>
+        <Link
+          to="/verify-email"
+          className="block text-center text-sm text-teal-strong hover:underline"
+        >
+          Need a verification code?
+        </Link>
       </form>
-
-      <div className="mt-6 flex items-center gap-3">
-        <span className="h-px flex-1 bg-border" aria-hidden="true" />
-        <span className="text-xs text-muted-foreground">or</span>
-        <span className="h-px flex-1 bg-border" aria-hidden="true" />
-      </div>
-
-      <Button type="button" variant="outline" className="mt-6 w-full" onClick={continueWithDemo}>
-        Continue with the demonstration account
-      </Button>
-      <p className="mt-6 text-center text-[11px] text-muted-foreground">
-        Reviewing the prototype? The demonstration account skips registration.
-      </p>
     </AuthShell>
   );
 }

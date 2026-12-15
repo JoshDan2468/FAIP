@@ -1,0 +1,6 @@
+- link "FAIP home" [ref=e6, url=http://127.0.0.1:56770/]
+- heading "Choose your account type" [level=1, ref=e2]
+- button "Individual � your personal engineering workspace" [ref=e3]
+- button "Company � create a workspace for your team" [ref=e4]
+- link "Already have an account? Sign in" [ref=e5, url=http://127.0.0.1:56770/login]
+- button "Play background video" [ref=e1]

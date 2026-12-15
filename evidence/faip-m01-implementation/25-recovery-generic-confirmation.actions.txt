@@ -1,0 +1,4 @@
+- link "FAIP home" [ref=e595, url=http://127.0.0.1:56770/]
+- heading "Reset your password" [level=1, ref=e591]
+- link "Back to sign in" [ref=e594, url=http://127.0.0.1:56770/login]
+- button "Play background video" [ref=e590]

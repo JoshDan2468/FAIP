@@ -1,0 +1,1126 @@
+[
+  {
+    "evidence": "01",
+    "title": "Public landing",
+    "role": "Anonymous",
+    "url": "http://127.0.0.1:49572/",
+    "description": "Marketing and entry to registration/login. Create account opens /signup; sign in opens /login. Section links navigate within the landing page. Entry CTA tested successfully; gallery controls not exhaustively tested.",
+    "actions": [
+      "link: Skip to content",
+      "link: The systems",
+      "link: The workflow",
+      "link: The workspace",
+      "link: Sign in",
+      "link: Create account",
+      "link: Create your account",
+      "link: Sign in",
+      "link: Explore the systems",
+      "button: Play background video",
+      "button: Open Subsea inspection",
+      "button: Open Offshore infrastructure",
+      "button: Open Subsea equipment",
+      "button: Open Pipeline construction",
+      "button: Open Remote operations",
+      "button: Open Hydrate context",
+      "link: Create your own workspace",
+      "link: Start your workspace",
+      "link: Already have an account? Sign in",
+      "link: The systems",
+      "link: The workflow",
+      "link: Workspace",
+      "link: Sign in",
+      "link: Create account",
+      "link: Back to surface \u2191"
+    ],
+    "screenshot": "screenshots\\01-landing.png",
+    "snapshot": "snapshots\\01-landing.txt"
+  },
+  {
+    "evidence": "53",
+    "title": "Public pricing access blocker",
+    "role": "Anonymous",
+    "url": "http://127.0.0.1:49572/login",
+    "description": "Opening /plans while signed out redirected to /login. No public pricing comparison is accessible through this route. Authenticated plan comparison is captured separately.",
+    "actions": [
+      "textbox: Email address",
+      "link: Forgot password?",
+      "textbox: Password",
+      "button: Show password",
+      "button: Sign In",
+      "link: Need a verification code?",
+      "link: Create an account",
+      "button: Pause background video"
+    ],
+    "screenshot": "screenshots\\53-public-pricing.png",
+    "snapshot": "snapshots\\53-public-pricing.txt"
+  },
+  {
+    "evidence": "26",
+    "title": "Plan comparison",
+    "role": "Signed-in individual",
+    "url": "http://127.0.0.1:49572/plans",
+    "description": "Free, Professional Team and Enterprise comparison loads. No purchase actions; Your workspaces returns to /app. Paid prices are not configured here; plan selection cannot unlock predictions.",
+    "actions": [
+      "link: Your workspaces"
+    ],
+    "screenshot": "screenshots\\26-plans.png",
+    "snapshot": "snapshots\\26-plans.txt"
+  },
+  {
+    "evidence": "02",
+    "title": "Registration",
+    "role": "Anonymous",
+    "url": "http://127.0.0.1:49572/signup",
+    "description": "Name, email, password, confirmation and privacy consent. Register created the disposable account and opened email verification. Privacy consent is required although the linked policy is pending approval.",
+    "actions": [
+      "textbox: Full name",
+      "textbox: Email address",
+      "textbox: Password",
+      "button: Show password",
+      "textbox: Confirm password",
+      "button: Show confirm password",
+      "checkbox: I agree to the Privacy Policy.",
+      "link: Privacy Policy",
+      "button: Register",
+      "link: Sign in",
+      "button: Play background video"
+    ],
+    "screenshot": "screenshots\\02-registration.png",
+    "snapshot": "snapshots\\02-registration.txt"
+  },
+  {
+    "evidence": "03",
+    "title": "Email verification",
+    "role": "Unverified account",
+    "url": "http://127.0.0.1:49572/verify-email",
+    "description": "Enter code, verify, resend after cooldown, return to registration or sign in. Correct code from the fixture email catcher verified the account and returned to /login. Resend was not tested.",
+    "actions": [
+      "textbox: Six-digit code",
+      "button: Verify email [disabled]",
+      "button: Resend code in 53s [disabled]",
+      "link: Return to registration",
+      "link: Sign in",
+      "button: Play background video"
+    ],
+    "screenshot": "screenshots\\03-email-verification.png",
+    "snapshot": "snapshots\\03-email-verification.txt"
+  },
+  {
+    "evidence": "04",
+    "title": "Login",
+    "role": "Verified individual",
+    "url": "http://127.0.0.1:49572/login",
+    "description": "Email/password sign-in succeeded and led to /onboarding for the fresh account. Recovery opens /forgot-password; verification and signup links provide alternate entry points.",
+    "actions": [
+      "textbox: Email address",
+      "link: Forgot password?",
+      "textbox: Password",
+      "button: Show password",
+      "button: Sign In",
+      "link: Need a verification code?",
+      "link: Create an account",
+      "button: Play background video"
+    ],
+    "screenshot": "screenshots\\04-login.png",
+    "snapshot": "snapshots\\04-login.txt"
+  },
+  {
+    "evidence": "05",
+    "title": "Professional onboarding",
+    "role": "New individual",
+    "url": "http://127.0.0.1:49572/onboarding",
+    "description": "Step 1 of 2 collects title, discipline, country and intended use. Continue saved the profile and displayed workspace choice at the same onboarding route. Save draft/sign out were not tested.",
+    "actions": [
+      "textbox: Full name",
+      "textbox: Professional title",
+      "combobox: Engineering discipline",
+      "textbox: Country",
+      "combobox: Intended use",
+      "button: Save draft",
+      "button: Continue to workspace",
+      "button: Sign out",
+      "button: Play background video"
+    ],
+    "screenshot": "screenshots\\05-professional-onboarding.png",
+    "snapshot": "snapshots\\05-professional-onboarding.txt"
+  },
+  {
+    "evidence": "06",
+    "title": "Workspace selection",
+    "role": "New individual",
+    "url": "http://127.0.0.1:49572/onboarding",
+    "description": "Step 2 offers personal, company or invitation-based joining. Personal choice opened a workspace-name form. Company choice tested separately. Join choice not exercised with a valid invitation.",
+    "actions": [
+      "button: Work independently Create an isolated workspace for your own projects.",
+      "button: Create a company workspace Set up your organisation and invite engineers later.",
+      "button: Join an existing company Use a private invitation sent to your verified email.",
+      "button: Sign out",
+      "button: Play background video"
+    ],
+    "screenshot": "screenshots\\06-workspace-selection.png",
+    "snapshot": "snapshots\\06-workspace-selection.txt"
+  },
+  {
+    "evidence": "07",
+    "title": "Personal workspace creation",
+    "role": "New individual",
+    "url": "http://127.0.0.1:49572/onboarding",
+    "description": "Workspace name is prefilled. Create workspace succeeded and opened the personal workspace overview. Workspace choices returns to the preceding choice.",
+    "actions": [
+      "button: Workspace choices",
+      "textbox: Workspace name",
+      "button: Create workspace",
+      "button: Sign out",
+      "button: Play background video"
+    ],
+    "screenshot": "screenshots\\07-personal-workspace-create.png",
+    "snapshot": "snapshots\\07-personal-workspace-create.txt"
+  },
+  {
+    "evidence": "08",
+    "title": "First individual dashboard",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e",
+    "description": "Workspace creation succeeded, but overview displays Engineering overview unavailable. Try again was exercised; overview remained unavailable. Sidebar destinations remained usable.",
+    "actions": [
+      "button: Try again"
+    ],
+    "screenshot": "screenshots\\08-individual-dashboard.png",
+    "snapshot": "snapshots\\08-individual-dashboard.txt"
+  },
+  {
+    "evidence": "45",
+    "title": "Returning individual entry",
+    "role": "Returning individual owner",
+    "url": "http://127.0.0.1:49572/app",
+    "description": "Normal login after clearing cookies lands on /app and lists the existing personal workspace. Professional onboarding does not repeat. Existing engineering records remain available.",
+    "actions": [
+      "link: Create organisation",
+      "link: Review Individual's workspace Owner Personal workspace Workspace"
+    ],
+    "screenshot": "screenshots\\45-returning-individual-entry.png",
+    "snapshot": "snapshots\\45-returning-individual-entry.txt"
+  },
+  {
+    "evidence": "46",
+    "title": "Returning individual dashboard",
+    "role": "Returning individual owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e",
+    "description": "Personal overview still unavailable on returning visit, despite saved project, asset and scenario. Sidebar routes continue to load.",
+    "actions": [
+      "button: Try again"
+    ],
+    "screenshot": "screenshots\\46-returning-individual-dashboard.png",
+    "snapshot": "snapshots\\46-returning-individual-dashboard.txt"
+  },
+  {
+    "evidence": "09",
+    "title": "Projects empty state",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/projects",
+    "description": "No projects yet. New project opens the project form. Empty state is factual for this newly created workspace.",
+    "actions": [
+      "button: New project"
+    ],
+    "screenshot": "screenshots\\09-projects-empty.png",
+    "snapshot": "snapshots\\09-projects-empty.txt"
+  },
+  {
+    "evidence": "10",
+    "title": "Project creation",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/projects",
+    "description": "Enter name, status and description. Create project succeeded and opened the saved project editor with revision 1. Back to list returns to Projects.",
+    "actions": [
+      "button: Back to list",
+      "textbox: Project name",
+      "combobox: Status",
+      "textbox: Description",
+      "button: Create project"
+    ],
+    "screenshot": "screenshots\\10-project-create.png",
+    "snapshot": "snapshots\\10-project-create.txt"
+  },
+  {
+    "evidence": "11",
+    "title": "Saved project",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/projects?id=bdb84e5b-42f2-4aa3-8b88-2901f867ffc4",
+    "description": "Save project edits the record; Add asset opens asset creation with this project selected (tested). Copy ID and revision history are offered. Delete was not exercised. Project copy refers to organisation/team even in a personal workspace.",
+    "actions": [
+      "button: New project",
+      "button: Back to list",
+      "textbox: Project name",
+      "combobox: Status",
+      "textbox: Description",
+      "button: Save project",
+      "button: Copy full project ID",
+      "link: Add asset",
+      "button: Delete project"
+    ],
+    "screenshot": "screenshots\\11-project-saved.png",
+    "snapshot": "snapshots\\11-project-saved.txt"
+  },
+  {
+    "evidence": "12",
+    "title": "Pipeline asset creation",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/assets?create=true&projectId=bdb84e5b-42f2-4aa3-8b88-2901f867ffc4",
+    "description": "Identification, material, geometry and design fields have explicit units. Create asset saved the synthetic review flowline successfully. Project is fixed when arriving through Add asset.",
+    "actions": [
+      "button: Back to list",
+      "link: Product Review Pipeline",
+      "combobox: Project [disabled]",
+      "textbox: Asset identifier",
+      "textbox: Asset name",
+      "combobox: Asset type",
+      "combobox: Status",
+      "textbox: Material specification",
+      "textbox: Insulation specification",
+      "textbox: Description",
+      "spinbutton: Length (m)",
+      "spinbutton: Outer diameter (mm)",
+      "spinbutton: Wall thickness (mm)",
+      "spinbutton: Design pressure (bar gauge)",
+      "spinbutton: Design temperature (\u00b0C)",
+      "spinbutton: Water depth (m)",
+      "button: Create asset"
+    ],
+    "screenshot": "screenshots\\12-asset-create.png",
+    "snapshot": "snapshots\\12-asset-create.txt"
+  },
+  {
+    "evidence": "13",
+    "title": "Saved asset configuration",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/assets?id=d237e90a-7e41-4e1c-bdc8-851cbdb58231&projectId=bdb84e5b-42f2-4aa3-8b88-2901f867ffc4",
+    "description": "Saved revision 1 with supplied dimensions. Save asset, project reassignment, revision history and delete are offered. Operating scenarios opens this asset's draft workflow (tested). Creator/updater display raw user UUIDs here.",
+    "actions": [
+      "button: New asset",
+      "button: Back to list",
+      "link: Product Review Pipeline",
+      "link: Configuration",
+      "link: Operating scenarios",
+      "combobox: Project",
+      "textbox: Asset identifier",
+      "textbox: Asset name",
+      "combobox: Asset type",
+      "combobox: Status",
+      "textbox: Material specification",
+      "textbox: Insulation specification",
+      "textbox: Description",
+      "spinbutton: Length (m)",
+      "spinbutton: Outer diameter (mm)",
+      "spinbutton: Wall thickness (mm)",
+      "spinbutton: Design pressure (bar gauge)",
+      "spinbutton: Design temperature (\u00b0C)",
+      "spinbutton: Water depth (m)",
+      "button: Save asset",
+      "button: Delete asset"
+    ],
+    "screenshot": "screenshots\\13-asset-saved.png",
+    "snapshot": "snapshots\\13-asset-saved.txt"
+  },
+  {
+    "evidence": "14",
+    "title": "Operating scenarios empty",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/assets?id=d237e90a-7e41-4e1c-bdc8-851cbdb58231&projectId=bdb84e5b-42f2-4aa3-8b88-2901f867ffc4&section=scenarios",
+    "description": "New scenario draft / Start a draft open engineering entry. This workflow is nested beneath Pipeline assets rather than exposed as its own sidebar destination.",
+    "actions": [
+      "button: New asset",
+      "button: Back to list",
+      "link: Product Review Pipeline",
+      "link: Configuration",
+      "link: Operating scenarios",
+      "button: New scenario draft",
+      "button: Start a draft",
+      "button: Delete asset"
+    ],
+    "screenshot": "screenshots\\14-scenarios-empty.png",
+    "snapshot": "snapshots\\14-scenarios-empty.txt"
+  },
+  {
+    "evidence": "15",
+    "title": "Guided engineering entry",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/assets?id=d237e90a-7e41-4e1c-bdc8-851cbdb58231&projectId=bdb84e5b-42f2-4aa3-8b88-2901f867ffc4&section=scenarios",
+    "description": "Guided groups expose raw model inputs and optional source notes. View all inputs opens the full table (tested). Save draft permits incomplete input; readiness is a separate tab. No model execution occurs.",
+    "actions": [
+      "button: New asset",
+      "button: Back to list",
+      "link: Product Review Pipeline",
+      "link: Configuration",
+      "link: Operating scenarios",
+      "button: Draft inputs",
+      "button: Assessment readiness",
+      "textbox: Scenario name",
+      "textbox: Description",
+      "button: Guided entry",
+      "button: View all inputs",
+      "textbox: Inlet temperature",
+      "textbox: Source / provenance note for T_inlet (optional)",
+      "textbox: Inlet pressure",
+      "textbox: Source / provenance note for P_inlet (optional)",
+      "textbox: Gas flow input",
+      "textbox: Source / provenance note for Q_gas (optional)",
+      "textbox: Oil flow input",
+      "textbox: Source / provenance note for Q_oil (optional)",
+      "textbox: Water flow input",
+      "textbox: Source / provenance note for Q_water (optional)",
+      "button: Save draft",
+      "button: Cancel",
+      "button: Delete asset"
+    ],
+    "screenshot": "screenshots\\15-engineering-guided-input.png",
+    "snapshot": "snapshots\\15-engineering-guided-input.txt"
+  },
+  {
+    "evidence": "16",
+    "title": "All engineering inputs",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/assets?id=d237e90a-7e41-4e1c-bdc8-851cbdb58231&projectId=bdb84e5b-42f2-4aa3-8b88-2901f867ffc4&section=scenarios",
+    "description": "18 fields are shown with raw identifiers, type checks and unresolved units. A two-value draft was saved successfully. Long table requires substantial scrolling; scientific ranges and conversions are unavailable.",
+    "actions": [
+      "button: New asset",
+      "button: Back to list",
+      "link: Product Review Pipeline",
+      "link: Configuration",
+      "link: Operating scenarios",
+      "button: Draft inputs",
+      "button: Assessment readiness",
+      "textbox: Scenario name",
+      "textbox: Description",
+      "button: Guided entry",
+      "button: View all inputs",
+      "textbox: Value for T_inlet (finite number)",
+      "textbox: Source / provenance note for T_inlet (optional)",
+      "textbox: Value for P_inlet (finite number)",
+      "textbox: Source / provenance note for P_inlet (optional)",
+      "textbox: Value for Q_gas (finite number)",
+      "textbox: Source / provenance note for Q_gas (optional)",
+      "textbox: Value for Q_oil (finite number)",
+      "textbox: Source / provenance note for Q_oil (optional)",
+      "textbox: Value for Q_water (finite number)",
+      "textbox: Source / provenance note for Q_water (optional)",
+      "textbox: Value for D_pipe (finite number)",
+      "textbox: Source / provenance note for D_pipe (optional)",
+      "textbox: Value for T_seawater (finite number)",
+      "textbox: Source / provenance note for T_seawater (optional)",
+      "textbox: Value for gas_gravity (finite number)",
+      "textbox: Source / provenance note for gas_gravity (optional)",
+      "textbox: Value for oil_API (finite number)",
+      "textbox: Source / provenance note for oil_API (optional)",
+      "textbox: Value for salinity (finite number)",
+      "textbox: Source / provenance note for salinity (optional)",
+      "textbox: Value for H2S (finite number)",
+      "textbox: Source / provenance note for H2S (optional)",
+      "textbox: Value for CO2 (finite number)",
+      "textbox: Source / provenance note for CO2 (optional)",
+      "textbox: Value for wax_content (finite number)",
+      "textbox: Source / provenance note for wax_content (optional)",
+      "textbox: Value for asphaltene_index (finite number)",
+      "textbox: Source / provenance note for asphaltene_index (optional)",
+      "textbox: Value for insulation (integer)",
+      "textbox: Source / provenance note for insulation (optional)",
+      "textbox: Value for chemical_injection (finite number)",
+      "textbox: Source / provenance note for chemical_injection (optional)",
+      "textbox: Value for age_days (finite number)",
+      "textbox: Source / provenance note for age_days (optional)",
+      "textbox: Value for shutdown_time (finite number)",
+      "textbox: Source / provenance note for shutdown_time (optional)",
+      "button: Save draft",
+      "button: Cancel",
+      "button: Delete asset"
+    ],
+    "screenshot": "screenshots\\16-engineering-all-inputs.png",
+    "snapshot": "snapshots\\16-engineering-all-inputs.txt"
+  },
+  {
+    "evidence": "17",
+    "title": "Saved scenario readiness",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/assets?id=d237e90a-7e41-4e1c-bdc8-851cbdb58231&projectId=bdb84e5b-42f2-4aa3-8b88-2901f867ffc4&section=scenarios",
+    "description": "Saved draft shows blocked readiness, missing values, 18 unresolved definitions and 18 unapproved ranges. Edit draft resumes inputs; Draft list returns to scenarios. Create from this scenario opens a copy form, not an assessment (tested).",
+    "actions": [
+      "button: New asset",
+      "button: Back to list",
+      "link: Product Review Pipeline",
+      "link: Configuration",
+      "link: Operating scenarios",
+      "button: Create from this scenario",
+      "button: Edit draft",
+      "button: Draft list",
+      "button: Draft inputs",
+      "button: Assessment readiness",
+      "button: Delete asset"
+    ],
+    "screenshot": "screenshots\\17-scenario-readiness-blocked.png",
+    "snapshot": "snapshots\\17-scenario-readiness-blocked.txt"
+  },
+  {
+    "evidence": "18",
+    "title": "Scenario duplication",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/assets?id=d237e90a-7e41-4e1c-bdc8-851cbdb58231&projectId=bdb84e5b-42f2-4aa3-8b88-2901f867ffc4&section=scenarios",
+    "description": "Create from this scenario copied name, values and lineage text into a new draft form. Cancel tested; this copy was not saved. Label can be confused with starting an assessment.",
+    "actions": [
+      "button: New asset",
+      "button: Back to list",
+      "link: Product Review Pipeline",
+      "link: Configuration",
+      "link: Operating scenarios",
+      "button: Draft inputs",
+      "button: Assessment readiness",
+      "textbox: Scenario name",
+      "textbox: Description",
+      "button: Guided entry",
+      "button: View all inputs",
+      "textbox: Inlet temperature",
+      "textbox: Source / provenance note for T_inlet (optional)",
+      "textbox: Inlet pressure",
+      "textbox: Source / provenance note for P_inlet (optional)",
+      "textbox: Gas flow input",
+      "textbox: Source / provenance note for Q_gas (optional)",
+      "textbox: Oil flow input",
+      "textbox: Source / provenance note for Q_oil (optional)",
+      "textbox: Water flow input",
+      "textbox: Source / provenance note for Q_water (optional)",
+      "button: Save draft",
+      "button: Cancel",
+      "button: Delete asset"
+    ],
+    "screenshot": "screenshots\\18-scenario-copy.png",
+    "snapshot": "snapshots\\18-scenario-copy.txt"
+  },
+  {
+    "evidence": "47",
+    "title": "Complete inputs, prediction blocked",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/assets?id=d237e90a-7e41-4e1c-bdc8-851cbdb58231&projectId=bdb84e5b-42f2-4aa3-8b88-2901f867ffc4&section=scenarios",
+    "description": "All 18 synthetic values saved as scenario revision 2. Readiness reports no missing fields or invalid types, yet all 18 units/definitions and scientific ranges remain unresolved. No prediction execution is offered.",
+    "actions": [
+      "button: New asset",
+      "button: Back to list",
+      "link: Product Review Pipeline",
+      "link: Configuration",
+      "link: Operating scenarios",
+      "button: Create from this scenario",
+      "button: Edit draft",
+      "button: Draft list",
+      "button: Draft inputs",
+      "button: Assessment readiness",
+      "button: Delete asset"
+    ],
+    "screenshot": "screenshots\\47-complete-inputs-still-blocked.png",
+    "snapshot": "snapshots\\47-complete-inputs-still-blocked.txt"
+  },
+  {
+    "evidence": "19",
+    "title": "Assessment preparation empty",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/assessments",
+    "description": "Project, asset and scenario must be reselected using dependent selectors. History is empty and Prepare is disabled until required input/provenance is supplied. No prediction results are shown.",
+    "actions": [
+      "combobox: Workspace",
+      "combobox: Project",
+      "combobox: Pipeline asset [disabled]",
+      "combobox: Operating scenario [disabled]",
+      "button: Refresh",
+      "button: Prepare assessment snapshot [disabled]"
+    ],
+    "screenshot": "screenshots\\19-assessments-empty.png",
+    "snapshot": "snapshots\\19-assessments-empty.txt"
+  },
+  {
+    "evidence": "20",
+    "title": "Assessment of partial draft",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/assessments",
+    "description": "Selected project, asset and revision 1 scenario. Record links return to source editors. Review PDF action offered; snapshot preparation disabled. Comparison asks for a second scenario. Prediction execution explicitly unavailable.",
+    "actions": [
+      "combobox: Workspace",
+      "combobox: Project",
+      "combobox: Pipeline asset",
+      "combobox: Operating scenario",
+      "button: Download engineering review PDF",
+      "link: Open project",
+      "link: Asset configuration",
+      "link: Scenario draft",
+      "button: Refresh",
+      "button: Prepare assessment snapshot [disabled]"
+    ],
+    "screenshot": "screenshots\\20-assessment-preparation-blocked.png",
+    "snapshot": "snapshots\\20-assessment-preparation-blocked.txt"
+  },
+  {
+    "evidence": "48",
+    "title": "Preparation provenance blocker",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/assessments",
+    "description": "Revision 2 selected in Assessments. Prepare remains disabled because every field requires a source note. Input editor had called notes optional. This is a concrete handoff inconsistency between drafting and assessment preparation.",
+    "actions": [
+      "combobox: Workspace",
+      "combobox: Project",
+      "combobox: Pipeline asset",
+      "combobox: Operating scenario",
+      "button: Download engineering review PDF",
+      "link: Open project",
+      "link: Asset configuration",
+      "link: Scenario draft",
+      "button: Refresh",
+      "button: Prepare assessment snapshot [disabled]"
+    ],
+    "screenshot": "screenshots\\48-preparation-provenance-blocker.png",
+    "snapshot": "snapshots\\48-preparation-provenance-blocker.txt"
+  },
+  {
+    "evidence": "49",
+    "title": "Preparation with provenance",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/assessments",
+    "description": "Added explicitly synthetic, non-measured source notes to all 18 fields; saved revision 3 and reselected it. Prepare assessment snapshot became enabled. Scientific execution remained blocked.",
+    "actions": [
+      "combobox: Workspace",
+      "combobox: Project",
+      "combobox: Pipeline asset",
+      "combobox: Operating scenario",
+      "button: Download engineering review PDF",
+      "link: Open project",
+      "link: Asset configuration",
+      "link: Scenario draft",
+      "button: Refresh",
+      "button: Prepare assessment snapshot"
+    ],
+    "screenshot": "screenshots\\49-preparation-with-provenance.png",
+    "snapshot": "snapshots\\49-preparation-with-provenance.txt"
+  },
+  {
+    "evidence": "50",
+    "title": "Assessment history populated",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/assessments",
+    "description": "Prepare snapshot succeeded. History now lists revision 3 as Awaiting Scientific Authorization with immutable inputs/provenance. Record can be selected and source scenario reopened. It is not a prediction result.",
+    "actions": [
+      "combobox: Workspace",
+      "combobox: Project",
+      "combobox: Pipeline asset",
+      "combobox: Operating scenario",
+      "button: Download engineering review PDF",
+      "link: Open project",
+      "link: Asset configuration",
+      "link: Scenario draft",
+      "button: Refresh",
+      "button: Revision 3 Awaiting Scientific Authorization 24 Nov 2026, 22:54 UTC \u00b7 Model legacy-v2.1-6dd24a11d145 55bbd0a6-c854-424c-b42c-cab2f089ecf1",
+      "button: Prepare assessment snapshot",
+      "link: Return to source scenario"
+    ],
+    "screenshot": "screenshots\\50-assessment-history-snapshot.png",
+    "snapshot": "snapshots\\50-assessment-history-snapshot.txt"
+  },
+  {
+    "evidence": "24",
+    "title": "Reports empty",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/reports",
+    "description": "No assessment reports yet. Refresh offered. Copy instructs user to prepare a scenario snapshot; prediction reports are unavailable. No direct create-assessment CTA is shown in this empty state.",
+    "actions": [
+      "button: Refresh"
+    ],
+    "screenshot": "screenshots\\24-reports-empty.png",
+    "snapshot": "snapshots\\24-reports-empty.txt"
+  },
+  {
+    "evidence": "51",
+    "title": "Report generation offered",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/reports",
+    "description": "Reports lists the saved snapshot and Download review PDF. Two automated download attempts were canceled; no file was verified. Report export success is unverified, with a browser-capture limitation recorded. No prediction report exists.",
+    "actions": [
+      "button: Refresh",
+      "link: Open source scenario",
+      "button: Download review PDF"
+    ],
+    "screenshot": "screenshots\\51-report-generation.png",
+    "snapshot": "snapshots\\51-report-generation.txt"
+  },
+  {
+    "evidence": "21",
+    "title": "Pipeline explorer",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/explorer",
+    "description": "Saved dimensions and a rendered interactive schematic are visible. Asset selector and Open asset record connect to stored assets. Cross-section and hydrate illustration mode switches were tested. Camera/section controls offered, not fully exercised.",
+    "actions": [
+      "combobox: Workspace pipeline asset",
+      "link: Open asset record",
+      "button: External view",
+      "button: Cross-section",
+      "button: Hydrate illustration",
+      "button: Reset camera",
+      "button: Section 1",
+      "button: Section 2",
+      "button: Section 3",
+      "button: Section 4",
+      "button: Section 5",
+      "button: Section 6"
+    ],
+    "screenshot": "screenshots\\21-explorer.png",
+    "snapshot": "snapshots\\21-explorer.txt"
+  },
+  {
+    "evidence": "22",
+    "title": "Explorer cross-section",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/explorer",
+    "description": "Cross-section mode selected successfully. The view is a display schematic, not surveyed geometry or saved segment topology. Reset camera and section controls remain available.",
+    "actions": [
+      "combobox: Workspace pipeline asset",
+      "link: Open asset record",
+      "button: External view",
+      "button: Cross-section",
+      "button: Hydrate illustration",
+      "button: Reset camera",
+      "button: Section 1",
+      "button: Section 2",
+      "button: Section 3",
+      "button: Section 4",
+      "button: Section 5",
+      "button: Section 6"
+    ],
+    "screenshot": "screenshots\\22-explorer-cross-section.png",
+    "snapshot": "snapshots\\22-explorer-cross-section.txt"
+  },
+  {
+    "evidence": "23",
+    "title": "Explorer hydrate illustration",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/explorer",
+    "description": "Hydrate illustration mode selected successfully. It is illustrative and does not constitute a prediction result. External view / Cross-section return to other visualization modes.",
+    "actions": [
+      "combobox: Workspace pipeline asset",
+      "link: Open asset record",
+      "button: External view",
+      "button: Cross-section",
+      "button: Hydrate illustration",
+      "button: No deposit",
+      "button: Early deposition",
+      "button: Progressive buildup",
+      "button: Severe restriction",
+      "button: Reset camera",
+      "button: Section 1",
+      "button: Section 2",
+      "button: Section 3",
+      "button: Section 4",
+      "button: Section 5",
+      "button: Section 6"
+    ],
+    "screenshot": "screenshots\\23-explorer-hydrate.png",
+    "snapshot": "snapshots\\23-explorer-hydrate.txt"
+  },
+  {
+    "evidence": "25",
+    "title": "Personal subscription and billing",
+    "role": "Personal owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/286bf95f-3d7f-4fe8-904c-b6e4f1b0de4e/billing",
+    "description": "No plan configured. Plan and seat configuration can be saved, but this was not changed. Compare plans opens /plans (tested). Checkout disabled; sandbox checkout unavailable due to missing configuration and MFA. No live payments tested.",
+    "actions": [
+      "link: Compare plans",
+      "combobox: Plan",
+      "spinbutton: Seat quantity",
+      "button: Save configuration",
+      "button: Checkout unavailable [disabled]",
+      "button: Refresh status",
+      "link: Verify MFA",
+      "link: set up an authenticator",
+      "combobox: Sandbox billing frequency [disabled]",
+      "spinbutton: Sandbox seat quantity [disabled]",
+      "button: Open sandbox checkout [disabled]"
+    ],
+    "screenshot": "screenshots\\25-billing.png",
+    "snapshot": "snapshots\\25-billing.txt"
+  },
+  {
+    "evidence": "27",
+    "title": "Professional profile",
+    "role": "Individual",
+    "url": "http://127.0.0.1:49572/app/profile",
+    "description": "Previously saved professional values reload. Save profile offered; optional experience/employer/membership fields are present. This standalone screen has no visible workspace return link in the captured action tree.",
+    "actions": [
+      "textbox: Full name",
+      "textbox: Professional title",
+      "combobox: Engineering discipline",
+      "textbox: Country",
+      "combobox: Intended use",
+      "combobox: Experience range Optional",
+      "textbox: Organisation or employer Optional",
+      "textbox: Professional membership or certification Optional",
+      "button: Save profile"
+    ],
+    "screenshot": "screenshots\\27-profile.png",
+    "snapshot": "snapshots\\27-profile.txt"
+  },
+  {
+    "evidence": "28",
+    "title": "Account security",
+    "role": "Individual",
+    "url": "http://127.0.0.1:49572/security",
+    "description": "Settings leads to /security. Current password and Set up authenticator are offered; reauthentication and workspace return links present. MFA enrollment was not performed. No fabricated MFA success state.",
+    "actions": [
+      "link: Sign in again",
+      "textbox: Current password",
+      "button: Set up authenticator",
+      "link: Return to workspaces"
+    ],
+    "screenshot": "screenshots\\28-security.png",
+    "snapshot": "snapshots\\28-security.txt"
+  },
+  {
+    "evidence": "30",
+    "title": "Workspace chooser",
+    "role": "Individual",
+    "url": "http://127.0.0.1:49572/app",
+    "description": "Existing personal workspace listed. Selecting it opens its overview; Create organisation opens an additional company workspace form. No sign-out action appeared in the captured accessibility tree; a header chevron is visually present.",
+    "actions": [
+      "link: Create organisation",
+      "link: Review Individual's workspace Owner Personal workspace Workspace"
+    ],
+    "screenshot": "screenshots\\30-workspace-switcher.png",
+    "snapshot": "snapshots\\30-workspace-switcher.txt"
+  },
+  {
+    "evidence": "31",
+    "title": "Company registration alias",
+    "role": "Anonymous",
+    "url": "http://127.0.0.1:49572/signup",
+    "description": "Opening /register-company redirected to /signup. The same person-account form was used to register a second test user; verification and professional profile followed the same flow as individual registration.",
+    "actions": [
+      "textbox: Full name",
+      "textbox: Email address",
+      "textbox: Password",
+      "button: Show password",
+      "textbox: Confirm password",
+      "button: Show confirm password",
+      "checkbox: I agree to thePrivacy Policy.",
+      "link: Privacy Policy",
+      "button: Register",
+      "link: Sign in",
+      "button: Play background video"
+    ],
+    "screenshot": "screenshots\\31-company-registration-alias.png",
+    "snapshot": "snapshots\\31-company-registration-alias.txt"
+  },
+  {
+    "evidence": "32",
+    "title": "Company workspace creation",
+    "role": "New company owner",
+    "url": "http://127.0.0.1:49572/onboarding",
+    "description": "Company name, country, industry and size required. Create workspace succeeded and opened company overview. This is workspace setup after personal professional onboarding, not a second user registration.",
+    "actions": [
+      "button: Workspace choices",
+      "textbox: Registered or trading company name",
+      "textbox: Country",
+      "textbox: Industry or business category",
+      "combobox: Organisation size",
+      "button: Create workspace",
+      "button: Sign out",
+      "button: Play background video"
+    ],
+    "screenshot": "screenshots\\32-company-workspace-create.png",
+    "snapshot": "snapshots\\32-company-workspace-create.txt"
+  },
+  {
+    "evidence": "33",
+    "title": "First company dashboard",
+    "role": "Company owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/b6cdcaa6-a7f9-4bfd-9cc5-261e5565d9e7",
+    "description": "Company workspace created, with Team and Organisation settings added to sidebar. Overview displays the same Engineering overview unavailable blocker as personal workspace.",
+    "actions": [
+      "button: Try again"
+    ],
+    "screenshot": "screenshots\\33-company-first-dashboard.png",
+    "snapshot": "snapshots\\33-company-first-dashboard.txt"
+  },
+  {
+    "evidence": "37",
+    "title": "Returning company entry",
+    "role": "Returning company owner",
+    "url": "http://127.0.0.1:49572/app",
+    "description": "After clearing browser cookies and signing in normally, /app lists existing company workspace. No repeated professional onboarding. Selecting workspace opens its overview.",
+    "actions": [
+      "link: Create organisation",
+      "link: Review Engineering Ltd Owner Company workspace Company verification not completed Energy engineering \u00b7 Nigeria"
+    ],
+    "screenshot": "screenshots\\37-returning-company-entry.png",
+    "snapshot": "snapshots\\37-returning-company-entry.txt"
+  },
+  {
+    "evidence": "38",
+    "title": "Returning company dashboard",
+    "role": "Returning company owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/b6cdcaa6-a7f9-4bfd-9cc5-261e5565d9e7",
+    "description": "Returning to the same company still displays Engineering overview unavailable. Sidebar remains accessible. This is an actual failed overview, not an invented populated dashboard.",
+    "actions": [
+      "button: Try again"
+    ],
+    "screenshot": "screenshots\\38-returning-company-dashboard.png",
+    "snapshot": "snapshots\\38-returning-company-dashboard.txt"
+  },
+  {
+    "evidence": "39",
+    "title": "Company projects",
+    "role": "Company owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/b6cdcaa6-a7f9-4bfd-9cc5-261e5565d9e7/projects",
+    "description": "New company has no projects. New project offered. Creation already tested in personal owner journey; company-specific creation was not repeated.",
+    "actions": [
+      "button: New project"
+    ],
+    "screenshot": "screenshots\\39-company-projects.png",
+    "snapshot": "snapshots\\39-company-projects.txt"
+  },
+  {
+    "evidence": "40",
+    "title": "Company assets empty",
+    "role": "Company owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/b6cdcaa6-a7f9-4bfd-9cc5-261e5565d9e7/assets",
+    "description": "Create a project first explains prerequisite; New asset disabled; Open Projects link provides next step. This is a connected empty state rather than a broken asset form.",
+    "actions": [
+      "button: New asset [disabled]",
+      "link: Open Projects to create one."
+    ],
+    "screenshot": "screenshots\\40-company-assets.png",
+    "snapshot": "snapshots\\40-company-assets.txt"
+  },
+  {
+    "evidence": "41",
+    "title": "Company assessments empty",
+    "role": "Company owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/b6cdcaa6-a7f9-4bfd-9cc5-261e5565d9e7/assessments",
+    "description": "Dependent selectors cannot progress without project/asset/scenario records. Preparation and history area present; execution remains disabled. No company prediction exists.",
+    "actions": [
+      "combobox: Workspace",
+      "combobox: Project",
+      "combobox: Pipeline asset [disabled]",
+      "combobox: Operating scenario [disabled]",
+      "button: Refresh",
+      "button: Prepare assessment snapshot [disabled]"
+    ],
+    "screenshot": "screenshots\\41-company-assessments.png",
+    "snapshot": "snapshots\\41-company-assessments.txt"
+  },
+  {
+    "evidence": "42",
+    "title": "Company explorer empty",
+    "role": "Company owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/b6cdcaa6-a7f9-4bfd-9cc5-261e5565d9e7/explorer",
+    "description": "No pipeline assets in this workspace. Explorer cannot show a company asset until one is created. Personal asset schematic was exercised separately.",
+    "actions": [],
+    "screenshot": "screenshots\\42-company-explorer.png",
+    "snapshot": "snapshots\\42-company-explorer.txt"
+  },
+  {
+    "evidence": "43",
+    "title": "Company reports empty",
+    "role": "Company owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/b6cdcaa6-a7f9-4bfd-9cc5-261e5565d9e7/reports",
+    "description": "No assessment reports yet. Refresh offered; explanation directs user to prepare a saved scenario snapshot. Prediction reports unavailable.",
+    "actions": [
+      "button: Refresh"
+    ],
+    "screenshot": "screenshots\\43-company-reports.png",
+    "snapshot": "snapshots\\43-company-reports.txt"
+  },
+  {
+    "evidence": "34",
+    "title": "Team management",
+    "role": "Company owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/b6cdcaa6-a7f9-4bfd-9cc5-261e5565d9e7/team",
+    "description": "Member table, invite, leave, role changes, removal and transfer ownership offered. Invite member opens a dialog (tested). Role mutation/removal/transfer and message sending were not exercised. Only current owner exists.",
+    "actions": [
+      "button: Invite member",
+      "button: Leave workspace",
+      "combobox: Role for Review Company Owner",
+      "button: Save role [disabled]",
+      "button: Remove",
+      "combobox: New owner",
+      "button: Transfer ownership [disabled]"
+    ],
+    "screenshot": "screenshots\\34-team.png",
+    "snapshot": "snapshots\\34-team.txt"
+  },
+  {
+    "evidence": "35",
+    "title": "Team invitation dialog",
+    "role": "Company owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/b6cdcaa6-a7f9-4bfd-9cc5-261e5565d9e7/team",
+    "description": "Email, organisation role and Send invitation offered. Close returns to Team (tested). Invitation was not sent; acceptance and actual delivery remain unverified.",
+    "actions": [
+      "textbox: Email address",
+      "combobox: Organisation role",
+      "button: Send invitation",
+      "button: Close"
+    ],
+    "screenshot": "screenshots\\35-team-invite.png",
+    "snapshot": "snapshots\\35-team-invite.txt"
+  },
+  {
+    "evidence": "36",
+    "title": "Organisation settings",
+    "role": "Company owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/b6cdcaa6-a7f9-4bfd-9cc5-261e5565d9e7/settings",
+    "description": "Editable company identity, country, industry, size, website and business/domain details. Save changes was clicked with a disposable description; persistence was not rechecked, so save outcome is unverified. Self-declared/unverified company status is explicit.",
+    "actions": [
+      "textbox: Organisation name",
+      "textbox: Industry",
+      "textbox: Country",
+      "textbox: Description",
+      "combobox: Organisation size",
+      "textbox: Official website",
+      "textbox: Business registration number",
+      "textbox: Company email domain",
+      "button: Save changes"
+    ],
+    "screenshot": "screenshots\\36-organisation-settings.png",
+    "snapshot": "snapshots\\36-organisation-settings.txt"
+  },
+  {
+    "evidence": "44",
+    "title": "Company billing",
+    "role": "Company owner",
+    "url": "http://127.0.0.1:49572/app/workspaces/b6cdcaa6-a7f9-4bfd-9cc5-261e5565d9e7/billing",
+    "description": "No plan configured; same plan/seat and unavailable live/sandbox payment controls as personal workspace. Configuration was inspected only. No charges or subscription activation performed.",
+    "actions": [
+      "link: Compare plans",
+      "combobox: Plan",
+      "spinbutton: Seat quantity",
+      "button: Save configuration",
+      "button: Checkout unavailable [disabled]",
+      "button: Refresh status",
+      "link: Verify MFA",
+      "link: set up an authenticator",
+      "combobox: Sandbox billing frequency [disabled]",
+      "spinbutton: Sandbox seat quantity [disabled]",
+      "button: Open sandbox checkout [disabled]"
+    ],
+    "screenshot": "screenshots\\44-company-billing.png",
+    "snapshot": "snapshots\\44-company-billing.txt"
+  },
+  {
+    "evidence": "52",
+    "title": "Additional company workspace",
+    "role": "Individual with personal workspace",
+    "url": "http://127.0.0.1:49572/app/organisations/new",
+    "description": "Create organisation opens /app/organisations/new with company setup form. This permits adding a company after personal onboarding; the form was inspected but not submitted.",
+    "actions": [
+      "textbox: Registered or trading company name",
+      "textbox: Country",
+      "textbox: Industry or business category",
+      "combobox: Organisation size",
+      "button: Create workspace"
+    ],
+    "screenshot": "screenshots\\52-add-company-workspace.png",
+    "snapshot": "snapshots\\52-add-company-workspace.txt"
+  },
+  {
+    "evidence": "54",
+    "title": "Password recovery",
+    "role": "Anonymous",
+    "url": "http://127.0.0.1:49572/forgot-password",
+    "description": "Email and Send recovery link offered; Back to sign in returns to login. No recovery email was requested, so delivery and successful reset are unverified.",
+    "actions": [
+      "textbox: Email address",
+      "button: Send recovery link",
+      "link: Back to sign in",
+      "button: Pause background video"
+    ],
+    "screenshot": "screenshots\\54-password-recovery.png",
+    "snapshot": "snapshots\\54-password-recovery.txt"
+  },
+  {
+    "evidence": "55",
+    "title": "Reset without token",
+    "role": "Anonymous",
+    "url": "http://127.0.0.1:49572/reset-password",
+    "description": "/reset-password without a valid token shows This link is invalid. Request a new link. No password reset was attempted; token restriction preserved.",
+    "actions": [
+      "link: Request a new link",
+      "button: Pause background video"
+    ],
+    "screenshot": "screenshots\\55-reset-without-token.png",
+    "snapshot": "snapshots\\55-reset-without-token.txt"
+  },
+  {
+    "evidence": "56",
+    "title": "Invitation without token",
+    "role": "Anonymous",
+    "url": "http://127.0.0.1:49572/accept-invitation?organisationId=",
+    "description": "/accept-invitation without an invitation shows unavailable and asks for the original email link/new invitation. Try again offered. No membership granted and no bypass attempted.",
+    "actions": [
+      "button: Try again",
+      "button: Pause background video"
+    ],
+    "screenshot": "screenshots\\56-invitation-without-token.png",
+    "snapshot": "snapshots\\56-invitation-without-token.txt"
+  },
+  {
+    "evidence": "57",
+    "title": "Privacy policy placeholder",
+    "role": "Anonymous",
+    "url": "http://127.0.0.1:49572/privacy-policy",
+    "description": "Policy says it is pending approval and advises waiting before registering outside testing. Return to registration offered. This conflicts with mandatory policy agreement on signup for real users.",
+    "actions": [
+      "link: Return to registration",
+      "button: Pause background video"
+    ],
+    "screenshot": "screenshots\\57-privacy.png",
+    "snapshot": "snapshots\\57-privacy.txt"
+  },
+  {
+    "evidence": "58",
+    "title": "Second-factor challenge",
+    "role": "Anonymous",
+    "url": "http://127.0.0.1:49572/two-factor",
+    "description": "Authenticator code and recovery-code alternative offered. No valid challenge or authenticator supplied; completion not tested. Page states challenge alone grants no access.",
+    "actions": [
+      "textbox: Authenticator code",
+      "button: Verify second factor",
+      "button: Use a recovery code",
+      "link: sign in again",
+      "button: Pause background video"
+    ],
+    "screenshot": "screenshots\\58-mfa-anonymous.png",
+    "snapshot": "snapshots\\58-mfa-anonymous.txt"
+  },
+  {
+    "evidence": "59",
+    "title": "Anonymous protected workspace",
+    "role": "Anonymous",
+    "url": "http://127.0.0.1:49572/login",
+    "description": "Opening /app without cookies redirects to /login. Authentication boundary observed; no protected workspace contents exposed.",
+    "actions": [
+      "textbox: Email address",
+      "link: Forgot password?",
+      "textbox: Password",
+      "button: Show password",
+      "button: Sign In",
+      "link: Need a verification code?",
+      "link: Create an account",
+      "button: Pause background video"
+    ],
+    "screenshot": "screenshots\\59-protected-workspace-anonymous.png",
+    "snapshot": "snapshots\\59-protected-workspace-anonymous.txt"
+  },
+  {
+    "evidence": "29",
+    "title": "Platform administration blocker",
+    "role": "Individual without operator grant",
+    "url": "http://127.0.0.1:49572/admin",
+    "description": "/admin displays Platform access unavailable. Operator grant, fresh sign-in and recent server-verified MFA are required. Links lead to MFA, login and workspaces. No privileges were provisioned or restrictions bypassed.",
+    "actions": [
+      "link: Set up or verify MFA",
+      "link: Refresh your sign-in",
+      "link: Return to workspaces"
+    ],
+    "screenshot": "screenshots\\29-admin-access-blocker.png",
+    "snapshot": "snapshots\\29-admin-access-blocker.txt"
+  }
+]

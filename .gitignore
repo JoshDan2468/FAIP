@@ -27,6 +27,14 @@ lerna-debug.log*
 # Dependencies
 node_modules/
 
+# Python environments, caches and local-only model artifacts
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+services/inference/models/*.joblib
+apps/api/flowassurance_modelv2_1-main/models/*.joblib
+
 # Build & Compiler Artifacts
 dist/
 dist-ssr/
@@ -50,3 +58,6 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+# Legacy generated engineering reports are local evidence, not public source assets.
+apps/api/flowassurance_modelv2_1-main/reports/

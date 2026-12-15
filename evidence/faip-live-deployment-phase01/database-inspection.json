@@ -1,0 +1,732 @@
+{
+  "connections": [
+    {
+      "configuration": "DATABASE_URL",
+      "configured": true,
+      "connected": true,
+      "identity": {
+        "database": "faip_dev",
+        "role": "faip_app",
+        "version": "18.6"
+      },
+      "role": {
+        "rolsuper": false,
+        "rolbypassrls": false,
+        "rolcreatedb": false,
+        "rolcreaterole": false
+      },
+      "tables": [
+        {
+          "name": "audit_events",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "auth_accounts",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "auth_mfa_sessions",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "auth_rate_limits",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "auth_sessions",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "auth_two_factors",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "auth_verifications",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "billing_plan_versions",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "billing_plans",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "engineering_assessments",
+          "owner": "postgres",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "engineering_project_revisions",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "engineering_projects",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "faip_scientific_model_approvals",
+          "owner": "postgres",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "operating_scenario_revisions",
+          "owner": "postgres",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "operating_scenarios",
+          "owner": "postgres",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "organisation_invitations",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "organisation_memberships",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "organisation_subscriptions",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "organisations",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "pipeline_asset_revisions",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "pipeline_assets",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "plan_entitlements",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "platform_administrators",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "sandbox_billing_accounts",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "sandbox_billing_events",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "sandbox_billing_operations",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "sandbox_billing_transactions",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "subscription_seat_allocations",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "subscription_usage_events",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "users",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        }
+      ],
+      "failureCode": "42501"
+    },
+    {
+      "configuration": "AUTH_DATABASE_URL",
+      "configured": true,
+      "connected": true,
+      "identity": {
+        "database": "faip_dev",
+        "role": "faip_auth_app",
+        "version": "18.6"
+      },
+      "role": {
+        "rolsuper": false,
+        "rolbypassrls": false,
+        "rolcreatedb": false,
+        "rolcreaterole": false
+      },
+      "tables": [
+        {
+          "name": "audit_events",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "auth_accounts",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "auth_mfa_sessions",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "auth_rate_limits",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "auth_sessions",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "auth_two_factors",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "auth_verifications",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "billing_plan_versions",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "billing_plans",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "engineering_assessments",
+          "owner": "postgres",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "engineering_project_revisions",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "engineering_projects",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "faip_scientific_model_approvals",
+          "owner": "postgres",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "operating_scenario_revisions",
+          "owner": "postgres",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "operating_scenarios",
+          "owner": "postgres",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "organisation_invitations",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "organisation_memberships",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "organisation_subscriptions",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "organisations",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "pipeline_asset_revisions",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "pipeline_assets",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "plan_entitlements",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "platform_administrators",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "sandbox_billing_accounts",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "sandbox_billing_events",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "sandbox_billing_operations",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "sandbox_billing_transactions",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "subscription_seat_allocations",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "subscription_usage_events",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "users",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        }
+      ],
+      "failureCode": "42501"
+    },
+    {
+      "configuration": "DATABASE_MIGRATION_URL",
+      "configured": true,
+      "connected": true,
+      "identity": {
+        "database": "faip_dev",
+        "role": "faip_owner",
+        "version": "18.6"
+      },
+      "role": {
+        "rolsuper": false,
+        "rolbypassrls": false,
+        "rolcreatedb": false,
+        "rolcreaterole": false
+      },
+      "tables": [
+        {
+          "name": "audit_events",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "auth_accounts",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "auth_mfa_sessions",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "auth_rate_limits",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "auth_sessions",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "auth_two_factors",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "auth_verifications",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "billing_plan_versions",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "billing_plans",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "engineering_assessments",
+          "owner": "postgres",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "engineering_project_revisions",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "engineering_projects",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "faip_scientific_model_approvals",
+          "owner": "postgres",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "operating_scenario_revisions",
+          "owner": "postgres",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "operating_scenarios",
+          "owner": "postgres",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "organisation_invitations",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "organisation_memberships",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "organisation_subscriptions",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "organisations",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "pipeline_asset_revisions",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "pipeline_assets",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "plan_entitlements",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "platform_administrators",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "sandbox_billing_accounts",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "sandbox_billing_events",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "sandbox_billing_operations",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "sandbox_billing_transactions",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "subscription_seat_allocations",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "subscription_usage_events",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        },
+        {
+          "name": "users",
+          "owner": "faip_owner",
+          "rls": true,
+          "force_rls": true
+        }
+      ],
+      "ledgerVisible": true,
+      "ledger": [
+        {
+          "id": 29,
+          "hash": "efc5fe9dc11888a133f49974ee9235ba04eeb9f353a91b81a90d6200e3dfed51",
+          "created_at": "1793481924873"
+        },
+        {
+          "id": 30,
+          "hash": "3df091046da89aa56aa53b2a866480fdd8c22d2d49a8196763a301a4ee88f3f5",
+          "created_at": "1793481929973"
+        },
+        {
+          "id": 31,
+          "hash": "ba0a2328c517a0231666d03a91c4d59a87481bdbe12d4632867cd6f059f19edc",
+          "created_at": "1793482038729"
+        },
+        {
+          "id": 32,
+          "hash": "5c700741d7641d97564bfe747ade35eed898b73c2fd10e9862135cdddfdba555",
+          "created_at": "1793483080337"
+        },
+        {
+          "id": 33,
+          "hash": "ed0925625d9dcf85df5e097362009eb80b4b4b56fe282edc0d30a2fe23995188",
+          "created_at": "1793483102384"
+        },
+        {
+          "id": 34,
+          "hash": "f42fa09252f287c3d87ada40bb5858c3c9a988c8d471cff50d8b5a1796fdec95",
+          "created_at": "1793562154873"
+        },
+        {
+          "id": 35,
+          "hash": "3231572cf5764ed65230d7d3677c983ea9f3c7dd783df0de3dd0d034ed1e42df",
+          "created_at": "1793562156435"
+        },
+        {
+          "id": 36,
+          "hash": "47bfe3dd7e3328e972435466e7f90686e2aee1672eead42e5208da84ccd79794",
+          "created_at": "1793562156436"
+        },
+        {
+          "id": 37,
+          "hash": "e8c880544b6ca6a341595d56ab5fddd7746b88971c5a0f06c8235f5a16576702",
+          "created_at": "1793567173165"
+        },
+        {
+          "id": 38,
+          "hash": "84b4f24b4ab6f38b817e6b0a411d016ea40d875395f1e11dac132f41c63fbd28",
+          "created_at": "1793567173166"
+        },
+        {
+          "id": 39,
+          "hash": "3e88e9b8966071cb601a2380794296d3565151aea35625863566167855fbe52c",
+          "created_at": "1793575411391"
+        },
+        {
+          "id": 40,
+          "hash": "23c0967eccc976e16828d7e67805b77156d3ea54430a07aefdabc33d87338c4e",
+          "created_at": "1793575415865"
+        },
+        {
+          "id": 41,
+          "hash": "cf22b5e88bca0b1bd64283ad7cb0342812e600b51b1eebe31fbea18f6fbd791f",
+          "created_at": "1793598111395"
+        },
+        {
+          "id": 42,
+          "hash": "aa2e4284fcb9b671fffcf49091637f9604e4ab73fbb2fe3a5a1719b1d740df30",
+          "created_at": "1793598127873"
+        },
+        {
+          "id": 43,
+          "hash": "1471eb8f5f019150228934c23c504cad8214006c4a596e9d5609759d8945c49c",
+          "created_at": "1793598528699"
+        },
+        {
+          "id": 44,
+          "hash": "45263ee73f9e0578b8d1903c888a5c3c30ac02152a2859cc614e7e5b2e37db25",
+          "created_at": "1793598528700"
+        },
+        {
+          "id": 45,
+          "hash": "6315d10d0f28ec5b2062c3276d8931a3777e7b2adbe41450795b109ed3dd36b3",
+          "created_at": "1793598528701"
+        },
+        {
+          "id": 46,
+          "hash": "14a33b517817921cde93c2101d0d683586b79821ef33906a7c4d894dc2b5332c",
+          "created_at": "1793913913243"
+        },
+        {
+          "id": 47,
+          "hash": "c401f96f51e16d2559ca98d828bc9330ca1fd4b75c538904b605d991b05e18e3",
+          "created_at": "1794071880000"
+        },
+        {
+          "id": 48,
+          "hash": "3918938fc054a770d10299709cc957549f6f5acb4806130709d3f2fd53b31bbf",
+          "created_at": "1794158280000"
+        },
+        {
+          "id": 49,
+          "hash": "7e19d068ec1ec49472b9fc37e33b708ba96b03e1212655ce527a808544f8f499",
+          "created_at": "1794244680000"
+        },
+        {
+          "id": 50,
+          "hash": "bca63f225650c165ae6893ee9d7d186dab039e9891e9647b89c95719cd14d867",
+          "created_at": "1794948781654"
+        },
+        {
+          "id": 51,
+          "hash": "8acc949298795aff705a6d32de0a0e2ae5eced80db4ffe3afe5d9237b2dea234",
+          "created_at": "1794981604658"
+        },
+        {
+          "id": 52,
+          "hash": "bc00895ad0b88840ea7727938c24c04cc9f524cd8b890601ece5346cda408366",
+          "created_at": "1795274484685"
+        },
+        {
+          "id": 53,
+          "hash": "e79aa08d7408ee341a91510b0440656eeebbcdbba68b6b29d9f126c165484028",
+          "created_at": "1795360880000"
+        }
+      ]
+    },
+    {
+      "configuration": "BILLING_DATABASE_URL",
+      "configured": false
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+[
+  {
+    "name": "New Prediction",
+    "result": {
+      "alerts": [],
+      "headings": [
+        "Assessment preparation",
+        "New Prediction - prepare engineering inputs",
+        "Assessment history"
+      ],
+      "horizontalOverflow": false,
+      "title": "Assessment Preparation — FAIP",
+      "url": "http://127.0.0.1:60918/app/workspaces/d1c915f2-7db4-4b34-9ebf-d5333db7ad62/assessments",
+      "visibleUuidCount": 0
+    }
+  },
+  {
+    "name": "Overview",
+    "result": {
+      "alerts": [],
+      "headings": [
+        "Engineering overview",
+        "Recent projects",
+        "Recent pipeline assets",
+        "Recent operating scenarios",
+        "Recent assessments"
+      ],
+      "horizontalOverflow": false,
+      "title": "Engineering workspace — FAIP",
+      "url": "http://127.0.0.1:60918/app/workspaces/d1c915f2-7db4-4b34-9ebf-d5333db7ad62",
+      "visibleUuidCount": 0
+    }
+  },
+  {
+    "name": "Projects",
+    "result": {
+      "alerts": [],
+      "headings": [
+        "Projects"
+      ],
+      "horizontalOverflow": false,
+      "title": "Projects — FAIP",
+      "url": "http://127.0.0.1:60918/app/workspaces/d1c915f2-7db4-4b34-9ebf-d5333db7ad62/projects",
+      "visibleUuidCount": 0
+    }
+  },
+  {
+    "name": "Pipeline assets",
+    "result": {
+      "alerts": [],
+      "headings": [
+        "Pipeline assets",
+        "No pipeline assets yet"
+      ],
+      "horizontalOverflow": false,
+      "title": "Pipeline Assets — FAIP",
+      "url": "http://127.0.0.1:60918/app/workspaces/d1c915f2-7db4-4b34-9ebf-d5333db7ad62/assets",
+      "visibleUuidCount": 0
+    }
+  },
+  {
+    "name": "Assessments",
+    "result": {
+      "alerts": [],
+      "headings": [
+        "Assessment preparation",
+        "New Prediction - prepare engineering inputs",
+        "Assessment history"
+      ],
+      "horizontalOverflow": false,
+      "title": "Assessment Preparation — FAIP",
+      "url": "http://127.0.0.1:60918/app/workspaces/d1c915f2-7db4-4b34-9ebf-d5333db7ad62/assessments",
+      "visibleUuidCount": 0
+    }
+  },
+  {
+    "name": "3D Asset Explorer",
+    "result": {
+      "alerts": [],
+      "headings": [
+        "3D Asset Explorer",
+        "No pipeline assets in this workspace"
+      ],
+      "horizontalOverflow": false,
+      "title": "3D Asset Explorer — FAIP",
+      "url": "http://127.0.0.1:60918/app/workspaces/d1c915f2-7db4-4b34-9ebf-d5333db7ad62/explorer",
+      "visibleUuidCount": 0
+    }
+  },
+  {
+    "name": "Reports",
+    "result": {
+      "alerts": [],
+      "headings": [
+        "Reports & Exports",
+        "No assessment reports yet"
+      ],
+      "horizontalOverflow": false,
+      "title": "Reports & Exports — FAIP",
+      "url": "http://127.0.0.1:60918/app/workspaces/d1c915f2-7db4-4b34-9ebf-d5333db7ad62/reports",
+      "visibleUuidCount": 0
+    }
+  },
+  {
+    "name": "My profile",
+    "result": {
+      "alerts": [],
+      "headings": [
+        "Professional profile"
+      ],
+      "horizontalOverflow": false,
+      "title": "Professional Profile — FAIP",
+      "url": "http://127.0.0.1:60918/app/profile",
+      "visibleUuidCount": 0
+    }
+  },
+  {
+    "name": "Plan & Usage",
+    "result": {
+      "alerts": [],
+      "headings": [
+        "Plan & seats",
+        "No plan configured",
+        "Seat capacity",
+        "Subscription configuration",
+        "Feature access",
+        "Payment actions unavailable",
+        "Test billing",
+        "Verified billing status",
+        "Sandbox subscription controls",
+        "Recent sandbox requests"
+      ],
+      "horizontalOverflow": false,
+      "title": "Engineering workspace — FAIP",
+      "url": "http://127.0.0.1:60918/app/workspaces/d1c915f2-7db4-4b34-9ebf-d5333db7ad62/billing",
+      "visibleUuidCount": 0
+    }
+  },
+  {
+    "name": "Settings",
+    "result": {
+      "alerts": [],
+      "headings": [
+        "Account security",
+        "Set up an authenticator"
+      ],
+      "horizontalOverflow": false,
+      "title": "Account security — FAIP",
+      "url": "http://127.0.0.1:60918/security",
+      "visibleUuidCount": 0
+    }
+  }
+]

@@ -1,0 +1,60 @@
+FAIP
+Flow Assurance Intelligence Platform
+R
+Review Individual
+ENGINEERING WORKSPACE
+WORKSPACE
+Overview
+Projects
+Pipeline assets
+ENGINEERING
+Assessments
+3D Asset Explorer
+Reports & Exports
+ACCOUNT
+My profile
+Plan & Usage
+Settings
+FAIP
+Engineering intelligence
+Workspaces
+Review Individual's workspace
+
+Personal Workspace · Owner
+
+Active workspace
+Review Individual's workspace
+
+ENGINEERING RECORDS
+
+Reports & Exports
+
+Download review documents from persisted assessment snapshots. Each export preserves the saved inputs and provenance; prediction execution remains disabled.
+
+Refresh
+
+Review exports only
+
+PDFs contain the immutable assessment input and provenance snapshot. They do not contain a validated hydrate prediction, model output, operating recommendation, or frozen asset specification. Exported PDF files are generated in the browser and are not stored by FAIP.
+
+Saved assessment snapshots
+
+Newest first · workspace-scoped · 1 loaded
+
+Scenario revision 3
+Awaiting Scientific Authorization
+
+Prepared 24 Nov 2026, 22:54 UTC
+
+Source scenario
+36e772c8-0e56-4709-89ca-2572a9e7805e
+Model version target
+legacy-v2.1-6dd24a11d145 · not executed
+Source assessment
+55bbd0a6-c854-424c-b42c-cab2f089ecf1
+Input snapshot SHA-256
+629747b6b1febd13e5a51e1e0aae81a78e1b73535b1260acb9b242926090094d
+Open source scenario
+Download review PDF
+
+Engineering review only; no prediction result is included.

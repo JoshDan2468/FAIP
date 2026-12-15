@@ -1,0 +1,102 @@
+FAIP
+Flow Assurance Intelligence Platform
+R
+Review Individual
+ENGINEERING WORKSPACE
+WORKSPACE
+Overview
+Projects
+Pipeline assets
+ENGINEERING
+Assessments
+3D Asset Explorer
+Reports & Exports
+ACCOUNT
+My profile
+Plan & Usage
+Settings
+FAIP
+Engineering intelligence
+Workspaces
+Review Individual's workspace
+
+Personal Workspace · Owner
+
+Active workspace
+Review Individual's workspace
+
+ENGINEERING RECORDS
+
+Pipeline assets
+
+Maintain pipeline identification, material and design specifications with explicit units and a saved revision history.
+
+New asset
+Back to list
+
+Project: Product Review Pipeline
+
+Configuration
+Operating scenarios
+
+ASSET CONFIGURATION WORKFLOW
+
+Operating scenarios
+
+Save and resume engineering input drafts for REVIEW-FL-01. Values are not run through the hydrate model.
+
+Draft saved as revision 2.
+
+DRAFT · REVISION 2
+
+Review operating case
+
+Synthetic inspection values only; units unresolved; no engineering interpretation.
+
+Entered by workspace user · last updated 24 Nov 2026, 22:53 UTC · not independently validated
+
+Create from this scenario
+Edit draft
+Draft list
+Draft inputs
+Assessment readiness
+Assessment readiness — blocked
+
+Preparation only. Scientific units, definitions and operating ranges remain unapproved, so this scenario cannot be executed.
+
+Required input completeness
+18 / 18 present
+Model contract
+legacy-v2.1 · raw fields only
+Missing required fields
+
+None
+
+Invalid data types
+
+None
+
+Unresolved units or definitions (18)
+
+T_inlet, P_inlet, Q_gas, Q_oil, Q_water, D_pipe, T_seawater, gas_gravity, oil_API, salinity, H2S, CO2, wax_content, asphaltene_index, insulation, chemical_injection, age_days, shutdown_time
+
+Unapproved scientific ranges (18)
+
+T_inlet, P_inlet, Q_gas, Q_oil, Q_water, D_pipe, T_seawater, gas_gravity, oil_API, salinity, H2S, CO2, wax_content, asphaltene_index, insulation, chemical_injection, age_days, shutdown_time
+
+Source / provenance
+
+Values are user-entered scenario draft data. Optional source notes are not independently verified. No source note is attached to: T_inlet, P_inlet, Q_gas, Q_oil, Q_water, D_pipe, T_seawater, gas_gravity, oil_API, salinity, H2S, CO2, wax_content, asphaltene_index, insulation, chemical_injection, age_days, shutdown_time.
+
+No source notes supplied.
+
+Prediction execution is disabled. This draft is not scientifically validated.
+
+Saved draft history (2)
+Revision history
+
+Saved snapshots preserve the record at each change.
+
+Revision 1 · Created
+24 Nov 2026, 22:49 UTC
+Delete asset

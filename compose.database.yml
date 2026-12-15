@@ -1,0 +1,23 @@
+services:
+  mailpit:
+    image: axllent/mailpit:v1.29
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: faip_owner
+      POSTGRES_DB: faip_dev
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD to a locally generated password}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - faip_postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U faip_owner -d faip_dev"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  faip_postgres:

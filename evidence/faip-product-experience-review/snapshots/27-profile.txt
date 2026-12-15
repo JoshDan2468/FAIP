@@ -1,0 +1,22 @@
+- link "FAIP home" [ref=e492, url=http://127.0.0.1:49572/]
+- heading "Professional profile" [level=1, ref=e493]
+- textbox "Full name" [required, ref=e494]: Review Individual
+- textbox "Professional title" [required, ref=e495]: Flow Assurance Engineer
+- combobox "Engineering discipline" [required, ref=e496]: Flow Assurance
+- textbox "Country" [required, ref=e497]: Nigeria
+- combobox "Intended use" [expanded=false, ref=e498]: Engineering projects
+  - option "Select one" [ref=e503]
+  - option "Engineering projects" [selected, ref=e504]
+  - option "Research" [ref=e505]
+  - option "Learning or training" [ref=e506]
+  - option "Other professional use" [ref=e507]
+- combobox "Experience range Optional" [expanded=false, ref=e500]: Prefer not to say
+  - option "Prefer not to say" [selected, ref=e508]
+  - option "0–2 years" [ref=e509]
+  - option "3–5 years" [ref=e510]
+  - option "6–10 years" [ref=e511]
+  - option "11–20 years" [ref=e512]
+  - option "More than 20 years" [ref=e513]
+- textbox "Organisation or employer Optional" [ref=e501]
+- textbox "Professional membership or certification Optional" [ref=e502]
+- button "Save profile" [ref=e499]

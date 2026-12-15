@@ -1,0 +1,14 @@
+[
+  {
+    "path": "/api/v1/organisations/7dbe9823-df48-4fff-9366-8cf42b1524d9/engineering-summary",
+    "status": 404
+  },
+  {
+    "path": "/api/v1/organisations/d1c915f2-7db4-4b34-9ebf-d5333db7ad62/workspace",
+    "status": 404
+  },
+  {
+    "path": "/api/v1/admin/overview",
+    "status": 403
+  }
+]

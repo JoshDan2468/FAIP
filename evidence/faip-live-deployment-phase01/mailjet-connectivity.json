@@ -1,0 +1,13 @@
+{
+  "probes": 10,
+  "dns": {
+    "success": 10,
+    "failureCodes": {}
+  },
+  "smtpVerify": {
+    "success": 9,
+    "failureCodes": {
+      "EDNS": 1
+    }
+  }
+}

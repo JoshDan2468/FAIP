@@ -1,0 +1,139 @@
+[
+  {
+    "file": "coast-rocks.glb",
+    "bytes": 566492,
+    "triangles": 17999,
+    "boundsMin": [
+      -2.999999761581421,
+      0.0,
+      -2.1444733142852783
+    ],
+    "boundsMax": [
+      2.999999761581421,
+      0.3294631540775299,
+      2.1444733142852783
+    ],
+    "meshNodes": 1,
+    "materials": [
+      "coast_rocks_01"
+    ],
+    "validHeader": true,
+    "uvsPresent": true
+  },
+  {
+    "file": "collar-saddle.glb",
+    "bytes": 1090148,
+    "triangles": 37628,
+    "boundsMin": [
+      -0.6000002384889804,
+      -1.9600004220102407,
+      -1.3280000686645508
+    ],
+    "boundsMax": [
+      0.6000003672124221,
+      1.2400000095367432,
+      1.3281587362289429
+    ],
+    "meshNodes": 3,
+    "materials": [
+      "FAIP_PaintedYellow",
+      "FAIP_Steel",
+      "FAIP_DarkSteel"
+    ],
+    "validHeader": true,
+    "uvsPresent": true
+  },
+  {
+    "file": "jacket-cutaway.glb",
+    "bytes": 689108,
+    "triangles": 23508,
+    "boundsMin": [
+      -4.0,
+      -1.2699999809265137,
+      -1.2699999809265137
+    ],
+    "boundsMax": [
+      4.007999897003174,
+      1.2754781246185303,
+      1.2762126922607422
+    ],
+    "meshNodes": 3,
+    "materials": [
+      "FAIP_Insulation",
+      "FAIP_Steel",
+      "FAIP_PaintedYellow"
+    ],
+    "validHeader": true,
+    "uvsPresent": true
+  },
+  {
+    "file": "jacket-external.glb",
+    "bytes": 227824,
+    "triangles": 7680,
+    "boundsMin": [
+      -4.0,
+      -1.2699999809265137,
+      -1.2699999809265137
+    ],
+    "boundsMax": [
+      4.007999897003174,
+      1.2699999809265137,
+      1.2699999809265137
+    ],
+    "meshNodes": 3,
+    "materials": [
+      "FAIP_Insulation",
+      "FAIP_Steel",
+      "FAIP_PaintedYellow"
+    ],
+    "validHeader": true,
+    "uvsPresent": true
+  },
+  {
+    "file": "jacket-section.glb",
+    "bytes": 227756,
+    "triangles": 7680,
+    "boundsMin": [
+      -0.32499998807907104,
+      -1.2699999809265137,
+      -1.2699999809265137
+    ],
+    "boundsMax": [
+      0.33299997448921204,
+      1.2699999809265137,
+      1.2699999809265137
+    ],
+    "meshNodes": 3,
+    "materials": [
+      "FAIP_Insulation",
+      "FAIP_Steel",
+      "FAIP_PaintedYellow"
+    ],
+    "validHeader": true,
+    "uvsPresent": true
+  },
+  {
+    "file": "manifold.glb",
+    "bytes": 2670864,
+    "triangles": 92844,
+    "boundsMin": [
+      -3.001284122467041,
+      0.0,
+      -1.1830222606658936
+    ],
+    "boundsMax": [
+      2.6175594329833984,
+      5.657999932765961,
+      1.0499999523162842
+    ],
+    "meshNodes": 4,
+    "materials": [
+      "FAIP_DarkSteel",
+      "FAIP_PaintedYellow",
+      "FAIP_Steel",
+      "FAIP_Rubber"
+    ],
+    "validHeader": true,
+    "uvsPresent": true
+  }
+]

@@ -1,587 +1,329 @@
-import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  CheckCircle2,
-  ChevronRight,
-  Droplets,
-  Gauge,
-  LineChart,
-  Power,
-  Snowflake,
-  Timer,
-  Waves,
-  type LucideIcon,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { DashboardPreview } from "@/components/landing/DashboardPreview";
-import { cn } from "@/lib/utils";
+import { ArrowUpRight, ArrowRight } from "lucide-react";
+import { useId } from "react";
+import "./chapter-motion.css";
+export { CapabilitiesSection } from "./CapabilitiesSection";
 
-/* ------------------------------------------------------------------ */
-/* Section 1 — The Challenge                                           */
-/* ------------------------------------------------------------------ */
-
-const CHALLENGES: { icon: LucideIcon; title: string; body: string }[] = [
-  {
-    icon: Snowflake,
-    title: "Hydrate formation",
-    body: "Gas, water and pressure meet at the worst possible moment. Hydrates can plug subsea lines with little warning, driving unplanned shutdowns and costly intervention campaigns.",
-  },
-  {
-    icon: Power,
-    title: "Shutdown & restart conditions",
-    body: "Long cool-downs, restart transients and depressed inlet temperatures push pipelines outside their normal operating envelope precisely when margins are hardest to judge.",
-  },
-  {
-    icon: Waves,
-    title: "Subsea flow assurance",
-    body: "Deepwater environments combine low seawater temperatures, long tiebacks and multi-phase streams — a complex space where small misjudgements carry operational consequences.",
-  },
-];
+function FlowRibbon({ className }: { className: string }) {
+  const gradient = useId();
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 1200 440"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <linearGradient id={gradient} x2="1" y2=".65">
+          <stop stopColor="#61ded5" stopOpacity="0" />
+          <stop offset=".44" stopColor="#61ded5" stopOpacity=".63" />
+          <stop offset=".72" stopColor="#4094b5" stopOpacity=".22" />
+          <stop offset="1" stopColor="#4094b5" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M-50 340C170 180 240 365 410 212S610 35 745 121 974 288 1250 76C987 306 846 234 735 148S559 105 430 238 167 211-50 364Z"
+        fill={`url(#${gradient})`}
+        opacity=".35"
+      />
+      <g fill="none" stroke={`url(#${gradient})`}>
+        <path
+          className="chapter-ribbon-flow"
+          pathLength="1"
+          d="M-50 340C170 180 240 365 410 212S610 35 745 121 974 288 1250 76"
+          strokeWidth="2"
+        />
+        <path d="M-50 364C167 211 301 371 430 238S624 61 735 148 987 306 1250 76" />
+        <path d="M-50 387C167 234 301 394 430 261S624 84 735 171 987 329 1250 99" opacity=".45" />
+      </g>
+    </svg>
+  );
+}
 
 export function ChallengeSection() {
   return (
-    <section id="challenge" className="scroll-mt-20 bg-surface-alt">
-      <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
-        <div className="max-w-3xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-teal-strong">
-            The Challenge
-          </p>
-          <h2 className="mt-4 text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            Complex Pipeline Conditions Demand Better Insight.
+    <section id="challenge" className="landing-chapter landing-challenge">
+      <div className="landing-width landing-challenge-layout">
+        <div className="landing-section-heading">
+          <p className="landing-eyebrow">01 / Below the surface</p>
+          <h2>
+            The conditions change.
+            <br />
+            <em>The responsibility stays.</em>
           </h2>
-          <p className="mt-5 text-pretty text-lg leading-relaxed text-muted-foreground">
-            Flow assurance decisions are made under time pressure, with incomplete visibility of how
-            temperature, pressure, chemistry and downtime interact along the line. FAIP is built to
-            give engineers structured, transparent support in that space.
+          <p>
+            Subsea pipelines bring fluids through cold water and changing operating conditions.
+            Pressure, temperature, composition and shutdown history all belong in the engineering
+            conversation.
           </p>
         </div>
-
-        <div className="mt-14 grid gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-3">
-          {CHALLENGES.map((c) => (
-            <div
-              key={c.title}
-              className="group bg-background p-8 transition-colors hover:bg-teal-soft/40"
-            >
-              <c.icon className="h-6 w-6 text-teal-strong" strokeWidth={1.8} />
-              <h3 className="mt-5 text-lg font-semibold tracking-tight text-foreground">
-                {c.title}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{c.body}</p>
-            </div>
-          ))}
+        <div className="landing-inspection">
+          <div className="landing-inspection-heading">
+            <span>Subsea pipeline / engineering context</span>
+            <span>Illustrative</span>
+          </div>
+          <figure className="landing-pipeline-figure">
+            <img
+              src="/landing/flow-assurance-pipeline.jpg"
+              alt="Conceptual subsea pipeline cutaway with an internal flow view; it does not depict a saved FAIP asset or measured operating condition."
+              width="1536"
+              height="1024"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption>
+              <span>Conceptual pipeline illustration</span>
+              <span>Not an asset-specific or measured operating view</span>
+            </figcaption>
+          </figure>
+          <div className="landing-challenge-notes">
+            <article>
+              <h3>Hydrate formation</h3>
+              <p>
+                Gas and water can form solid hydrates under suitable pressure and temperature
+                conditions.
+              </p>
+            </article>
+            <article>
+              <h3>Shutdown & restart</h3>
+              <p>
+                Cooling and transient operating conditions change the context engineers need to
+                review.
+              </p>
+            </article>
+          </div>
         </div>
       </div>
     </section>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* Section 2 — Introducing FAIP                                        */
-/* ------------------------------------------------------------------ */
 
 export function PlatformSection() {
   return (
-    <section id="platform" className="scroll-mt-20 bg-background">
-      <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-16 lg:grid-cols-2">
+    <section id="platform" className="landing-chapter landing-platform">
+      <FlowRibbon className="chapter-ribbon chapter-ribbon-platform" />
+      <div className="landing-width">
+        <p className="landing-eyebrow">02 / From infrastructure to information</p>
+        <div className="landing-platform-layout">
+          <h2>
+            Bring the context
+            <br />
+            <em>into focus.</em>
+          </h2>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-teal-strong">
-              Introducing FAIP
+            <p className="landing-large-copy">
+              Engineering decisions begin with a shared understanding.
             </p>
-            <h2 className="mt-4 text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              Engineering Intelligence for Critical Pipeline Decisions.
-            </h2>
-            <p className="mt-5 text-pretty text-lg leading-relaxed text-muted-foreground">
-              FAIP is a predictive engineering assessment platform. Configure an assessment,
-              evaluate operating conditions against hydrate formation risk, and produce structured
-              engineering insights your team can review, compare and report on.
+            <p>
+              FAIP is building a structured digital workspace around pipeline flow assurance. The
+              working foundation gives your team verified accounts, organisation workspaces and
+              controlled access.
             </p>
-            <ul className="mt-8 space-y-3.5">
-              {[
-                "Structured hydrate risk assessments with transparent inputs",
-                "Scenario analysis across shutdown durations and operating conditions",
-                "A single history of assessments across your pipeline assets",
-              ].map((item) => (
-                <li key={item} className="flex items-start gap-3 text-sm text-foreground">
-                  <CheckCircle2
-                    className="mt-0.5 h-4.5 w-4.5 shrink-0 text-teal"
-                    strokeWidth={1.8}
-                  />
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-9">
-              <Button asChild variant="hero" className="group">
-                <Link to="/app">
-                  Explore Platform
-                  <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              </Button>
-            </div>
+            <a href="#platform-preview" className="landing-text-link">
+              See the current workspace <ArrowRight aria-hidden="true" />
+            </a>
           </div>
-
-          <div className="lg:pl-6">
-            <DashboardPreview />
-          </div>
+        </div>
+        <div className="landing-context-line" aria-label="Product direction">
+          <span>Physical infrastructure</span>
+          <i aria-hidden="true" />
+          <span>Engineering context</span>
+          <i aria-hidden="true" />
+          <span>Shared workspace</span>
         </div>
       </div>
     </section>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Section 3 — Platform Capabilities (editorial, non-uniform layout)   */
-/* ------------------------------------------------------------------ */
-
-const CAPABILITIES = [
+const steps = [
   {
-    icon: Snowflake,
-    title: "Hydrate Risk Assessment",
-    body: "Group technical inputs, structured operating scenarios and a consistent risk classification applied the same way, every time.",
+    title: "Create your account.",
+    status: "Available now",
+    copy: "Register and verify your email through a secure link. Your own account is the starting point.",
   },
   {
-    icon: Gauge,
-    title: "Operating Scenario Analysis",
-    body: "Compare shutdown durations, restart strategies and chemical injection assumptions side by side before committing to a decision.",
+    title: "Establish your workspace.",
+    status: "Available now",
+    copy: "Create an organisation, invite colleagues and assign roles. Switch between the organisations you belong to.",
   },
   {
-    icon: Droplets,
-    title: "Pipeline Asset Management",
-    body: "Maintain a clean register of pipeline assets — geometry, operating conditions, environment and project context — behind every assessment.",
+    title: "Connect assets and scenarios.",
+    status: "Planned workflow",
+    copy: "Bring pipeline records, operating inputs and scenario context into a consistent engineering workflow.",
   },
   {
-    icon: LineChart,
-    title: "Engineering Data Visualisation",
-    body: "Operating envelopes, margins and comparative charts designed for readability under engineering scrutiny, not decoration.",
-  },
-  {
-    icon: Timer,
-    title: "Assessment History",
-    body: "Every assessment is timestamped, versioned and retrievable, so reviews and audits trace back to the exact inputs used.",
-  },
-  {
-    icon: CheckCircle2,
-    title: "Technical Reporting",
-    body: "Generate structured technical reports from saved assessments for internal review or client delivery.",
+    title: "Review the engineering picture.",
+    status: "Planned workflow",
+    copy: "Build toward assessment history and reporting. Prediction access requires completion of engineering validation.",
   },
 ];
-
-export function CapabilitiesSection() {
-  return (
-    <section id="capabilities" className="scroll-mt-20 border-y border-border bg-surface-alt">
-      <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-teal-strong">
-              Platform Capabilities
-            </p>
-            <h2 className="mt-4 text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              Built Around the Workflow of Flow Assurance.
-            </h2>
-          </div>
-          <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-            Each capability maps to a stage of the assessment lifecycle — from asset data and
-            scenario definition to results, history and reporting.
-          </p>
-        </div>
-
-        {/* Editorial layout: a large feature row plus an offset grid, not six identical cards. */}
-        <div className="mt-14 grid gap-6 lg:grid-cols-12">
-          {CAPABILITIES.slice(0, 2).map((c, i) => (
-            <div
-              key={c.title}
-              className={cn(
-                "group relative overflow-hidden rounded-xl border border-border bg-background p-8 transition-all hover:border-teal/50 hover:shadow-[0_8px_30px_-12px_oklch(0.27_0.038_235.2/0.25)]",
-                i === 0 ? "lg:col-span-7" : "lg:col-span-5",
-              )}
-            >
-              <c.icon className="h-7 w-7 text-teal-strong" strokeWidth={1.6} />
-              <h3 className="mt-6 text-xl font-semibold tracking-tight text-foreground">
-                {c.title}
-              </h3>
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-                {c.body}
-              </p>
-              <div className="pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-teal/5 transition-transform duration-500 group-hover:scale-125" />
-            </div>
-          ))}
-          {CAPABILITIES.slice(2).map((c) => (
-            <div
-              key={c.title}
-              className="group rounded-xl border border-border bg-background p-7 transition-all hover:border-teal/50 hover:shadow-[0_8px_30px_-12px_oklch(0.27_0.038_235.2/0.25)] lg:col-span-4"
-            >
-              <c.icon className="h-5.5 w-5.5 text-teal-strong" strokeWidth={1.8} />
-              <h3 className="mt-4 font-semibold tracking-tight text-foreground">{c.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{c.body}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Section 4 — How It Works                                            */
-/* ------------------------------------------------------------------ */
-
-const STAGES = [
-  {
-    n: "01",
-    title: "Configure Your Assessment",
-    body: "Select a pipeline asset and enter grouped operating conditions, fluid properties and the operational scenario you want to evaluate.",
-  },
-  {
-    n: "02",
-    title: "Analyse Operating Conditions",
-    body: "The platform evaluates your inputs against hydrate formation risk indicators and presents the results in a consistent engineering format.",
-  },
-  {
-    n: "03",
-    title: "Review Engineering Insights",
-    body: "Review the risk classification, observations and visualisations, compare scenarios, and save or report the assessment for wider review.",
-  },
-];
-
 export function HowItWorksSection() {
   return (
-    <section id="how-it-works" className="scroll-mt-20 bg-background">
-      <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-teal-strong">
-            How It Works
-          </p>
-          <h2 className="mt-4 text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            Three Stages, One Consistent Method.
+    <section id="how-it-works" className="landing-chapter landing-walkthrough">
+      <FlowRibbon className="chapter-ribbon chapter-ribbon-walkthrough" />
+      <div className="landing-width landing-walkthrough-layout">
+        <div className="landing-section-heading">
+          <p className="landing-eyebrow">04 / A deliberate progression</p>
+          <h2>
+            Start with people.
+            <br />
+            <em>Build the context.</em>
           </h2>
+          <p>A clear path from your first account to the engineering workspace being developed.</p>
         </div>
-
-        <div className="relative mt-16 grid gap-10 lg:grid-cols-3 lg:gap-8">
-          {/* connecting line */}
-          <div
-            className="absolute left-0 right-0 top-7 hidden h-px bg-gradient-to-r from-transparent via-teal/40 to-transparent lg:block"
-            aria-hidden="true"
-          />
-          {STAGES.map((s, i) => (
-            <div key={s.n} className="relative">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full border border-teal/30 bg-teal-soft font-mono text-sm font-medium text-teal-strong">
-                {s.n}
+        <ol className="landing-steps">
+          {steps.map((step, index) => (
+            <li key={step.title}>
+              <span className="landing-step-number">0{index + 1}</span>
+              <div>
+                <span className="landing-step-status">{step.status}</span>
+                <h3>{step.title}</h3>
+                <p>{step.copy}</p>
               </div>
-              <h3 className="mt-6 text-lg font-semibold tracking-tight text-foreground">
-                {s.title}
-              </h3>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
-                {s.body}
-              </p>
-              {i < STAGES.length - 1 && (
-                <ChevronRight className="mt-6 h-4 w-4 text-teal/60 lg:hidden" aria-hidden="true" />
-              )}
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* Section 5 — Designed for Engineering Professionals                  */
-/* ------------------------------------------------------------------ */
-
-const AUDIENCES = [
-  {
-    title: "Flow Assurance Engineers",
-    body: "Assess hydrate risk across operating scenarios with a structured, repeatable method.",
-  },
-  {
-    title: "Pipeline Engineers",
-    body: "Keep geometry, conditions and environment for every asset ready behind each evaluation.",
-  },
-  {
-    title: "Engineering Consultancies",
-    body: "Standardise assessments across projects and deliver consistent technical reports to clients.",
-  },
-  {
-    title: "Oil & Gas Operators",
-    body: "Give operations and integrity teams a shared view of pipeline risk flags over time.",
-  },
-  {
-    title: "Research Organisations",
-    body: "Explore scenario behaviour and document findings with transparent, versioned inputs.",
-  },
-];
 
 export function SolutionsSection() {
   return (
-    <section id="solutions" className="scroll-mt-20 bg-navy text-primary-foreground">
-      <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-teal">
-            Designed for Engineering Professionals
-          </p>
-          <h2 className="mt-4 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-            One Platform, From Field Engineer to Enterprise.
-          </h2>
-          <p className="mt-5 text-pretty text-lg leading-relaxed text-primary-foreground/70">
-            FAIP is being developed for the teams who own pipeline performance — individually, in
-            project teams, and across organisations.
-          </p>
-        </div>
-
-        <div className="mt-14 divide-y divide-white/10 border-y border-white/10">
-          {AUDIENCES.map((a, i) => (
-            <div
-              key={a.title}
-              className="group grid items-start gap-2 py-7 sm:grid-cols-[3rem_16rem_1fr] sm:items-center sm:gap-6"
-            >
-              <span className="font-mono text-xs text-primary-foreground/40">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h3 className="font-semibold tracking-tight transition-colors group-hover:text-teal">
-                {a.title}
-              </h3>
-              <p className="text-sm leading-relaxed text-primary-foreground/60">{a.body}</p>
-            </div>
-          ))}
+    <section id="solutions" className="landing-chapter landing-audience">
+      <div className="landing-width">
+        <p className="landing-eyebrow">05 / Built around the engineering team</p>
+        <h2>
+          Different disciplines.
+          <br />
+          <em>One operating context.</em>
+        </h2>
+        <div className="landing-audience-layout">
+          <p>For the professionals who bring technical judgement to complex pipeline systems.</p>
+          <ul>
+            <li>
+              <span>Flow assurance engineers</span>
+              <small>Operating conditions & risk context</small>
+            </li>
+            <li>
+              <span>Pipeline & subsea engineers</span>
+              <small>Infrastructure & system understanding</small>
+            </li>
+            <li>
+              <span>Engineering consultancies</span>
+              <small>Project organisation & collaboration</small>
+            </li>
+            <li>
+              <span>Operators & technical teams</span>
+              <small>Shared information & responsible access</small>
+            </li>
+          </ul>
         </div>
       </div>
     </section>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* Section 6 — Platform Preview                                        */
-/* ------------------------------------------------------------------ */
 
 export function PreviewSection() {
   return (
-    <section id="platform-preview" className="scroll-mt-20 bg-surface-alt">
-      <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-teal-strong">
-            Platform Preview
-          </p>
-          <h2 className="mt-4 text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            A Workspace Built for Technical Clarity.
-          </h2>
-          <p className="mt-5 text-pretty text-lg leading-relaxed text-muted-foreground">
-            Compact indicators, precise tables and restrained colour coding — designed to be read by
-            engineers, not admired from a distance.
-          </p>
-        </div>
-        <div className="mx-auto mt-14 max-w-5xl">
-          <DashboardPreview />
-          <div className="mt-10 text-center">
-            <Button asChild variant="hero" size="lg" className="group">
-              <Link to="/app">
-                Open the Demonstration Workspace
-                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-            </Button>
+    <section id="platform-preview" className="landing-chapter landing-product">
+      <div className="landing-width">
+        <div className="landing-product-heading">
+          <div>
+            <p className="landing-eyebrow">06 / Inside the platform</p>
+            <h2>
+              A workspace you
+              <br />
+              <em>can enter today.</em>
+            </h2>
           </div>
+          <p>
+            Account and organisation information, drawn from the working application. This capture
+            uses a local demonstration organisation.
+          </p>
         </div>
+        <figure className="landing-product-figure chapter-elevated-preview">
+          <div className="landing-product-frame">
+            <div className="landing-product-frame-heading">
+              <span>
+                <i />
+                <i />
+                <i />
+              </span>
+              <span>FAIP / Organisation workspace</span>
+              <span>Local demo</span>
+            </div>
+            <img
+              src="/landing/workspace-demo.png"
+              width="1600"
+              height="1000"
+              loading="lazy"
+              decoding="async"
+              alt="Actual FAIP application showing a demonstration organisation, its workspace navigation and signed-in account"
+            />
+          </div>
+          <figcaption>
+            <span>Actual application · Demonstration organisation</span>
+            <Link to="/signup">
+              Create your own workspace <ArrowUpRight aria-hidden="true" />
+            </Link>
+          </figcaption>
+        </figure>
       </div>
     </section>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* Section 7 — Subscription Plans                                      */
-/* ------------------------------------------------------------------ */
-
-type Billing = "monthly" | "annual";
-
-const PLANS: {
-  name: string;
-  tagline: string;
-  price: Record<Billing, string>;
-  per?: string;
-  features: string[];
-  cta: { label: string; to: string };
-  featured?: boolean;
-}[] = [
-  {
-    name: "Free",
-    tagline: "Get oriented with the platform.",
-    price: { monthly: "$0", annual: "$0" },
-    per: "forever",
-    features: [
-      "Limited access to platform demonstrations",
-      "Sample assessments with demonstration data",
-      "Introductory features for evaluation",
-    ],
-    cta: { label: "Start Free", to: "/signup" },
-  },
-  {
-    name: "Professional Team",
-    tagline: "For engineering teams running live assessments.",
-    price: { monthly: "$XX", annual: "$XX" },
-    per: "per seat / month · illustrative",
-    features: [
-      "Engineering assessments (2 seats minimum)",
-      "Saved assessment history",
-      "Technical reports",
-      "Team workspace",
-      "Additional paid seats",
-    ],
-    cta: { label: "Choose Professional", to: "/signup" },
-    featured: true,
-  },
-  {
-    name: "Enterprise",
-    tagline: "For organisations operating at scale.",
-    price: { monthly: "Custom", annual: "Custom" },
-    per: "scoped to your organisation",
-    features: [
-      "Advanced permissions",
-      "Multiple engineering teams",
-      "Custom integrations",
-      "Enterprise support",
-      "Organisation-level management",
-    ],
-    cta: { label: "Contact Us", to: "/register-company" },
-  },
-];
 
 export function PricingSection() {
-  const [billing, setBilling] = useState<Billing>("monthly");
-
   return (
-    <section id="pricing" className="scroll-mt-20 bg-background">
-      <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-teal-strong">
-            Subscription Plans
-          </p>
-          <h2 className="mt-4 text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            Plans That Grow With Your Team.
+    <section id="access" className="landing-chapter landing-access">
+      <div className="landing-width landing-access-layout">
+        <p className="landing-eyebrow">07 / Access the platform</p>
+        <div>
+          <h2>
+            Begin with
+            <br />
+            <em>a shared workspace.</em>
           </h2>
-          <div className="mt-8 inline-flex items-center rounded-full border border-border bg-surface-alt p-1">
-            {(["monthly", "annual"] as Billing[]).map((b) => (
-              <button
-                key={b}
-                type="button"
-                onClick={() => setBilling(b)}
-                className={cn(
-                  "rounded-full px-5 py-1.5 text-sm font-medium capitalize transition-colors",
-                  billing === b
-                    ? "bg-navy text-primary-foreground"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {b}
-                {b === "annual" && <span className="ml-2 text-xs text-teal-strong">−2 months</span>}
-              </button>
-            ))}
-          </div>
+          <p>
+            Create a verified account and establish your organisation. Explore the account,
+            workspace and team foundation available today.
+          </p>
+          <p className="landing-access-note">
+            Paid checkout is currently unavailable. Engineering workflows are being developed, with
+            prediction access subject to engineering validation.
+          </p>
+          <Link to="/signup" className="landing-action landing-action-primary">
+            Create an account <ArrowUpRight aria-hidden="true" />
+          </Link>
         </div>
-
-        <div className="mt-14 grid gap-6 lg:grid-cols-3">
-          {PLANS.map((plan) => (
-            <div
-              key={plan.name}
-              className={cn(
-                "relative flex flex-col rounded-xl border p-8",
-                plan.featured
-                  ? "border-teal/50 bg-navy text-primary-foreground shadow-xl"
-                  : "border-border bg-background",
-              )}
-            >
-              {plan.featured && (
-                <Badge className="absolute -top-3 left-8 bg-teal text-navy-deep">
-                  Most popular
-                </Badge>
-              )}
-              <h3 className="text-lg font-semibold tracking-tight">{plan.name}</h3>
-              <p
-                className={cn(
-                  "mt-1.5 text-sm",
-                  plan.featured ? "text-primary-foreground/65" : "text-muted-foreground",
-                )}
-              >
-                {plan.tagline}
-              </p>
-              <div className="mt-7 flex items-baseline gap-2">
-                <span className="font-mono text-4xl font-medium tracking-tight">
-                  {plan.price[billing]}
-                </span>
-                {plan.per && (
-                  <span
-                    className={cn(
-                      "text-xs",
-                      plan.featured ? "text-primary-foreground/55" : "text-muted-foreground",
-                    )}
-                  >
-                    {plan.per}
-                  </span>
-                )}
-              </div>
-              <ul className="mt-7 flex-1 space-y-3">
-                {plan.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2.5 text-sm">
-                    <CheckCircle2
-                      className={cn(
-                        "mt-0.5 h-4 w-4 shrink-0",
-                        plan.featured ? "text-teal" : "text-teal-strong",
-                      )}
-                      strokeWidth={1.8}
-                    />
-                    <span
-                      className={
-                        plan.featured ? "text-primary-foreground/80" : "text-foreground/85"
-                      }
-                    >
-                      {f}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <Button asChild className="mt-8" variant={plan.featured ? "teal" : "hero"}>
-                <Link to={plan.cta.to}>{plan.cta.label}</Link>
-              </Button>
-            </div>
-          ))}
-        </div>
-
-        <p className="mt-10 text-center text-xs text-muted-foreground">
-          Pricing shown is illustrative placeholder pricing — final plans and prices are subject to
-          confirmation. This prototype does not process payments.
-        </p>
       </div>
     </section>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* Section 8 — Final CTA                                               */
-/* ------------------------------------------------------------------ */
 
 export function FinalCtaSection() {
   return (
-    <section className="relative overflow-hidden bg-slate-deep text-primary-foreground">
-      <div
-        className="grid-texture pointer-events-none absolute inset-0 opacity-[0.06]"
-        aria-hidden="true"
-      />
-      <div className="relative mx-auto max-w-7xl px-4 py-24 text-center sm:px-6 lg:px-8">
-        <h2 className="mx-auto max-w-2xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-          Bring Greater Clarity to Your Flow Assurance Assessments.
+    <section className="landing-final" aria-labelledby="final-title">
+      <FlowRibbon className="chapter-ribbon chapter-ribbon-finale" />
+      <div className="landing-width">
+        <p className="landing-eyebrow">A clearer point of view</p>
+        <h2 id="final-title">
+          Every engineering journey
+          <br />
+          starts with <em>understanding.</em>
         </h2>
-        <p className="mx-auto mt-5 max-w-xl text-pretty text-lg leading-relaxed text-primary-foreground/70">
-          Create an account to explore the demonstration workspace, or review the capabilities
-          first.
-        </p>
-        <div className="mt-9 flex flex-wrap justify-center gap-4">
-          <Button asChild size="lg" variant="teal">
-            <Link to="/signup">Create Account</Link>
-          </Button>
-          <Button asChild size="lg" variant="outline-light">
-            <a href="#capabilities">Explore Capabilities</a>
-          </Button>
+        <div className="landing-actions">
+          <Link to="/signup" className="landing-action landing-action-primary">
+            Start your workspace <ArrowUpRight aria-hidden="true" />
+          </Link>
+          <Link to="/login" className="landing-action landing-action-text">
+            Already have an account? Sign in <ArrowRight aria-hidden="true" />
+          </Link>
         </div>
+        <p className="landing-final-note">FAIP / Flow Assurance Intelligence Platform</p>
       </div>
     </section>
   );

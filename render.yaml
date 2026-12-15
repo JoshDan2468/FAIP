@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: faip-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build --workspace=@faip/api
+    startCommand: npm run start --workspace=@faip/api
+    healthCheckPath: /api/v1/health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: AUTH_PROVIDER
+        value: better-auth
+      - key: BILLING_ENABLED
+        value: "false"
+      - key: INFERENCE_DEMO_ENABLED
+        value: "false"
+      - key: LOG_LEVEL
+        value: info
+      - key: DATABASE_URL
+        sync: false
+      - key: AUTH_DATABASE_URL
+        sync: false
+      - key: AUTH_BASE_URL
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: BETTER_AUTH_SECRET
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_SECURE
+        value: "true"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: FAIP

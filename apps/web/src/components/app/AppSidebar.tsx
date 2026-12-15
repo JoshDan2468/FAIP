@@ -14,7 +14,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
-import { signOut, type FaipUser } from "@/lib/mock-auth";
+import { signOut } from "@/lib/auth-client";
+import type { FaipUser } from "@faip/contracts";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -98,9 +99,9 @@ function UserBlock({ user }: { user: FaipUser }) {
       </div>
       <button
         type="button"
-        onClick={() => {
-          signOut();
-          void navigate({ to: "/" });
+        onClick={async () => {
+          await signOut();
+          void navigate({ to: "/login" });
         }}
         className="mt-2 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-primary-foreground/65 transition-colors hover:bg-white/5 hover:text-primary-foreground"
       >
