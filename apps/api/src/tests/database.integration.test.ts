@@ -205,7 +205,7 @@ describe("disposable PostgreSQL migration, constraints and isolation", () => {
   it("reapplies migrations without changing data", async () => {
     await migrateLocalDatabase(ownerUrl);
     const result = await owner.query("SELECT count(*)::int n FROM drizzle.__drizzle_migrations");
-    expect(result.rows[0].n).toBe(25);
+    expect(result.rows[0].n).toBe(26);
   });
   it("rejects an owner connection for application readiness", async () => {
     const unsafe = createDatabase(ownerUrl);

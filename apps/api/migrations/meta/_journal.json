@@ -176,6 +176,13 @@
       "when": 1795360880000,
       "tag": "0024_assessment_execution_engine",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797370016793,
+      "tag": "0025_runtime_assessment_claim_privilege",
+      "breakpoints": true
     }
   ]
 }
