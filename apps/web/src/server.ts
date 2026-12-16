@@ -10,6 +10,19 @@ type ServerEntry = {
 type WorkerEnv = { API_INTERNAL_URL?: string };
 
 export async function proxyApi(request: Request, env?: WorkerEnv): Promise<Response> {
+  // Ordinary signup only needs to know that no invitation is pending. Avoid
+  // waking the Render Free API for this read when the browser has no invite
+  // cookie; invitation state is still verified by the API whenever a cookie
+  // is present and again when the invitation is accepted.
+  const incoming = new URL(request.url);
+  if (
+    request.method === "GET" &&
+    incoming.pathname === "/api/v1/invitations/pending" &&
+    !/(?:^|;\s*)faip_pending_invite=/.test(request.headers.get("cookie") ?? "")
+  ) {
+    return Response.json({ pending: false }, { headers: { "cache-control": "no-store" } });
+  }
+
   const origin = env?.API_INTERNAL_URL ?? process.env["API_INTERNAL_URL"];
   if (!origin) return new Response("API service unavailable", { status: 503 });
   let target: URL;
@@ -25,7 +38,6 @@ export async function proxyApi(request: Request, env?: WorkerEnv): Promise<Respo
   } catch {
     return new Response("API service unavailable", { status: 503 });
   }
-  const incoming = new URL(request.url);
   target.pathname = incoming.pathname;
   target.search = incoming.search;
   const headers = new Headers(request.headers);
