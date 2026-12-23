@@ -92,7 +92,13 @@ function Verification() {
         );
         codeInput.current?.focus();
       } else {
-        await authRequest("/verify-email-code", { email, code });
+        const result = await authRequest("/verify-email-code", { email, code });
+        if (result["status"] !== true) {
+          throw new AuthenticationError(
+            "We could not confirm the verification response. It may already have completed. Try signing in first; if sign-in says your email is unverified, return here and request a new code.",
+            "INVALID_RESPONSE",
+          );
+        }
         sessionStorage.removeItem("faip.verificationEmail");
         setCode("");
         setVerified(true);

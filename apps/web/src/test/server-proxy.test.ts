@@ -58,10 +58,150 @@ describe("same-origin API edge proxy", () => {
     expect(response.status).toBe(200);
   });
 
+  it("removes stale compressed metadata after fetch has decompressed the upstream body", async () => {
+    const decoded = JSON.stringify({ status: true });
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(decoded, {
+          status: 200,
+          headers: {
+            "content-type": "application/json",
+            "content-encoding": "gzip",
+            "content-length": "56",
+          },
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await proxyApi(
+      new Request("https://faip.example.com/api/auth/verify-email-code", {
+        method: "POST",
+        body: "{}",
+      }),
+      { API_INTERNAL_URL: "https://faip-api.onrender.com" },
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-encoding")).toBeNull();
+    expect(response.headers.get("content-length")).toBeNull();
+    await expect(response.json()).resolves.toEqual({ status: true });
+  });
+
+  it("preserves uncompressed binary responses and their status and end-to-end headers", async () => {
+    const bytes = new Uint8Array([0, 1, 2, 255]);
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(bytes, {
+          status: 206,
+          statusText: "Partial Content",
+          headers: {
+            "content-type": "application/octet-stream",
+            "content-length": String(bytes.length),
+            "content-range": "bytes 0-3/12",
+            "accept-ranges": "bytes",
+          },
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await proxyApi(
+      new Request("https://faip.example.com/api/v1/download", { headers: { range: "bytes=0-3" } }),
+      { API_INTERNAL_URL: "https://faip-api.onrender.com" },
+    );
+
+    expect(response.status).toBe(206);
+    expect(response.statusText).toBe("Partial Content");
+    expect(response.headers.get("content-length")).toBe(String(bytes.length));
+    expect(response.headers.get("content-range")).toBe("bytes 0-3/12");
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(bytes);
+  });
+
+  it("keeps multiple Set-Cookie values and removes hop-by-hop response headers", async () => {
+    const fetchMock = vi.fn(async () => {
+      const headers = new Headers({
+        connection: "x-upstream-hop, keep-alive",
+        "keep-alive": "timeout=5",
+        "x-upstream-hop": "discard",
+        "content-type": "application/json",
+      });
+      headers.append("set-cookie", "session=opaque; Path=/; HttpOnly; Secure; SameSite=Lax");
+      headers.append("set-cookie", "csrf=opaque; Path=/; Secure; SameSite=Strict");
+      return new Response(JSON.stringify({ status: true }), { status: 200, headers });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await proxyApi(
+      new Request("https://faip.example.com/api/auth/sign-in/email", {
+        method: "POST",
+        body: "{}",
+      }),
+      { API_INTERNAL_URL: "https://faip-api.onrender.com" },
+    );
+
+    expect(response.headers.get("connection")).toBeNull();
+    expect(response.headers.get("keep-alive")).toBeNull();
+    expect(response.headers.get("x-upstream-hop")).toBeNull();
+    expect(response.headers.getSetCookie()).toEqual([
+      "session=opaque; Path=/; HttpOnly; Secure; SameSite=Lax",
+      "csrf=opaque; Path=/; Secure; SameSite=Strict",
+    ]);
+  });
+
+  it.each([
+    ["HEAD", 200],
+    ["GET", 204],
+    ["GET", 304],
+    ["GET", 302],
+  ] as const)("preserves bodyless %s %i responses", async (method, status) => {
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(
+          null,
+          status === 302
+            ? { status, headers: { location: "https://faip.example.com/login" } }
+            : { status },
+        ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await proxyApi(
+      new Request("https://faip.example.com/api/auth/sign-out", { method }),
+      { API_INTERNAL_URL: "https://faip-api.onrender.com" },
+    );
+
+    expect(response.status).toBe(status);
+    expect(response.body).toBeNull();
+    if (status === 302)
+      expect(response.headers.get("location")).toBe("https://faip.example.com/login");
+  });
+
+  it("strips hop-by-hop request headers and fields nominated by Connection", async () => {
+    const fetchMock = vi.fn(async (request: Request) => {
+      expect(request.headers.get("connection")).toBeNull();
+      expect(request.headers.get("keep-alive")).toBeNull();
+      expect(request.headers.get("x-request-hop")).toBeNull();
+      return new Response("ok");
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await proxyApi(
+      new Request("https://faip.example.com/api/v1/me", {
+        headers: {
+          connection: "x-request-hop, keep-alive",
+          "keep-alive": "timeout=5",
+          "x-request-hop": "discard",
+        },
+      }),
+      { API_INTERNAL_URL: "https://faip-api.onrender.com" },
+    );
+
+    expect(response.status).toBe(200);
+  });
+
   it("uses the Node process environment when the hosting adapter provides no env object", async () => {
     const originalOrigin = process.env["API_INTERNAL_URL"];
     process.env["API_INTERNAL_URL"] = "https://faip-api.onrender.com";
-    const fetchMock = vi.fn(async () => new Response("ok", { status: 200 }));
+    const fetchMock = vi.fn(async (_request: Request) => new Response("ok", { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
 
     try {

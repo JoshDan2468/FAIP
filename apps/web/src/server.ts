@@ -9,6 +9,61 @@ type ServerEntry = {
 
 type WorkerEnv = { API_INTERNAL_URL?: string };
 
+const HOP_BY_HOP_HEADERS = [
+  "connection",
+  "keep-alive",
+  "proxy-authenticate",
+  "proxy-authorization",
+  "proxy-connection",
+  "te",
+  "trailer",
+  "transfer-encoding",
+  "upgrade",
+];
+const FETCH_DECODED_ENCODINGS = new Set(["gzip", "x-gzip", "deflate", "br", "zstd"]);
+
+function stripHopByHopHeaders(headers: Headers) {
+  const removed = new Set(
+    (headers.get("connection") ?? "")
+      .split(",")
+      .map((header) => header.trim().toLowerCase())
+      .filter(Boolean),
+  );
+  for (const name of HOP_BY_HOP_HEADERS) removed.add(name);
+  for (const name of removed) headers.delete(name);
+  return removed;
+}
+
+function forwardUpstreamResponse(upstream: Response, requestMethod: string): Response {
+  const headers = new Headers(upstream.headers);
+  const cookies = upstream.headers.getSetCookie();
+  const removedHeaders = stripHopByHopHeaders(headers);
+  const contentEncodings = (upstream.headers.get("content-encoding") ?? "")
+    .split(",")
+    .map((encoding) => encoding.trim().toLowerCase())
+    .filter(Boolean);
+  const fetchDecodedBody =
+    requestMethod !== "HEAD" &&
+    upstream.body !== null &&
+    contentEncodings.length > 0 &&
+    contentEncodings.every((encoding) => FETCH_DECODED_ENCODINGS.has(encoding));
+  if (fetchDecodedBody) {
+    headers.delete("content-encoding");
+    headers.delete("content-length");
+  }
+
+  headers.delete("set-cookie");
+  if (!removedHeaders.has("set-cookie")) {
+    for (const cookie of cookies) headers.append("set-cookie", cookie);
+  }
+
+  return new Response(upstream.body, {
+    status: upstream.status,
+    statusText: upstream.statusText,
+    headers,
+  });
+}
+
 export async function proxyApi(request: Request, env?: WorkerEnv): Promise<Response> {
   // Ordinary signup only needs to know that no invitation is pending. Avoid
   // waking the Render Free API for this read when the browser has no invite
@@ -41,8 +96,9 @@ export async function proxyApi(request: Request, env?: WorkerEnv): Promise<Respo
   target.pathname = incoming.pathname;
   target.search = incoming.search;
   const headers = new Headers(request.headers);
+  stripHopByHopHeaders(headers);
   headers.delete("host");
-  return fetch(
+  const upstream = await fetch(
     new Request(target, {
       method: request.method,
       headers,
@@ -51,6 +107,7 @@ export async function proxyApi(request: Request, env?: WorkerEnv): Promise<Respo
       ...(request.body ? { duplex: "half" } : {}),
     }),
   );
+  return forwardUpstreamResponse(upstream, request.method);
 }
 
 let serverEntryPromise: Promise<ServerEntry> | undefined;

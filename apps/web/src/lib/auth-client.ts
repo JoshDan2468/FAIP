@@ -25,39 +25,88 @@ const messages: Record<string, string> = {
   REAUTHENTICATION_REQUIRED: "Sign in again, then verify your second factor before continuing.",
   TOO_MANY_REQUESTS: "Too many attempts. Please wait a minute and try again.",
 };
-export async function authRequest(path: string, body: Record<string, unknown>) {
-  let response: Response;
+const AUTH_REQUEST_TIMEOUT_MS = 90_000;
+
+export async function authRequest(
+  path: string,
+  body: Record<string, unknown>,
+  options: { signal?: AbortSignal } = {},
+) {
+  const controller = new AbortController();
+  const callerSignal = options.signal;
+  const relayCallerAbort = () => controller.abort();
+  const timeout = setTimeout(() => controller.abort(), AUTH_REQUEST_TIMEOUT_MS);
+  if (callerSignal?.aborted) controller.abort();
+  else callerSignal?.addEventListener("abort", relayCallerAbort, { once: true });
+
   try {
-    response = await fetch(`/api/auth${path}`, {
+    const response = await fetch(`/api/auth${path}`, {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
+      signal: controller.signal,
     });
-  } catch {
+    if (!response.ok) {
+      let data: Record<string, unknown> = {};
+      try {
+        const parsed: unknown = await response.json();
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed))
+          data = parsed as Record<string, unknown>;
+      } catch (cause) {
+        if (controller.signal.aborted) throw cause;
+      }
+      const nestedError = data["error"];
+      const candidateCode =
+        nestedError && typeof nestedError === "object" && "code" in nestedError
+          ? nestedError["code"]
+          : data["code"];
+      const code = typeof candidateCode === "string" ? candidateCode : "";
+      throw new AuthenticationError(
+        response.status === 429
+          ? "Too many attempts. Please wait a minute and try again."
+          : path === "/reset-password" && code === "INVALID_TOKEN"
+            ? "The link is invalid, expired or already used. Request a new recovery link."
+            : (messages[code] ??
+              (response.status >= 500
+                ? "This service is temporarily unavailable. Please try again shortly."
+                : path === "/reset-password"
+                  ? "Unable to update your password. Please try again or request a new link."
+                  : "Unable to complete this request. Check the details or request a new code.")),
+        code || undefined,
+      );
+    }
+
+    try {
+      const data: unknown = await response.json();
+      return data && typeof data === "object" && !Array.isArray(data)
+        ? (data as Record<string, unknown>)
+        : {};
+    } catch (cause) {
+      if (controller.signal.aborted) throw cause;
+      return {};
+    }
+  } catch (cause) {
+    if (cause instanceof AuthenticationError) throw cause;
+    if (callerSignal?.aborted) {
+      throw new AuthenticationError(
+        "The authentication request was cancelled. Its result may be uncertain; check its status before trying again.",
+        "REQUEST_CANCELLED",
+      );
+    }
+    if (controller.signal.aborted) {
+      throw new AuthenticationError(
+        path === "/verify-email-code"
+          ? "The verification request timed out. It may already have completed. Try signing in first; if sign-in says your email is unverified, return here and request a new code."
+          : "The authentication request timed out. Its result may be uncertain; check its status before trying again.",
+        "REQUEST_TIMEOUT",
+      );
+    }
     throw new AuthenticationError("Unable to connect. Please try again.");
+  } finally {
+    clearTimeout(timeout);
+    callerSignal?.removeEventListener("abort", relayCallerAbort);
   }
-  if (!response.ok) {
-    const data = await response.json().catch(() => ({}));
-    const code = data.error?.code ?? data.code;
-    throw new AuthenticationError(
-      response.status === 429
-        ? "Too many attempts. Please wait a minute and try again."
-        : path === "/reset-password" && code === "INVALID_TOKEN"
-          ? "The link is invalid, expired or already used. Request a new recovery link."
-          : (messages[code] ??
-            (response.status >= 500
-              ? "This service is temporarily unavailable. Please try again shortly."
-              : path === "/reset-password"
-                ? "Unable to update your password. Please try again or request a new link."
-                : "Unable to complete this request. Check the details or request a new code.")),
-      typeof code === "string" ? code : undefined,
-    );
-  }
-  const data: unknown = await response.json().catch(() => ({}));
-  return data && typeof data === "object" && !Array.isArray(data)
-    ? (data as Record<string, unknown>)
-    : {};
 }
 export async function signUp(
   input: {

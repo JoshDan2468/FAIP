@@ -38,6 +38,7 @@ import { Route as ResetRoute } from "@/routes/reset-password";
 import { Route as InvitationRoute } from "@/routes/accept-invitation";
 import { Route as OnboardingRoute } from "@/routes/onboarding";
 import { redirectAuthenticatedUser } from "@/lib/auth-routing";
+import * as authClient from "@/lib/auth-client";
 import { signUp } from "@/lib/auth-client";
 beforeEach(() => {
   vi.clearAllMocks();
@@ -418,6 +419,31 @@ describe("real authentication frontend", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Verify email" }));
     expect(await screen.findByRole("heading", { name: "Email verified" })).toBeInTheDocument();
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/login" }), {
+      timeout: 3_000,
+    });
+  });
+  it("clears the verification loading state after timeout and guides sign-in recovery", async () => {
+    sessionStorage.setItem("faip.verificationEmail", "ada@faip.example");
+    const request = vi
+      .spyOn(authClient, "authRequest")
+      .mockRejectedValue(
+        new authClient.AuthenticationError(
+          "The verification request timed out. It may already have completed. Try signing in first; if sign-in says your email is unverified, return here and request a new code.",
+          "REQUEST_TIMEOUT",
+        ),
+      );
+    const Component = VerificationRoute.options.component as ComponentType;
+    render(<Component />);
+    fireEvent.change(screen.getByLabelText("Six-digit code"), { target: { value: "000042" } });
+    fireEvent.click(screen.getByRole("button", { name: "Verify email" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /may already have completed.*Try signing in first/i,
+    );
+    expect(screen.getByRole("button", { name: "Verify email" })).toBeEnabled();
+    expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
+    expect(request).toHaveBeenCalledOnce();
   });
   it("saves a draft profile then completes it after verified sign in", async () => {
     const initial = {
