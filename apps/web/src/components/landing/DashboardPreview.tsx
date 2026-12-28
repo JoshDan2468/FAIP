@@ -138,7 +138,7 @@ export function DashboardPreview() {
           <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
           <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
           <span className="ml-3 font-mono text-[11px] text-primary-foreground/50">
-            faip · workspace · hydrate-risk-overview
+            FAIP · workspace · hydrate risk overview
           </span>
         </div>
         <Badge variant="outline" className="border-teal/40 text-teal">
@@ -165,7 +165,7 @@ export function DashboardPreview() {
           <div className="rounded-lg border border-white/10 bg-white/[0.03] p-4">
             <div className="mb-2 flex items-center justify-between">
               <p className="text-xs font-medium text-primary-foreground/70">
-                Operating conditions — NWP-204 (demo)
+                Operating conditions: NWP-204 (demo)
               </p>
               <span className="font-mono text-[10px] text-primary-foreground/40">Last 12 h</span>
             </div>
@@ -204,7 +204,7 @@ export function DashboardPreview() {
         </div>
       </div>
       <p className="border-t border-white/10 px-5 py-2.5 text-[10px] text-primary-foreground/40">
-        Simulated demonstration output — not a validated blockage probability. Engineering review
+        Simulated demonstration output: not a validated blockage probability. Engineering review
         required before operational decisions.
       </p>
     </div>

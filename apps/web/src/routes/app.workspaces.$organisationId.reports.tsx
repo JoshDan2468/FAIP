@@ -3,7 +3,7 @@ import { EngineeringReports } from "@/components/app/EngineeringReports";
 import { Route as WorkspaceRoute } from "./app.workspaces.$organisationId";
 
 export const Route = createFileRoute("/app/workspaces/$organisationId/reports")({
-  head: () => ({ meta: [{ title: "Reports & Exports — FAIP" }] }),
+  head: () => ({ meta: [{ title: "Reports & Exports: FAIP" }] }),
   component: Reports,
 });
 

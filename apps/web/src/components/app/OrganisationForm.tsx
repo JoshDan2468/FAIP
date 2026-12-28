@@ -139,9 +139,9 @@ export function OrganisationForm({
                     className="flex min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
                   >
                     <option value="solo">1 person</option>
-                    <option value="2-10">2–10</option>
-                    <option value="11-50">11–50</option>
-                    <option value="51-200">51–200</option>
+                    <option value="2-10">2 to 10</option>
+                    <option value="11-50">11 to 50</option>
+                    <option value="51-200">51 to 200</option>
                     <option value="201+">201+</option>
                   </select>
                 </div>
@@ -177,7 +177,7 @@ export function OrganisationForm({
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">
-                Company information is self-declared. Verification status:{" "}
+                Company information is self declared. Verification status:{" "}
                 {profile?.verificationStatus === "verified" ? "verified" : "not verified"}.
               </p>
             </>

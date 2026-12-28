@@ -99,7 +99,7 @@ export function AnalysisPipelinePanel({ assessment }: { assessment: PersistentAs
                 [
                   ["external", "External view", Box],
                   ["cutaway", "Cutaway view", PanelTopOpen],
-                  ["cross-section", "Cross-section", Crosshair],
+                  ["cross-section", "Cross section", Crosshair],
                 ] as const
               ).map(([value, label, Icon]) => (
                 <Button
@@ -139,7 +139,7 @@ export function AnalysisPipelinePanel({ assessment }: { assessment: PersistentAs
       <Dialog open={expanded} onOpenChange={setExpanded}>
         <div className="relative">{!expanded && view()}</div>
         <DialogContent className="engineering-shell max-h-[97dvh] w-[98vw] max-w-[1600px] overflow-y-auto p-3 sm:p-4">
-          <DialogTitle className="pr-8 text-sm">{asset.name} — pipeline inspection</DialogTitle>
+          <DialogTitle className="pr-8 text-sm">{asset.name}: pipeline inspection</DialogTitle>
           <DialogDescription className="sr-only">
             Expanded schematic pipeline inspection. Geometry and sample structural layers are
             illustrative, not a spatial prediction.
@@ -164,7 +164,7 @@ export function AnalysisPipelinePanel({ assessment }: { assessment: PersistentAs
         >
           <h5 className="font-semibold">Layer structure</h5>
           <p className="text-[10px] leading-4 text-slate-600">
-            Sample layers — illustrative, not asset specifications
+            Sample layers: illustrative, not asset specifications
           </p>
           <div className="flex gap-2">
             <span className="mt-0.5 size-4 shrink-0 rounded bg-slate-700" />
@@ -195,7 +195,7 @@ export function AnalysisPipelinePanel({ assessment }: { assessment: PersistentAs
             <span>
               Steel wall & bore
               <br />
-              <small className="text-slate-500">Saved dimensions, display-scaled</small>
+              <small className="text-slate-500">Saved dimensions, scaled for display</small>
             </span>
           </div>
         </aside>
@@ -237,8 +237,9 @@ export function AnalysisPipelinePanel({ assessment }: { assessment: PersistentAs
             </p>
             <p>
               Choose Rotate, Pan or Zoom to change the primary drag action. Scroll or pinch also
-              zooms; right-drag pans. Reset camera restores framing. Cross-section shows a short
-              transverse wall slice; Cutaway opens the length to inspect the bore.
+              zooms. Drag with the right mouse button to pan. Reset camera restores framing. Cross
+              section shows a short transverse wall slice. Cutaway opens the length to inspect the
+              bore.
             </p>
           </section>
         </div>

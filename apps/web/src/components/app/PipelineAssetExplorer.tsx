@@ -89,7 +89,7 @@ function SchematicFallback({ mode }: { mode: DisplayMode }) {
         <p className="text-sm font-medium">3D view unavailable</p>
         <p className="mt-2 text-xs leading-5 text-muted-foreground">
           This browser or device could not create a WebGL context. Use the asset values and section
-          controls below; the schematic is display-only.
+          controls below. The schematic is for display only.
         </p>
       </div>
     </div>
@@ -258,17 +258,28 @@ export function PipelineAssetExplorer({
   organisationId,
   initialPage,
   projectNames,
+  initialRecord = null,
+  initialAssetId,
 }: {
   organisationId: string;
   initialPage: ReturnType<typeof pipelineAssetListSchema.parse>;
   projectNames: ReadonlyMap<string, string>;
+  initialRecord?: EngineeringAsset | null;
+  initialAssetId?: string | undefined;
 }) {
-  const scopedInitialAssets = initialPage.items.filter(
-    (asset) => asset.organisationId === organisationId,
-  );
+  const loadedAssets = initialPage.items.filter((asset) => asset.organisationId === organisationId);
+  const scopedInitialAssets =
+    initialRecord?.organisationId === organisationId &&
+    !loadedAssets.some((asset) => asset.id === initialRecord.id)
+      ? [initialRecord, ...loadedAssets]
+      : loadedAssets;
   const [assets, setAssets] = useState(scopedInitialAssets);
   const [nextCursor, setNextCursor] = useState(initialPage.nextCursor);
-  const [selectedAssetId, setSelectedAssetId] = useState(scopedInitialAssets[0]?.id ?? "");
+  const [selectedAssetId, setSelectedAssetId] = useState(
+    (initialAssetId && scopedInitialAssets.some((asset) => asset.id === initialAssetId)
+      ? initialAssetId
+      : scopedInitialAssets[0]?.id) ?? "",
+  );
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [mode, setMode] = useState<DisplayMode>("external");
@@ -313,7 +324,7 @@ export function PipelineAssetExplorer({
       />
 
       {assets.length === 0 ? (
-        <EngineeringEmpty title="No pipeline assets in this workspace">
+        <EngineeringEmpty title="No pipeline assets in this workspace" icon="pipeline-flow.svg">
           Add an asset from Pipeline assets to inspect its saved specifications here.
         </EngineeringEmpty>
       ) : (
@@ -400,7 +411,7 @@ export function PipelineAssetExplorer({
                     {(
                       [
                         ["external", "External view", "External", Box],
-                        ["cross-section", "Cross-section", "Cutaway", Crosshair],
+                        ["cross-section", "Cross section", "Cutaway", Crosshair],
                         ["hydrate", "Hydrate illustration", "Hydrate", Waves],
                       ] as const
                     ).map(([value, label, compactLabel, Icon]) => (
@@ -430,7 +441,7 @@ export function PipelineAssetExplorer({
                   {mode === "hydrate" && (
                     <div className="space-y-3 rounded-md border border-[#36505f] bg-[#112432] p-3">
                       <p className="text-xs font-medium text-primary">
-                        Illustrative visualization — not a calculated prediction.
+                        Illustrative visualization: not a calculated prediction.
                       </p>
                       <p className="text-xs leading-5 text-muted-foreground">
                         Conceptual buildup stages are for explanation only; they are not derived
@@ -509,7 +520,7 @@ export function PipelineAssetExplorer({
                     </div>
                     <p className="mt-2 text-xs leading-5 text-muted-foreground">
                       These six display sections are interaction targets only. They are not
-                      persisted pipeline segments and have no segment-specific records.
+                      persisted pipeline segments and have no records for each segment.
                     </p>
                     <div
                       className="mt-4 grid grid-cols-3 gap-2"

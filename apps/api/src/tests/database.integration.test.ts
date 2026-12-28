@@ -893,7 +893,9 @@ describe("Better Auth with restricted PostgreSQL identities", () => {
       post("/sign-up/email", { ...details, email: email.toUpperCase() }),
     ]);
     expect(responses.some((response) => response.status === 200)).toBe(true);
-    const result = await owner.query("SELECT count(*)::int AS count FROM users WHERE email=$1", [email]);
+    const result = await owner.query("SELECT count(*)::int AS count FROM users WHERE email=$1", [
+      email,
+    ]);
     expect(result.rows[0].count).toBe(1);
   }, 20000);
   it("enforces resend cooldown, rejects expired codes, and consumes a valid code once", async () => {
@@ -3267,6 +3269,31 @@ describe("Phase 7A subscription and seat foundation", () => {
     expect((await runtime.pool.query("SELECT * FROM organisation_subscriptions")).rowCount).toBe(0);
     await request(app).get("/api/v1/admin/subscriptions").set("X-Test-User", userA).expect(403);
   });
+  it("returns a minimal subscription summary to members and restricts seat details to owners", async () => {
+    await owner.query(
+      "INSERT INTO organisation_memberships(organisation_id,user_id,role,status,accepted_at) VALUES($1,$2,'viewer','active',now())",
+      [org, userB],
+    );
+    await configure();
+    const summary = await request(app)
+      .get(`/api/v1/organisations/${org}/subscription-summary`)
+      .set("X-Test-User", userB)
+      .expect(200);
+    expect(summary.body).toEqual({
+      subscription: { planCode: "professional_team", status: "pending_activation" },
+      canManage: false,
+      paymentsEnabled: false,
+    });
+    expect(summary.body).not.toHaveProperty("seats");
+    await request(app)
+      .get(`/api/v1/organisations/${org}/subscription`)
+      .set("X-Test-User", userB)
+      .expect(403);
+    await request(app)
+      .get(`/api/v1/organisations/${org}/seats`)
+      .set("X-Test-User", userB)
+      .expect(403);
+  });
   it("allocates and releases seats with membership changes and denies shrinking below occupancy", async () => {
     await configure().expect(200);
     await owner.query(
@@ -3394,7 +3421,7 @@ describe("Phase 7A subscription and seat foundation", () => {
       (
         await request(app)
           .get(`/api/v1/organisations/${org}/subscription`)
-          .set("X-Test-User", userB)
+          .set("X-Test-User", userA)
           .expect(200)
       ).body.seats.allocated,
     ).toBe(2);
@@ -3595,6 +3622,24 @@ describe("Paddle sandbox restricted payment boundary", () => {
       "insert into organisation_memberships(organisation_id,user_id,role,status,accepted_at) values($1,$2,'owner','active',now())",
       [org, uid],
     );
+    await owner.query(
+      "insert into platform_administrators(user_id,reason_code) values($1,'ISOLATED_QA') on conflict(user_id) do update set revoked_at=null,reason_code='ISOLATED_QA'",
+      [uid],
+    );
+  });
+  it("denies sandbox diagnostics to a corporate owner without platform administrator access", async () => {
+    await owner.query(
+      "insert into organisation_memberships(organisation_id,user_id,role,status,accepted_at) values($1,$2,'owner','active',now())",
+      [org, userB],
+    );
+    const platformOwner = currentIdentity;
+    currentIdentity = {
+      ...platformOwner,
+      userId: userB,
+    };
+    await get("/billing").expect(403);
+    currentIdentity = platformOwner;
+    await get("/billing").expect(200);
   });
   it("uses a restricted service principal and denies runtime financial writes/verification calls", async () => {
     await checkPaymentsDatabase(payments);
@@ -5573,62 +5618,163 @@ describe("restricted internal assessment demonstration in disposable PostgreSQL"
     // Prior scientific lifecycle test uses an explicit TEST ONLY approval. This
     // separate pathway must prove it operates with no approval records at all.
     await owner.query("DELETE FROM faip_scientific_model_approvals");
-    const demo = createRestrictedAssessmentDemo({ applicationDatabase: runtime, workerDatabase,
-      environment: "test", disposable: true });
-    expect(() => createRestrictedAssessmentDemo({ applicationDatabase: runtime, workerDatabase,
-      environment: "production", disposable: true })).toThrow("disposable");
+    const demo = createRestrictedAssessmentDemo({
+      applicationDatabase: runtime,
+      workerDatabase,
+      environment: "test",
+      disposable: true,
+    });
+    expect(() =>
+      createRestrictedAssessmentDemo({
+        applicationDatabase: runtime,
+        workerDatabase,
+        environment: "production",
+        disposable: true,
+      }),
+    ).toThrow("disposable");
     const fixtureName = (await owner.query("select current_database() as name")).rows[0].name;
-    await installRestrictedAssessmentDemo({ owner, databaseName: fixtureName, operatorId: userA,
-      organisationId: orgA, expiresAt: new Date(Date.now() + 3600000), disposable: true });
+    await installRestrictedAssessmentDemo({
+      owner,
+      databaseName: fixtureName,
+      operatorId: userA,
+      organisationId: orgA,
+      expiresAt: new Date(Date.now() + 3600000),
+      disposable: true,
+    });
     expect((await demo.discovery(identity(userA), orgA)).available).toBe(true);
     expect((await demo.discovery(identity(userB), orgB)).available).toBe(false);
     await expect(demo.discovery(identity(userB), orgA)).rejects.toMatchObject({ status: 404 });
-    const app = createApp({ env: validateServerEnv({ NODE_ENV: "test", DATABASE_URL: runtimeUrl,
-      FRONTEND_ORIGIN: "http://localhost:5173", LOG_LEVEL: "silent" }), database: runtime,
-      authentication: { resolveIdentity: async () => identity(userA) } });
-    const post = (path: string, body: object) => request(app).post(`/api/v1/organisations/${orgA}${path}`)
-      .set("Origin", "http://localhost:5173").send(body);
-    const project = (await post("/projects", { name: "Internal demonstration", description: "", status: "draft" }).expect(201)).body;
-    const asset = (await post("/assets", { projectId: project.id, identifier: "DEMO-" + randomBytes(4).toString("hex"),
-      name: "Synthetic automated test asset", description: "Transport fixture only; not model geometry", assetType: "flowline", status: "draft", material: "Synthetic QA", insulation: "", specifications: {
-        lengthM: 1000, outerDiameterMm: 200, wallThicknessMm: 10, designPressureBarg: 100, designTemperatureC: 40, waterDepthM: 0,
-      } }).expect(201)).body;
-    const sources = Object.fromEntries(modelInputSpecification.map(({ name }) => [name, "Original source baseline, internal test only."]));
+    const app = createApp({
+      env: validateServerEnv({
+        NODE_ENV: "test",
+        DATABASE_URL: runtimeUrl,
+        FRONTEND_ORIGIN: "http://localhost:5173",
+        LOG_LEVEL: "silent",
+      }),
+      database: runtime,
+      authentication: { resolveIdentity: async () => identity(userA) },
+    });
+    const post = (path: string, body: object) =>
+      request(app)
+        .post(`/api/v1/organisations/${orgA}${path}`)
+        .set("Origin", "http://localhost:5173")
+        .send(body);
+    const project = (
+      await post("/projects", {
+        name: "Internal demonstration",
+        description: "",
+        status: "draft",
+      }).expect(201)
+    ).body;
+    const asset = (
+      await post("/assets", {
+        projectId: project.id,
+        identifier: "DEMO-" + randomBytes(4).toString("hex"),
+        name: "Synthetic automated test asset",
+        description: "Transport fixture only; not model geometry",
+        assetType: "flowline",
+        status: "draft",
+        material: "Synthetic QA",
+        insulation: "",
+        specifications: {
+          lengthM: 1000,
+          outerDiameterMm: 200,
+          wallThicknessMm: 10,
+          designPressureBarg: 100,
+          designTemperatureC: 40,
+          waterDepthM: 0,
+        },
+      }).expect(201)
+    ).body;
+    const sources = Object.fromEntries(
+      modelInputSpecification.map(({ name }) => [
+        name,
+        "Original source baseline, internal test only.",
+      ]),
+    );
     const prepare = async (name: string, inputs: object = MODEL_DEMO_BASELINE) => {
-      const scenario = (await post(`/assets/${asset.id}/scenarios`, { name, description: "", modelInputs: inputs, inputSources: sources }).expect(201)).body;
-      return (await post(`/projects/${project.id}/assets/${asset.id}/scenarios/${scenario.id}/assessments`, {
-        expectedScenarioRevision: 1, idempotencyKey: crypto.randomUUID(),
-      }).expect(201)).body.assessment;
+      const scenario = (
+        await post(`/assets/${asset.id}/scenarios`, {
+          name,
+          description: "",
+          modelInputs: inputs,
+          inputSources: sources,
+        }).expect(201)
+      ).body;
+      return (
+        await post(
+          `/projects/${project.id}/assets/${asset.id}/scenarios/${scenario.id}/assessments`,
+          {
+            expectedScenarioRevision: 1,
+            idempotencyKey: crypto.randomUUID(),
+          },
+        ).expect(201)
+      ).body.assessment;
     };
-    const output: InferenceResponse = { modelVersion: MODEL_DEMO_MODEL_VERSION, prediction: {
-      classification: 1, severity: 7.25, risk_level: "MEDIUM", operational_status: "excluded",
-      physics: { hydrate_flag: true, max_subcooling: 2 }, transient: {
-        time: Array.from({ length: 100 }, (_, i) => i), temperature_profile: Array.from({ length: 100 }, () => 4),
-        hydrate_equilibrium: 6, max_subcooling: 2, min_temperature: 4,
-      }, insights: [], observations: [], recommendations: ["excluded"],
-    } };
+    const output: InferenceResponse = {
+      modelVersion: MODEL_DEMO_MODEL_VERSION,
+      prediction: {
+        classification: 1,
+        severity: 7.25,
+        risk_level: "MEDIUM",
+        operational_status: "excluded",
+        physics: { hydrate_flag: true, max_subcooling: 2 },
+        transient: {
+          time: Array.from({ length: 100 }, (_, i) => i),
+          temperature_profile: Array.from({ length: 100 }, () => 4),
+          hydrate_equilibrium: 6,
+          max_subcooling: 2,
+          min_temperature: 4,
+        },
+        insights: [],
+        observations: [],
+        recommendations: ["excluded"],
+      },
+    };
     let calls = 0;
     let revokeInFlight = false;
-    const engine = createAssessmentExecutionEngine({ applicationDatabase: runtime, workerDatabase,
-      environment: "test", enabled: true, restrictedDemo: demo, entitlements: subscriptionService(runtime), maxJobsPerCycle: 1,
-      inference: { async predict(inputs) { calls++; expect(inputs).toEqual(MODEL_DEMO_BASELINE);
-        if (revokeInFlight) await owner.query("UPDATE faip_internal_demo_grants SET expires_at=now()-interval '1 second'");
-        return output;
-      } },
+    const engine = createAssessmentExecutionEngine({
+      applicationDatabase: runtime,
+      workerDatabase,
+      environment: "test",
+      enabled: true,
+      restrictedDemo: demo,
+      entitlements: subscriptionService(runtime),
+      maxJobsPerCycle: 1,
+      inference: {
+        async predict(inputs) {
+          calls++;
+          expect(inputs).toEqual(MODEL_DEMO_BASELINE);
+          if (revokeInFlight)
+            await owner.query(
+              "UPDATE faip_internal_demo_grants SET expires_at=now()-interval '1 second'",
+            );
+          return output;
+        },
+      },
     });
     const first = await prepare("Baseline");
-    const changed = await prepare("Not approved inputs", { ...MODEL_DEMO_BASELINE, T_inlet: MODEL_DEMO_BASELINE.T_inlet + 1 });
-    await expect(engine.requestExecution(identity(userA), orgA, changed.id, crypto.randomUUID()))
-      .rejects.toMatchObject({ code: "MODEL_VALIDATION_REQUIRED" });
-    await expect(engine.requestExecution(identity(userB), orgA, first.id, crypto.randomUUID()))
-      .rejects.toMatchObject({ status: 404 });
+    const changed = await prepare("Not approved inputs", {
+      ...MODEL_DEMO_BASELINE,
+      T_inlet: MODEL_DEMO_BASELINE.T_inlet + 1,
+    });
+    await expect(
+      engine.requestExecution(identity(userA), orgA, changed.id, crypto.randomUUID()),
+    ).rejects.toMatchObject({ code: "MODEL_VALIDATION_REQUIRED" });
+    await expect(
+      engine.requestExecution(identity(userB), orgA, first.id, crypto.randomUUID()),
+    ).rejects.toMatchObject({ status: 404 });
     const key = crypto.randomUUID();
     expect((await engine.requestExecution(identity(userA), orgA, first.id, key)).queued).toBe(true);
     expect((await engine.requestExecution(identity(userA), orgA, first.id, key)).queued).toBe(true);
     expect((await engine.runCycle()).completed).toBe(1);
     expect(calls).toBe(1);
-    expect((await engine.requestExecution(identity(userA), orgA, first.id, key)).status).toBe("completed");
-    const saved = (await request(app).get(`/api/v1/organisations/${orgA}/assessments/${first.id}`).expect(200)).body;
+    expect((await engine.requestExecution(identity(userA), orgA, first.id, key)).status).toBe(
+      "completed",
+    );
+    const saved = (
+      await request(app).get(`/api/v1/organisations/${orgA}/assessments/${first.id}`).expect(200)
+    ).body;
     expect(saved.executionMetadata.demoOnly).toBe(true);
     expect(saved.modelOutputSnapshot.severity).toBe(7.25);
     expect(JSON.stringify(saved.modelOutputSnapshot)).not.toContain("excluded");
@@ -5636,16 +5782,38 @@ describe("restricted internal assessment demonstration in disposable PostgreSQL"
     await engine.requestExecution(identity(userA), orgA, second.id, crypto.randomUUID());
     revokeInFlight = true;
     expect((await engine.runCycle()).deferred).toBe(1);
-    expect((await request(app).get(`/api/v1/organisations/${orgA}/assessments/${second.id}`).expect(200)).body)
-      .toMatchObject({ status: "awaiting_scientific_authorization", modelOutputSnapshot: null });
+    expect(
+      (await request(app).get(`/api/v1/organisations/${orgA}/assessments/${second.id}`).expect(200))
+        .body,
+    ).toMatchObject({ status: "awaiting_scientific_authorization", modelOutputSnapshot: null });
     expect((await demo.discovery(identity(userA), orgA)).available).toBe(false);
-    expect((await owner.query("select count(*)::int as n from faip_scientific_model_approvals")).rows[0].n).toBe(0);
-    expect((await owner.query("select public.faip_assessment_model_is_approved($1) as approved", [MODEL_DEMO_MODEL_VERSION])).rows[0].approved).toBe(false);
-    const privileges = await workerDatabase.pool.query("SELECT has_table_privilege(current_user,'faip_internal_demo_grants','SELECT') as grants,has_table_privilege(current_user,'faip_internal_demo_assessments','SELECT') as mappings");
+    expect(
+      (await owner.query("select count(*)::int as n from faip_scientific_model_approvals")).rows[0]
+        .n,
+    ).toBe(0);
+    expect(
+      (
+        await owner.query("select public.faip_assessment_model_is_approved($1) as approved", [
+          MODEL_DEMO_MODEL_VERSION,
+        ])
+      ).rows[0].approved,
+    ).toBe(false);
+    const privileges = await workerDatabase.pool.query(
+      "SELECT has_table_privilege(current_user,'faip_internal_demo_grants','SELECT') as grants,has_table_privilege(current_user,'faip_internal_demo_assessments','SELECT') as mappings",
+    );
     expect(privileges.rows[0]).toEqual({ grants: false, mappings: false });
-    const prod = createAssessmentExecutionEngine({ applicationDatabase: runtime, workerDatabase, environment: "production", enabled: true,
-      inference: { predict: async () => output }, entitlements: subscriptionService(runtime), restrictedDemo: demo });
-    await expect(prod.requestExecution(identity(userA), orgA, first.id, key)).rejects.toMatchObject({ code: "ASSESSMENT_EXECUTION_DISABLED" });
+    const prod = createAssessmentExecutionEngine({
+      applicationDatabase: runtime,
+      workerDatabase,
+      environment: "production",
+      enabled: true,
+      inference: { predict: async () => output },
+      entitlements: subscriptionService(runtime),
+      restrictedDemo: demo,
+    });
+    await expect(prod.requestExecution(identity(userA), orgA, first.id, key)).rejects.toMatchObject(
+      { code: "ASSESSMENT_EXECUTION_DISABLED" },
+    );
   });
 });
 

@@ -14,7 +14,7 @@ const safeErrors: Record<string, string> = {
   MEMBERSHIP_EXISTS: "This person already belongs to the workspace.",
   PROJECT_HAS_ASSETS: "Move or delete linked assets before deleting this project.",
   LAST_OWNER: "The last workspace owner cannot be removed.",
-  REAUTHENTICATION_REQUIRED: "A fresh sign-in is required for this action.",
+  REAUTHENTICATION_REQUIRED: "A fresh sign in is required for this action.",
   PROFILE_REQUIRED: "Complete the required profile details before continuing.",
   ASSESSMENT_INPUTS_INCOMPLETE:
     "Complete the required engineering inputs before preparing an assessment.",

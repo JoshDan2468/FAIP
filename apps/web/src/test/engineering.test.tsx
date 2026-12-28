@@ -4,6 +4,7 @@ import type { EngineeringAsset, EngineeringProject } from "@faip/contracts";
 import { ProjectForm } from "@/components/app/ProjectForm";
 import { AssetForm } from "@/components/app/AssetForm";
 import { RecordHistory, RecordMetadata } from "@/components/app/Engineering";
+import { refreshAfterProjectEdit } from "@/lib/project-edit-refresh";
 
 const organisationId = "00000000-0000-4000-8000-000000000001";
 const project: EngineeringProject = {
@@ -152,6 +153,70 @@ describe("persistent engineering forms", () => {
     expect(onReload).toHaveBeenCalledOnce();
   });
 
+  it("clears the pending state before returning from a successful edit", async () => {
+    let finishSave: (() => void) | undefined;
+    const onSave = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finishSave = resolve;
+        }),
+    );
+    const onSaved = vi.fn();
+    render(<ProjectForm project={project} onSave={onSave} onSaved={onSaved} />);
+
+    fireEvent.change(screen.getByLabelText("Project name"), {
+      target: { value: "Updated subsea scope" },
+    });
+    const form = screen.getByRole("button", { name: "Save project" }).closest("form")!;
+    submit("Save project");
+    const saveButton = screen.getByRole("button", { name: "Saving…" });
+    expect(saveButton).toBeDisabled();
+
+    fireEvent.submit(form);
+    expect(onSave).toHaveBeenCalledOnce();
+    finishSave?.();
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
+    expect(screen.getByRole("button", { name: "Save project" })).toBeEnabled();
+    expect(screen.getByLabelText("Project name")).toHaveValue("Updated subsea scope");
+  });
+
+  it("restores an editable form after a delayed edit rejection", async () => {
+    const onSave = vi.fn().mockRejectedValue(new Error("The project could not be saved."));
+    const onSaved = vi.fn();
+    render(<ProjectForm project={project} onSave={onSave} onSaved={onSaved} />);
+
+    fireEvent.change(screen.getByLabelText("Project name"), {
+      target: { value: "Retry this project edit" },
+    });
+    submit("Save project");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("could not be saved");
+    expect(screen.getByLabelText("Project name")).toHaveValue("Retry this project edit");
+    expect(screen.getByRole("button", { name: "Save project" })).toBeEnabled();
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+
+  it("keeps the saved form successful when the later route refresh fails", async () => {
+    const onSave = vi.fn().mockResolvedValue(undefined);
+    const warn = vi.fn();
+    const onSaved = vi.fn(() =>
+      refreshAfterProjectEdit(() => Promise.reject(new Error("loader unavailable")), warn),
+    );
+    render(<ProjectForm project={project} onSave={onSave} onSaved={onSaved} />);
+
+    fireEvent.change(screen.getByLabelText("Project name"), {
+      target: { value: "Saved before refresh failure" },
+    });
+    submit("Save project");
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
+    await waitFor(() => expect(warn).toHaveBeenCalledOnce());
+    expect(onSave).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save project" })).toBeEnabled();
+  });
+
   it("rejects impossible wall geometry before invoking the asset save callback", () => {
     const { onSave } = renderAsset();
     fireEvent.change(screen.getByLabelText("Wall thickness (mm)"), { target: { value: "200" } });
@@ -194,5 +259,39 @@ describe("persistent engineering forms", () => {
     expect(screen.getByLabelText("Design pressure (bar gauge)")).toHaveValue(275);
     expect(screen.getByRole("button", { name: "Save asset" })).not.toBeDisabled();
     expect(onReload).not.toHaveBeenCalled();
+  });
+
+  it("clears asset edit pending state before notifying the route after a delayed save", async () => {
+    let finishSave: ((value: EngineeringAsset) => void) | undefined;
+    const onSave = vi.fn(
+      () =>
+        new Promise<EngineeringAsset>((resolve) => {
+          finishSave = resolve;
+        }),
+    );
+    const onSaved = vi.fn();
+    render(
+      <AssetForm
+        asset={asset}
+        initialProjects={{ items: [project], nextCursor: null }}
+        selectedProject={project}
+        organisationId={organisationId}
+        onSave={onSave}
+        onSaved={onSaved}
+        onReload={vi.fn()}
+      />,
+    );
+
+    const form = screen.getByRole("button", { name: "Save asset" }).closest("form")!;
+    fireEvent.submit(form);
+    expect(screen.getByRole("button", { name: "Saving…" })).toBeDisabled();
+    fireEvent.submit(form);
+    expect(onSave).toHaveBeenCalledOnce();
+
+    finishSave?.({ ...asset, version: 2, name: "Saved flowline" });
+    await waitFor(() =>
+      expect(onSaved).toHaveBeenCalledWith({ ...asset, version: 2, name: "Saved flowline" }),
+    );
+    expect(screen.getByRole("button", { name: "Save asset" })).toBeEnabled();
   });
 });

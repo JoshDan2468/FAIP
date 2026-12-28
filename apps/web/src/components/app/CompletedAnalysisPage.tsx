@@ -311,7 +311,7 @@ export function CompletedAnalysisPage({ assessment, project, asset }: CompletedA
             <summary>Scientific information</summary>
             <p>
               Input definitions, scientific ranges and model units await approval. Returned hydrate
-              flags and risk classifications are research outputs, not field-confirmed conditions.
+              flags and risk classifications are research outputs, not field confirmed conditions.
               The chart uses returned temporal samples, not a spatial pipeline profile.
             </p>
           </details>
@@ -329,7 +329,7 @@ export function CompletedAnalysisPage({ assessment, project, asset }: CompletedA
             pipeline views using Export Report above. No model rerun is required.
           </p>
           <Link to="/app/workspaces/$organisationId/reports" params={params}>
-            Input-review PDF exports <ArrowUpRight size={14} aria-hidden="true" />
+            Input review PDF exports <ArrowUpRight size={14} aria-hidden="true" />
           </Link>
         </section>
       </div>

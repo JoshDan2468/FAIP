@@ -199,14 +199,16 @@ describe("asset-scoped operating scenario preparation", () => {
       target: { value: "Shutdown envelope" },
     });
     fireEvent.change(screen.getByTestId("model-input-T_inlet"), { target: { value: "12.5" } });
-    fireEvent.change(screen.getByLabelText("Source / provenance note for T_inlet (optional)"), {
+    fireEvent.click(screen.getByRole("button", { name: "Source notes" }));
+    fireEvent.change(screen.getByLabelText("Source note · Inlet temperature"), {
       target: { value: "Synthetic design basis" },
     });
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
     expect(screen.queryByText(/°C/)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Assessment readiness" }));
     expect(
-      screen.getByRole("heading", { name: "Assessment readiness — blocked" }),
+      screen.getByRole("heading", { name: "Assessment readiness: blocked" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Missing required fields")).toBeInTheDocument();
     expect(screen.getAllByText(/P_inlet/).length).toBeGreaterThan(0);
@@ -231,11 +233,13 @@ describe("asset-scoped operating scenario preparation", () => {
     await screen.findByText("No operating scenario drafts yet");
     fireEvent.click(screen.getByRole("button", { name: /Start a draft/ }));
     fireEvent.change(screen.getByLabelText("Scenario name"), { target: { value: "Draft" } });
-    fireEvent.click(screen.getByText("Pipeline and environment"));
+    fireEvent.click(screen.getByText("Deposits & mitigation"));
     const insulationInput = screen.getByTestId("model-input-insulation");
     expect(insulationInput).toHaveAttribute("inputmode", "numeric");
     fireEvent.change(insulationInput, { target: { value: "1.5" } });
-    expect(await screen.findByText("Enter a whole number for insulation.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Enter a whole number for Insulation code."),
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Assessment readiness" }));
     expect(screen.getByText("insulation")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Draft inputs" }));
@@ -278,7 +282,7 @@ describe("asset-scoped operating scenario preparation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Resume draft" }));
     await screen.findByRole("heading", { name: "Shutdown envelope" });
     fireEvent.click(screen.getByRole("button", { name: "Assessment readiness" }));
-    expect(screen.getByText("Assessment readiness — blocked")).toBeInTheDocument();
+    expect(screen.getByText("Assessment readiness: blocked")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "New scenario draft" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Edit draft" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Save draft" })).not.toBeInTheDocument();
@@ -307,32 +311,30 @@ describe("asset-scoped operating scenario preparation", () => {
     ).toBeInTheDocument();
   });
 
-  it("maps all 18 contract fields into numeric controls in the compact entry mode", async () => {
+  it("keeps all inputs compact and manages source notes in one grouped dialog", async () => {
     requestMock.mockResolvedValue({ items: [], nextCursor: null } as never);
     renderWorkspace();
     await screen.findByText("No operating scenario drafts yet");
     fireEvent.click(screen.getByRole("button", { name: /Start a draft/ }));
     fireEvent.click(screen.getByRole("button", { name: "View all inputs" }));
 
-    const table = screen.getByRole("table", { name: /All 18 model inputs/ });
-    expect(within(table).getAllByRole("row")).toHaveLength(19);
-    expect(within(table).queryByRole("combobox")).not.toBeInTheDocument();
-    expect(within(table).getAllByRole("textbox")).toHaveLength(36);
+    const allInputs = screen.getByRole("group", { name: /All 18 model inputs/ });
+    expect(within(allInputs).queryByRole("combobox")).not.toBeInTheDocument();
+    expect(within(allInputs).getAllByRole("textbox")).toHaveLength(18);
     for (const field of modelInputSpecification) {
-      const input = within(table).getByTestId(`model-input-${field.name}`);
+      const input = within(allInputs).getByTestId(`model-input-${field.name}`);
       expect(input).toHaveAttribute(
         "inputmode",
         field.expectedType === "integer" ? "numeric" : "decimal",
       );
-      expect(within(table).getByText(field.name)).toBeInTheDocument();
-      expect(within(table).getAllByText("Unit unresolved", { exact: true })).toHaveLength(18);
+      expect(within(allInputs).queryByText(field.name)).not.toBeInTheDocument();
     }
-    expect(screen.getByRole("region", { name: /All model inputs/ })).toHaveAttribute(
-      "tabindex",
-      "0",
-    );
+    expect(within(allInputs).queryByText("Input completeness")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Source notes" }));
+    const sourceDialog = screen.getByRole("dialog", { name: "Source notes" });
+    expect(within(sourceDialog).getAllByLabelText(/^Source note ·/)).toHaveLength(18);
     expect(
-      screen.getByText(/No units, ranges, defaults, or categorical options are approved/),
+      screen.getByText(/approved units and scientific ranges are not defined/i),
     ).toBeInTheDocument();
   });
 
@@ -356,7 +358,9 @@ describe("asset-scoped operating scenario preparation", () => {
     expect(paste.defaultPrevented).toBe(false);
     fireEvent.change(inletInput, { target: { value: "12.5 barg" } });
     expect(inletInput).toHaveValue("12.5 barg");
-    expect(await screen.findByText("Enter a finite number for T_inlet.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Enter a finite number for Inlet temperature."),
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
     expect(requestMock).not.toHaveBeenCalledWith(
@@ -421,12 +425,14 @@ describe("asset-scoped operating scenario preparation", () => {
     expect(screen.getByText(/original description was shortened/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "View all inputs" }));
     expect(screen.getByTestId("model-input-T_inlet")).toHaveValue("15.25");
-    expect(screen.getByLabelText("Source / provenance note for T_inlet (optional)")).toHaveValue(
+    fireEvent.click(screen.getByRole("button", { name: "Source notes" }));
+    expect(screen.getByLabelText("Source note · Inlet temperature")).toHaveValue(
       "Synthetic lab record 22",
     );
-    expect(screen.getByLabelText("Source / provenance note for insulation (optional)")).toHaveValue(
+    expect(screen.getByLabelText("Source note · Insulation code")).toHaveValue(
       "Synthetic equipment note",
     );
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
 
     fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
     await screen.findByText("Draft saved as revision 1.");

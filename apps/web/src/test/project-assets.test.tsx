@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import type { ReactNode } from "react";
 import type { EngineeringAsset, EngineeringProject } from "@faip/contracts";
 import { ProjectAssetsSection } from "@/components/app/ProjectAssetsSection";
+import { AssetCreateContext } from "@/components/app/AssetCreateContext";
 import { workspaceRequest } from "@/lib/workspace-client";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -81,6 +82,7 @@ describe("project-associated assets", () => {
         organisationId={organisationId}
         project={project}
         initialPage={{ items: [asset], nextCursor: null }}
+        projects={{ items: [project], nextCursor: null }}
         canWrite
       />,
     );
@@ -96,29 +98,39 @@ describe("project-associated assets", () => {
   });
 
   it("provides add-asset action only to workspace writers and keeps it scoped to the project", () => {
+    const openAssetCreate = vi.fn();
     const { rerender } = render(
-      <ProjectAssetsSection
-        organisationId={organisationId}
-        project={project}
-        initialPage={{ items: [], nextCursor: null }}
-        canWrite
-      />,
+      <AssetCreateContext.Provider value={{ openAssetCreate }}>
+        <ProjectAssetsSection
+          organisationId={organisationId}
+          project={project}
+          initialPage={{ items: [], nextCursor: null }}
+          projects={{ items: [project], nextCursor: null }}
+          canWrite
+        />
+      </AssetCreateContext.Provider>,
     );
     expect(screen.getByText("No pipeline assets linked yet")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Add asset/ })).toHaveAttribute(
-      "href",
-      expect.stringContaining(`create=true&projectId=${project.id}`),
+    fireEvent.click(screen.getByRole("button", { name: /Add pipeline asset/ }));
+    expect(openAssetCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        projects: { items: [project], nextCursor: null },
+        selectedProject: project,
+      }),
     );
 
     rerender(
-      <ProjectAssetsSection
-        organisationId={organisationId}
-        project={project}
-        initialPage={{ items: [], nextCursor: null }}
-        canWrite={false}
-      />,
+      <AssetCreateContext.Provider value={{ openAssetCreate }}>
+        <ProjectAssetsSection
+          organisationId={organisationId}
+          project={project}
+          initialPage={{ items: [], nextCursor: null }}
+          projects={{ items: [project], nextCursor: null }}
+          canWrite={false}
+        />
+      </AssetCreateContext.Provider>,
     );
-    expect(screen.queryByRole("link", { name: /Add asset/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Add pipeline asset/ })).not.toBeInTheDocument();
     expect(
       screen.getByText("Pipeline assets associated with this project will appear here."),
     ).toBeInTheDocument();
@@ -136,6 +148,7 @@ describe("project-associated assets", () => {
         organisationId={organisationId}
         project={project}
         initialPage={{ items: [asset], nextCursor: asset.id }}
+        projects={{ items: [project], nextCursor: null }}
         canWrite={false}
       />,
     );

@@ -74,7 +74,7 @@ export function ChallengeSection() {
             />
             <figcaption>
               <span>Conceptual pipeline illustration</span>
-              <span>Not an asset-specific or measured operating view</span>
+              <span>Not specific to an asset or measured operating view</span>
             </figcaption>
           </figure>
           <div className="landing-challenge-notes">

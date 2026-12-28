@@ -15,9 +15,11 @@ type Connection = EventTarget & { saveData?: boolean };
 export function HeroVideo({
   sources,
   showStatus = true,
+  showControls = true,
 }: {
   sources?: HeroVideoSources;
   showStatus?: boolean;
+  showControls?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -114,7 +116,7 @@ export function HeroVideo({
         )}
         <div className="hero-film-shade" aria-hidden="true" />
       </div>
-      {sources && !reduced && !failed && (
+      {showControls && sources && !reduced && !failed && (
         <button
           className="hero-film-control"
           type="button"

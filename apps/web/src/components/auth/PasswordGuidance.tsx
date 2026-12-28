@@ -1,4 +1,4 @@
-/** Advisory guidance only: the authentication service requires 12–128 characters. */
+/** Advisory guidance only: the authentication service requires 12 to 128 characters. */
 export function PasswordGuidance({ password, id }: { password: string; id: string }) {
   if (!password) return null;
   const variety = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter((pattern) =>
@@ -26,7 +26,7 @@ export function PasswordGuidance({ password, id }: { password: string; id: strin
         ))}
       </div>
       <p className="mt-2">
-        Use a unique password. Guidance does not guarantee strength; only 12–128 characters are
+        Use a unique password. Guidance does not guarantee strength. Only 12 to 128 characters are
         required.
       </p>
     </div>

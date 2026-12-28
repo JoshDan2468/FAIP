@@ -27,10 +27,12 @@ export function MfaSettings({
   status,
   refresh,
   signedOut,
+  embedded = false,
 }: {
   status: Status;
   refresh(): Promise<void>;
   signedOut(): Promise<void>;
+  embedded?: boolean;
 }) {
   // Secrets exist only in component memory. Never loader data, URL or browser storage.
   const [password, setPassword] = useState(""),
@@ -95,11 +97,15 @@ export function MfaSettings({
         <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-teal-strong">
           <ShieldCheck className="h-4 w-4" aria-hidden="true" /> Account protection
         </div>
-        <h1 className="text-3xl font-semibold tracking-tight">Account security</h1>
+        {embedded ? (
+          <h2 className="text-2xl font-semibold tracking-tight">Account security</h2>
+        ) : (
+          <h1 className="text-3xl font-semibold tracking-tight">Account security</h1>
+        )}
         <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
           Use an authenticator app and keep recovery codes somewhere safe. Platform reporting
-          requires a fresh sign-in and second-factor verification within five minutes. Other
-          administrative changes remain disabled.
+          requires a fresh sign in and a second factor within five minutes. Other administrative
+          changes remain disabled.
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <span className="rounded border border-border bg-background px-3 py-1.5 text-sm font-medium">
@@ -108,13 +114,13 @@ export function MfaSettings({
           <span className="text-xs text-muted-foreground">
             {status.verifiedAt
               ? `Last verified: ${status.verifiedAt}`
-              : "No second-factor verification recorded for this session"}
+              : "No second factor verification recorded for this session"}
           </span>
         </div>
       </section>
       <p className="rounded-md border border-teal/30 bg-teal/5 px-4 py-3 text-sm leading-6">
-        Security changes require your current password and a recent sign-in. Enabling MFA requires
-        an authenticator code; replacing recovery codes or disabling MFA also requires a fresh
+        Security changes require your current password and a recent sign in. Enabling MFA requires
+        an authenticator code. Replacing recovery codes or disabling MFA also requires a fresh
         second factor.{" "}
         <Link
           to="/login"
@@ -264,7 +270,7 @@ export function MfaSettings({
               <div className="mt-5 space-y-3">
                 <RecoveryCodes codes={codes} />
                 <Button variant="outline" onClick={() => setCodes([])}>
-                  I stored these codes — hide them
+                  I stored these codes: hide them
                 </Button>
               </div>
             )}

@@ -20,10 +20,10 @@ export const Route = createFileRoute("/login")({
   beforeLoad: ({ search }) => (search.reauthenticate ? undefined : redirectAuthenticatedUser()),
   head: () => ({
     meta: [
-      { title: "Sign In — FAIP" },
-      { name: "description", content: "Sign in to the FAIP flow assurance workspace." },
-      { property: "og:title", content: "Sign In — FAIP" },
-      { property: "og:description", content: "Sign in to the FAIP flow assurance workspace." },
+      { title: "Sign In: FAIP" },
+      { name: "description", content: "Sign in to manage FAIP pipeline assessments and engineering records." },
+      { property: "og:title", content: "Sign In: FAIP" },
+      { property: "og:description", content: "Sign in to manage FAIP pipeline assessments and engineering records." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -78,6 +78,7 @@ function LoginScreen() {
 
   return (
     <AuthShell
+      mode="login"
       footer={
         <>
           New to FAIP?{" "}
@@ -89,7 +90,7 @@ function LoginScreen() {
     >
       <div className="auth-form-heading">
         <h1>Sign in to FAIP</h1>
-        <p>Access your flow assurance workspace.</p>
+        <p>Access your pipeline assessments and engineering records.</p>
       </div>
 
       <form method="post" noValidate onSubmit={submit} className="mt-7 space-y-5">

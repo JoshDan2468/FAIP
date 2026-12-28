@@ -14,7 +14,7 @@ export const Route = createFileRoute("/onboarding")({
     return { user };
   },
   head: () => ({
-    meta: [{ title: "Account setup - FAIP" }, { name: "robots", content: "noindex, nofollow" }],
+    meta: [{ title: "Account setup: FAIP" }, { name: "robots", content: "noindex, nofollow" }],
   }),
   component: Onboarding,
 });

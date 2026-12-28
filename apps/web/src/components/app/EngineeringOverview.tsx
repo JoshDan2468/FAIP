@@ -1,16 +1,33 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, ClipboardCheck, FileClock, FolderOpen, Layers3, Plus } from "lucide-react";
-import type { EngineeringSummary } from "@faip/contracts";
-import { dateTime } from "@/lib/engineering";
+import type { CustomerSubscriptionSummary, EngineeringSummary } from "@faip/contracts";
+import { Button } from "@/components/ui/button";
+import { useProjectCreate } from "@/components/app/ProjectCreateContext";
+
+type BillingOverview = CustomerSubscriptionSummary;
+
+const iconRoot = "/icons/fluent-emoji-3d";
+
+function FluentIcon({ src, className = "" }: { src: string; className?: string }) {
+  return (
+    <img
+      src={`${iconRoot}/${src}`}
+      alt=""
+      aria-hidden="true"
+      className={`engineering-fluent-icon ${className}`}
+      width={48}
+      height={48}
+      loading="lazy"
+      decoding="async"
+    />
+  );
+}
 
 export function EngineeringOverview({
   organisationId,
-  personal,
   canCreateProject,
-  canCreateAsset,
   displayName,
-  profileComplete,
   data,
+  billing,
 }: {
   organisationId: string;
   personal: boolean;
@@ -20,107 +37,113 @@ export function EngineeringOverview({
   profileComplete: boolean;
   data: Pick<EngineeringSummary, "projects" | "assets"> &
     Partial<Pick<EngineeringSummary, "scenarios" | "assessments">>;
+  billing?: BillingOverview | null;
 }) {
   const params = { organisationId };
-  const recentScenarios = data.scenarios?.recent ?? [];
-  const recentAssessments = data.assessments?.recent ?? [];
+  const { openProjectCreate } = useProjectCreate();
   const preferredName = displayName
     ?.trim()
     .replace(/^(?:dr|prof|eng|mr|mrs|ms)\.?\s+/i, "")
     .split(/\s+/)[0];
+  const subscription = billing?.subscription;
+  const planName = subscription
+    ? {
+        free: "Free plan",
+        professional_team: "Professional Team",
+        enterprise: "Enterprise",
+      }[subscription.planCode]
+    : undefined;
+
   return (
     <div className="engineering-overview">
-      <section className="engineering-overview-intro">
-        <div>
-          <p className="engineering-eyebrow">
-            {personal ? "Personal engineering workspace" : "Company engineering workspace"}
-          </p>
-          <h2>Engineering overview</h2>
-          <p>
-            {preferredName ? `Welcome, ${preferredName}. ` : ""}Review your engineering work and
-            prepare your next prediction.
-          </p>
+      <section className="engineering-overview-intro" aria-labelledby="engineering-overview-title">
+        <div className="engineering-overview-copy">
+          <h2 id="engineering-overview-title">
+            {preferredName ? `Welcome, ${preferredName}` : "Engineering overview"}
+          </h2>
+          <p>Your engineering workspace</p>
         </div>
-        <div className="engineering-overview-actions">
+        {canCreateProject && (
+          <Button
+            className="engineering-action-secondary"
+            onClick={(event) => openProjectCreate(event.currentTarget)}
+          >
+            Create project
+          </Button>
+        )}
+      </section>
+
+      <section aria-label="Workspace summary" className="engineering-metrics">
+        <article className="engineering-metric">
+          <FluentIcon src="projects-briefcase.png" />
+          <div>
+            <span>Projects</span>
+            <strong>{data.projects.count}</strong>
+            <p>Saved projects</p>
+          </div>
+        </article>
+        <article className="engineering-metric">
+          <FluentIcon src="prediction-chart.png" />
+          <div>
+            <span>Predictions</span>
+            <strong aria-label="Prediction count unavailable">—</strong>
+            <p title="Prediction count unavailable">Count unavailable</p>
+          </div>
+        </article>
+        <article className="engineering-metric">
+          <FluentIcon src="pipeline-flow.svg" />
+          <div>
+            <span>Pipeline assets</span>
+            <strong>{data.assets.count}</strong>
+            <p>Registered assets</p>
+          </div>
+        </article>
+        <article className="engineering-metric">
+          <FluentIcon src="reports-page.png" />
+          <div>
+            <span>Reports</span>
+            <strong aria-label="Report count unavailable">—</strong>
+            <p title="Report count unavailable">Count unavailable</p>
+          </div>
+        </article>
+      </section>
+
+      <section className="engineering-dashboard-hero" aria-labelledby="engineering-hero-title">
+        <div className="engineering-dashboard-hero-copy">
+          <h3 id="engineering-hero-title">
+            {data.projects.count || data.assets.count || data.assessments?.count
+              ? "Continue your flow assurance work."
+              : "Start your first flow assurance analysis."}
+          </h3>
+          <p>Prepare your pipeline operating conditions and review the inputs for a prediction.</p>
           {canCreateProject && (
-            <Link
-              className="engineering-action"
-              to="/app/workspaces/$organisationId/assessments"
-              params={params}
-              search={{}}
-            >
-              <Plus size={16} aria-hidden="true" /> New Prediction
-            </Link>
-          )}
-          {canCreateProject && (
-            <Link
-              className="engineering-action engineering-action-secondary"
-              to="/app/workspaces/$organisationId/projects"
-              params={params}
-              search={{}}
-            >
-              <Plus size={16} /> New project
-            </Link>
-          )}
-          {canCreateAsset && (
-            <Link
-              className="engineering-action engineering-action-secondary"
-              to="/app/workspaces/$organisationId/assets"
-              params={params}
-              search={{ create: true }}
-            >
-              <Plus size={16} /> New asset
-            </Link>
+            <Button asChild className="engineering-hero-action">
+              <Link
+                to="/app/workspaces/$organisationId/assessments"
+                params={params}
+                search={{ new: true }}
+              >
+                New prediction
+              </Link>
+            </Button>
           )}
         </div>
       </section>
-      {!profileComplete && (
-        <p className="engineering-profile-note">
-          Your professional profile is optional. <Link to="/app/profile">Complete profile</Link>{" "}
-          when convenient.
-        </p>
-      )}
-      <section aria-label="Workspace records" className="engineering-metrics">
-        <div className="engineering-metric">
-          <FolderOpen aria-hidden="true" />
-          <span>Projects</span>
-          <strong>{data.projects.count}</strong>
-          <p>Engineering scopes in this workspace</p>
-        </div>
-        <div className="engineering-metric">
-          <Layers3 aria-hidden="true" />
-          <span>Pipeline assets</span>
-          <strong>{data.assets.count}</strong>
-          <p>Saved asset specifications</p>
-        </div>
-        <div className="engineering-metric">
-          <ClipboardCheck aria-hidden="true" />
-          <span>Assessments</span>
-          <strong>{data.assessments?.count ?? "Unavailable"}</strong>
-          <p>
-            {data.assessments
-              ? "Saved input snapshots, not completed predictions"
-              : "Assessment count unavailable"}
-          </p>
-        </div>
-      </section>
-      <p className="engineering-workflow-note">
-        Prediction preparation uses a saved project, pipeline asset and operating scenario. Model
-        execution remains subject to scientific authorization.
-      </p>
+
       <div className="engineering-record-grid">
-        <section className="engineering-panel">
+        <section className="engineering-panel engineering-projects-panel">
           <div className="engineering-panel-heading">
             <h3>Recent projects</h3>
-            <Link to="/app/workspaces/$organisationId/projects" params={params} search={{}}>
-              View all <ArrowUpRight size={15} />
-            </Link>
+            <Button asChild variant="outline" size="sm">
+              <Link to="/app/workspaces/$organisationId/projects" params={params} search={{}}>
+                View projects
+              </Link>
+            </Button>
           </div>
           {data.projects.recent.length ? (
             <ul className="engineering-records">
               {data.projects.recent.map((project) => (
                 <li key={project.id}>
-                  <FolderOpen size={18} />
                   <Link
                     to="/app/workspaces/$organisationId/projects"
                     params={params}
@@ -131,164 +154,67 @@ export function EngineeringOverview({
                       {project.status} · Updated {new Date(project.updatedAt).toLocaleDateString()}
                     </span>
                   </Link>
-                  <ArrowUpRight size={15} />
                 </li>
               ))}
             </ul>
           ) : (
             <div className="engineering-empty">
-              <FolderOpen aria-hidden="true" />
+              <FluentIcon src="projects-briefcase.png" />
               <h4>No projects yet</h4>
               <p>
                 {canCreateProject
-                  ? "Create a project to organise your engineering work."
-                  : "Projects shared with your workspace will appear here."}
+                  ? "Your saved engineering projects will appear here."
+                  : "Projects shared with this workspace will appear here."}
               </p>
               {canCreateProject && (
-                <Link
-                  className="engineering-empty-link"
-                  to="/app/workspaces/$organisationId/projects"
-                  params={params}
-                  search={{}}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={(event) => openProjectCreate(event.currentTarget)}
                 >
-                  Create a project <ArrowUpRight size={15} />
-                </Link>
+                  Create project
+                </Button>
               )}
             </div>
           )}
         </section>
-        <section className="engineering-panel">
+
+        <section className="engineering-panel engineering-subscription-panel">
           <div className="engineering-panel-heading">
-            <h3>Recent pipeline assets</h3>
-            <Link to="/app/workspaces/$organisationId/assets" params={params} search={{}}>
-              View all <ArrowUpRight size={15} />
-            </Link>
+            <h3>Your plan</h3>
+            <span className="engineering-plan-badge">
+              {!billing
+                ? "Plan unavailable"
+                : subscription
+                  ? (planName ?? "Plan details unavailable")
+                  : "No subscription"}
+            </span>
           </div>
-          {data.assets.recent.length ? (
-            <ul className="engineering-records">
-              {data.assets.recent.map((asset) => (
-                <li key={asset.id}>
-                  <Layers3 size={18} />
-                  <Link
-                    to="/app/workspaces/$organisationId/assets"
-                    params={params}
-                    search={{ id: asset.id }}
-                  >
-                    <strong>{asset.name}</strong>
-                    <span>
-                      {asset.status} · Updated {new Date(asset.updatedAt).toLocaleDateString()}
-                    </span>
-                  </Link>
-                  <ArrowUpRight size={15} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="engineering-empty">
-              <Layers3 aria-hidden="true" />
-              <h4>No pipeline assets yet</h4>
-              <p>
-                {canCreateAsset
-                  ? "Add a project, then capture your pipeline asset specifications."
-                  : "Assets available to your workspace will appear here."}
-              </p>
-              {canCreateAsset && (
-                <Link
-                  className="engineering-empty-link"
-                  to={
-                    data.projects.count
-                      ? "/app/workspaces/$organisationId/assets"
-                      : "/app/workspaces/$organisationId/projects"
-                  }
-                  params={params}
-                  search={data.projects.count ? { create: true } : {}}
-                >
-                  {data.projects.count ? "Add a pipeline asset" : "Create a project first"}{" "}
-                  <ArrowUpRight size={15} />
-                </Link>
-              )}
+          {!billing ? (
+            <div className="engineering-empty engineering-billing-empty">
+              <p>Plan details are unavailable right now.</p>
             </div>
-          )}
-        </section>
-        <section className="engineering-panel">
-          <div className="engineering-panel-heading">
-            <h3>Recent operating scenarios</h3>
-            <Link
-              to="/app/workspaces/$organisationId/assets"
-              params={params}
-              search={{ section: "scenarios" }}
-            >
-              View assets <ArrowUpRight size={15} />
-            </Link>
-          </div>
-          {recentScenarios.length ? (
-            <ul className="engineering-records">
-              {recentScenarios.map((scenario) => (
-                <li key={scenario.id}>
-                  <FileClock size={18} />
-                  <Link
-                    to="/app/workspaces/$organisationId/assets"
-                    params={params}
-                    search={{ id: scenario.assetId, scenarioId: scenario.id, section: "scenarios" }}
-                  >
-                    <strong>{scenario.name}</strong>
-                    <span>
-                      Draft · {scenario.providedInputCount}/18 inputs · Updated{" "}
-                      {dateTime(scenario.updatedAt)}
-                    </span>
-                  </Link>
-                  <ArrowUpRight size={15} />
-                </li>
-              ))}
-            </ul>
           ) : (
-            <div className="engineering-empty">
-              <FileClock />
-              <h4>No operating scenarios yet</h4>
-              <p>Saved draft scenarios for active pipeline assets will appear here.</p>
-            </div>
-          )}
-        </section>
-        <section className="engineering-panel">
-          <div className="engineering-panel-heading">
-            <h3>Recent assessments</h3>
-            <Link to="/app/workspaces/$organisationId/assessments" params={params} search={{}}>
-              View assessments <ArrowUpRight size={15} />
-            </Link>
-          </div>
-          {recentAssessments.length ? (
-            <ul className="engineering-records">
-              {recentAssessments.map((assessment) => (
-                <li key={assessment.id}>
-                  <ClipboardCheck size={18} />
-                  <Link
-                    to="/app/workspaces/$organisationId/assets"
-                    params={params}
-                    search={{
-                      id: assessment.assetId,
-                      projectId: assessment.projectId,
-                      scenarioId: assessment.scenarioId,
-                      section: "scenarios",
-                    }}
-                  >
-                    <strong>Scenario revision {assessment.sourceScenarioRevision}</strong>
-                    <span>
-                      {assessment.status.replaceAll("_", " ")} · Prepared{" "}
-                      {dateTime(assessment.createdAt)}
-                    </span>
+            <div className="engineering-plan-content">
+              <div className="engineering-plan-explore">
+                <div className="engineering-plan-explore-heading">
+                  <h4>Explore FAIP</h4>
+                  <FluentIcon src="credit-card.png" />
+                </div>
+                <p>Manage your workspace and review available subscription options.</p>
+                <Button asChild className="engineering-plan-action">
+                  <Link to="/app/workspaces/$organisationId/billing" params={params}>
+                    View plans
                   </Link>
-                  <ArrowUpRight size={15} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="engineering-empty">
-              <ClipboardCheck />
-              <h4>No assessments prepared</h4>
-              <p>
-                Prepare inputs from a saved scenario. These records are assessments, not completed
-                predictions.
-              </p>
+                </Button>
+              </div>
+              <div className="engineering-plan-next-step">
+                <FluentIcon src="assessment-clipboard.png" />
+                <span>
+                  <strong>Prepare your next analysis</strong>
+                  <small>Review your engineering data first.</small>
+                </span>
+              </div>
             </div>
           )}
         </section>

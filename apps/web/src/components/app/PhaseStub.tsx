@@ -38,7 +38,7 @@ export function PhaseStub({
             <Link to="/app">{backLabel}</Link>
           </Button>
           <p className="mt-4 text-[11px] text-muted-foreground">
-            Prototype note — this section is scoped for a later build phase.
+            This section is planned for a later build phase.
           </p>
         </div>
       </div>

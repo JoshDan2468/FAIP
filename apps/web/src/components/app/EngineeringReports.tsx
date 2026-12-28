@@ -11,6 +11,7 @@ import {
   type Workspace,
 } from "@faip/contracts";
 import { Button } from "@/components/ui/button";
+import { Link } from "@tanstack/react-router";
 import { EngineeringEmpty, EngineeringHeader } from "@/components/app/Engineering";
 import { dateTime } from "@/lib/engineering";
 import { WorkspaceError, workspaceRequest } from "@/lib/workspace-client";
@@ -166,11 +167,8 @@ export function EngineeringReports({
   }
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
-      <EngineeringHeader
-        title="Reports & Exports"
-        description="Reopen completed analyses to export engineering reports, or download input-review documents from saved assessment snapshots."
-      >
+    <div className="engineering-reports-page flex flex-col gap-6">
+      <EngineeringHeader title="Reports" description="Find engineering reports and exports.">
         <Button
           type="button"
           variant="outline"
@@ -186,8 +184,8 @@ export function EngineeringReports({
           <ShieldAlert size={17} aria-hidden="true" /> Research engineering reports
         </p>
         <p className="mt-2 max-w-4xl leading-6">
-          Completed analyses can export persisted research-model results, inputs and illustrative
-          pipeline views. Input-review PDFs contain only saved inputs and provenance. Neither report
+          Completed analyses can export persisted research model results, inputs and illustrative
+          pipeline views. Input review PDFs contain only saved inputs and provenance. Neither report
           provides operational recommendations or scientifically validated predictions. Files are
           generated in your browser and are not stored by FAIP.
         </p>
@@ -224,9 +222,17 @@ export function EngineeringReports({
       )}
 
       {canRead && !loading && !error && items.length === 0 && (
-        <EngineeringEmpty title="No assessment reports yet">
-          Prepare an assessment snapshot from a saved operating scenario. The snapshot will appear
-          here for input-review export; completed analyses also provide engineering reports.
+        <EngineeringEmpty title="No reports yet" icon="reports-page.png" page>
+          <span>Reports become available after you prepare or complete an eligible analysis.</span>
+          <Button asChild className="mt-4" variant="outline" size="sm">
+            <Link
+              to="/app/workspaces/$organisationId/assessments"
+              params={{ organisationId }}
+              search={{}}
+            >
+              View predictions
+            </Link>
+          </Button>
         </EngineeringEmpty>
       )}
 
@@ -238,7 +244,7 @@ export function EngineeringReports({
                 Saved assessment snapshots
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Newest first · workspace-scoped · {items.length} loaded
+                Newest first · scoped to this workspace · {items.length} loaded
               </p>
             </div>
           </div>

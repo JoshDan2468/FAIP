@@ -1,7 +1,7 @@
 import { redirectAuthenticatedUser } from "@/lib/auth-routing";
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Building2, Info, RotateCw, UserRound } from "lucide-react";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { PasswordGuidance } from "@/components/auth/PasswordGuidance";
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/signup")({
   beforeLoad: redirectAuthenticatedUser,
   validateSearch: (input: Record<string, unknown>): { type?: "company" } =>
     input["type"] === "company" ? { type: "company" } : {},
-  head: () => ({ meta: [{ title: "Create Account — FAIP" }] }),
+  head: () => ({ meta: [{ title: "Create Account: FAIP" }] }),
   component: SignupScreen,
 });
 type SignupFieldErrors = {
@@ -24,6 +24,26 @@ type SignupFieldErrors = {
   confirmation?: string;
   privacy?: string;
 };
+
+function InvitationLookupNotice({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="auth-invitation-note" role="status" aria-live="polite">
+      <Info className="auth-invitation-note-icon" aria-hidden="true" />
+      <p>
+        Invite check unavailable. Continue; the server will verify invitations.
+      </p>
+      <Button
+        type="button"
+        variant="ghost"
+        className="auth-invitation-retry"
+        onClick={onRetry}
+      >
+        <RotateCw aria-hidden="true" />
+        Retry
+      </Button>
+    </div>
+  );
+}
 
 function SignupScreen() {
   const [error, setError] = useState("");
@@ -35,15 +55,18 @@ function SignupScreen() {
   const [accountType, setAccountType] = useState<"individual" | "company" | null>(null);
   const [invited, setInvited] = useState(false);
   const [checking, setChecking] = useState(true);
+  const [invitationLookupUnavailable, setInvitationLookupUnavailable] = useState(false);
   const [retry, setRetry] = useState(0);
   useEffect(() => {
     let active = true;
     setChecking(true);
     setError("");
+    setInvitationLookupUnavailable(false);
     void getPendingInvitation()
       .then((pending) => {
         if (!active) return;
         setInvited(pending.pending);
+        setInvitationLookupUnavailable(false);
         let remembered: string | null = null;
         try {
           remembered = sessionStorage.getItem("faip.registrationType");
@@ -60,8 +83,7 @@ function SignupScreen() {
         );
       })
       .catch(() => {
-        if (active)
-          setError("Unable to check registration context. Please retry before continuing.");
+        if (active) setInvitationLookupUnavailable(true);
       })
       .finally(() => {
         if (active) setChecking(false);
@@ -81,62 +103,76 @@ function SignupScreen() {
   const pending = useRef(false);
   const [busy, setBusy] = useState(false);
   const navigate = Route.useNavigate();
-  if (checking || (!accountType && error))
+  if (checking)
     return (
-      <AuthShell>
+      <AuthShell mode="signup">
         <h1 className="text-2xl font-semibold">Create your account</h1>
-        {checking ? (
-          <p role="status" className="mt-4">
-            Checking registration context...
-          </p>
-        ) : (
-          <>
-            <p role="alert" className="mt-4">
-              {error}
-            </p>
-            <Button className="mt-4" onClick={() => setRetry((value) => value + 1)}>
-              Try again
-            </Button>
-          </>
-        )}
+        <p role="status" className="mt-4">
+          Checking registration context...
+        </p>
       </AuthShell>
     );
   if (!accountType)
     return (
       <AuthShell
+        mode="signup"
         footer={
           <Link to="/login">
-            Already registered? Sign in to create or join a company workspace.
+            Already have an account? Sign in.
           </Link>
         }
       >
         <div className="auth-form-heading">
-          <h1>Choose your account type</h1>
-          <p>Start with your own workspace or create a workspace for your company.</p>
+          <h1>Choose a personal or team account</h1>
+          <p>Choose how you will manage your pipeline work.</p>
+          {invitationLookupUnavailable && (
+            <InvitationLookupNotice onRetry={() => setRetry((value) => value + 1)} />
+          )}
         </div>
-        <div className="mt-6 grid gap-4">
+        <div className="auth-account-choice-list">
           <Button
             variant="outline"
-            className="h-auto whitespace-normal p-5 text-left"
+            type="button"
+            className="auth-account-choice"
             onClick={() => choose("individual")}
           >
-            Individual - your personal engineering workspace
+            <span className="auth-account-choice-icon" aria-hidden="true">
+              <UserRound />
+            </span>
+            <span className="auth-account-choice-copy">
+              <span className="auth-account-choice-title">Individual</span>
+              <span className="auth-account-choice-description">
+                Manage your own pipeline work
+              </span>
+            </span>
+            <ArrowRight className="auth-account-choice-arrow" aria-hidden="true" />
           </Button>
           <Button
             variant="outline"
-            className="h-auto whitespace-normal p-5 text-left"
+            type="button"
+            className="auth-account-choice"
             onClick={() => choose("company")}
           >
-            Company - create a workspace for your team
+            <span className="auth-account-choice-icon" aria-hidden="true">
+              <Building2 />
+            </span>
+            <span className="auth-account-choice-copy">
+              <span className="auth-account-choice-title">Company</span>
+              <span className="auth-account-choice-description">
+                Share projects and assets with your team
+              </span>
+            </span>
+            <ArrowRight className="auth-account-choice-arrow" aria-hidden="true" />
           </Button>
         </div>
       </AuthShell>
     );
   return (
     <AuthShell
+      mode="signup"
       footer={
         <>
-          Already registered? Sign in to create or join a company workspace.{" "}
+          Already have an account?{" "}
           <Link to="/login" className="font-medium text-teal-strong">
             Sign in
           </Link>
@@ -147,18 +183,21 @@ function SignupScreen() {
         <h1>Create your account</h1>
         <p>
           {invited
-            ? "Company registration / join your invited team"
+            ? "Continue to your team's projects."
             : accountType === "company"
-              ? "Company registration / set up your company after verification"
-              : "Individual registration / your personal workspace is created after sign-in"}
+              ? "Manage projects after account verification."
+              : "Manage your own pipeline work."}
         </p>
+        {invitationLookupUnavailable && (
+          <InvitationLookupNotice onRetry={() => setRetry((value) => value + 1)} />
+        )}
         {!invited && (
           <button
             type="button"
-            className="mt-3 text-sm underline"
+            className="auth-account-type-change"
             onClick={() => setAccountType(null)}
           >
-            Change account type
+            Choose a different account type
           </button>
         )}
       </div>

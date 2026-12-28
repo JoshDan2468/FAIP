@@ -181,6 +181,12 @@ describe("subscription foundation UI", () => {
   });
   it("renders published plan terms without invented prices and supports an empty catalog", () => {
     render(<SubscriptionPlans plans={plans} />);
+    expect(screen.getByRole("button", { name: "Individual" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("heading", { name: "Free" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Team and Enterprise" }));
     expect(screen.getByText("Pricing has not been configured")).toBeInTheDocument();
     expect(screen.getByText("2 seats minimum")).toBeInTheDocument();
     expect(screen.getByText(/A plan selection does not unlock predictions/)).toBeInTheDocument();

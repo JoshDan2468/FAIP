@@ -131,7 +131,7 @@ export async function createCompletedAnalysisPdf(
     CW = W - MARGIN * 2;
   const reference = `FAIP-HRA-${generatedAt.toISOString().replace(/\D/g, "").slice(0, 17)}`;
   doc.setProperties({
-    title: "FAIP - Hydrate Risk Analysis Report",
+    title: "FAIP: Hydrate Risk Analysis Report",
     subject: "Saved research-model analysis",
     author: "Flow Assurance Intelligence Platform",
     creator: "FAIP",

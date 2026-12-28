@@ -473,8 +473,8 @@ export function OrganisationTeam({
             <div className="mt-10 rounded-xl border border-border bg-background p-5">
               <h3 className="font-semibold">Transfer ownership</h3>
               <p className="mt-2 text-sm text-muted-foreground">
-                Select another active member. You will become an administrator. A sign-in within the
-                last five minutes is required.
+                Select another active member. You will become an administrator. Signing in within
+                the last five minutes is required.
               </p>
               <label htmlFor="transfer-member" className="mt-4 block text-sm">
                 New owner

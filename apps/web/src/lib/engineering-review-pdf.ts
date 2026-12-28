@@ -385,7 +385,7 @@ export async function createEngineeringReviewPdf(
     ["Missing source notes", readiness.sourceNotesMissing.join(", ") || "None reported"],
     [
       "Engineering configuration",
-      "Not assessed — no approved configuration validation rules are available.",
+      "Not assessed: no approved configuration validation rules are available.",
     ],
     ["Model execution", "Unavailable; executionEnabled=false."],
     ["Readiness note", readiness.explanation],
@@ -494,8 +494,8 @@ export async function createEngineeringReviewPdf(
         ],
         [
           "Engineering configuration",
-          "Not assessed — no approved configuration rules.",
-          "Not assessed — no approved configuration rules.",
+          "Not assessed: no approved configuration rules.",
+          "Not assessed: no approved configuration rules.",
         ],
         [
           "Model execution",

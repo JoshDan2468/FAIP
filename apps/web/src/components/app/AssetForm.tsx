@@ -10,9 +10,7 @@ import {
 import { z } from "zod";
 import { workspaceRequest } from "@/lib/workspace-client";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { NumberField, SelectField, TextField, TextareaField } from "@/components/ui/fields";
 
 const specificationFields = [
   { name: "lengthM", label: "Length (m)", minimum: 0 },
@@ -34,6 +32,8 @@ export function AssetForm({
   pinnedProject = false,
   organisationId,
   onSave,
+  onSaved,
+  onCancel,
   onReload,
 }: {
   asset?: EngineeringAsset;
@@ -41,7 +41,9 @@ export function AssetForm({
   selectedProject: EngineeringProject | null;
   pinnedProject?: boolean;
   organisationId: string;
-  onSave(input: PipelineAssetInput): Promise<void>;
+  onSave(input: PipelineAssetInput): Promise<EngineeringAsset | void>;
+  onSaved?(asset?: EngineeringAsset): void;
+  onCancel?(): void;
   onReload(): void;
 }) {
   const [projects, setProjects] = useState(initialProjects);
@@ -51,6 +53,7 @@ export function AssetForm({
   const submitting = useRef(false);
   const [error, setError] = useState("");
   const [issues, setIssues] = useState<Array<{ path: string; message: string }>>([]);
+  const fieldError = (path: string) => issues.find((issue) => issue.path === path)?.message;
   const options =
     selectedProject && !projects.items.some((project) => project.id === selectedProject.id)
       ? [selectedProject, ...projects.items]
@@ -59,7 +62,7 @@ export function AssetForm({
   return (
     <form
       method="post"
-      className="space-y-6"
+      className="max-w-5xl space-y-6"
       onSubmit={async (event) => {
         event.preventDefault();
         if (submitting.current || busy) return;
@@ -95,15 +98,19 @@ export function AssetForm({
         }
         submitting.current = true;
         setBusy(true);
+        let savedAsset: EngineeringAsset | undefined;
+        let saved = false;
         try {
-          await onSave(parsed.data);
+          savedAsset = (await onSave(parsed.data)) ?? undefined;
           submittedForm.dispatchEvent(new Event("faip-draft-saved"));
+          saved = true;
         } catch (cause) {
           setError(cause instanceof Error ? cause.message : "Unable to save asset.");
         } finally {
           submitting.current = false;
           setBusy(false);
         }
+        if (saved) onSaved?.(savedAsset);
       }}
     >
       {issues.length > 0 && (
@@ -127,55 +134,45 @@ export function AssetForm({
         >
           <p>{error}</p>
           {asset && (
-            <button
-              type="button"
-              className="mt-2 font-medium underline underline-offset-4"
-              onClick={onReload}
-            >
+            <Button type="button" size="sm" variant="outline" className="mt-2" onClick={onReload}>
               Reload saved record (discards unsaved changes)
-            </button>
+            </Button>
           )}
         </div>
       )}
       <fieldset className="space-y-5" disabled={busy}>
         <legend className="mb-4 text-sm font-semibold">Asset identification</legend>
-        <div className="space-y-1.5">
-          <Label htmlFor="asset-project">Project</Label>
-          {pinnedProject && selectedProject ? (
-            <>
-              <select
-                id="asset-project"
-                defaultValue={selectedProject.id}
-                disabled
-                aria-describedby="asset-project-hint"
-                className="h-10 w-full rounded-md border border-input bg-surface-alt px-3 text-sm disabled:opacity-100"
-              >
-                <option value={selectedProject.id}>{selectedProject.name}</option>
-              </select>
-              <input type="hidden" name="projectId" value={selectedProject.id} />
-              <p id="asset-project-hint" className="text-xs text-muted-foreground">
-                This asset will be associated with the project you opened.
-              </p>
-            </>
-          ) : (
-            <select
+        {pinnedProject && selectedProject ? (
+          <>
+            <SelectField
               id="asset-project"
-              name="projectId"
-              defaultValue={asset?.projectId ?? selectedProject?.id ?? ""}
-              required
-              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              label="Project"
+              defaultValue={selectedProject.id}
+              disabled
+              hint="This asset will be associated with the project you opened."
             >
-              <option value="" disabled>
-                Select a project
+              <option value={selectedProject.id}>{selectedProject.name}</option>
+            </SelectField>
+            <input type="hidden" name="projectId" value={selectedProject.id} />
+          </>
+        ) : (
+          <SelectField
+            id="asset-project"
+            label="Project"
+            name="projectId"
+            defaultValue={asset?.projectId ?? selectedProject?.id ?? ""}
+            required
+            error={fieldError("projectId")}
+            hint="Choose the project this asset belongs to."
+          >
+            <option value="" disabled></option>
+            {options.map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.name}
               </option>
-              {options.map((project) => (
-                <option key={project.id} value={project.id}>
-                  {project.name}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
+            ))}
+          </SelectField>
+        )}
         {projects.nextCursor && (
           <Button
             type="button"
@@ -212,89 +209,76 @@ export function AssetForm({
           </p>
         )}
         <div className="grid gap-5 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="asset-identifier">Asset identifier</Label>
-            <Input
-              id="asset-identifier"
-              name="identifier"
-              defaultValue={asset?.identifier}
-              maxLength={80}
-              required
-              aria-describedby="asset-identifier-hint"
-            />
-            <p id="asset-identifier-hint" className="text-xs leading-5 text-muted-foreground">
-              Unique within this workspace. Letters, numbers, dots, underscores, slashes and
-              hyphens.
-            </p>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="asset-name">Asset name</Label>
-            <Input
-              id="asset-name"
-              name="name"
-              defaultValue={asset?.name}
-              maxLength={200}
-              required
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="asset-type">Asset type</Label>
-            <select
-              id="asset-type"
-              name="assetType"
-              defaultValue={asset?.assetType ?? "flowline"}
-              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-            >
-              <option value="flowline">Flowline</option>
-              <option value="export_pipeline">Export pipeline</option>
-              <option value="riser">Riser</option>
-              <option value="jumper">Jumper</option>
-            </select>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="asset-status">Status</Label>
-            <select
-              id="asset-status"
-              name="status"
-              defaultValue={asset?.status ?? "draft"}
-              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-            >
-              <option value="draft">Draft</option>
-              <option value="active">Active</option>
-              <option value="retired">Retired</option>
-            </select>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="asset-material">Material specification</Label>
-            <Input
-              id="asset-material"
-              name="material"
-              defaultValue={asset?.material}
-              maxLength={200}
-              required
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="asset-insulation">Insulation specification</Label>
-            <Input
-              id="asset-insulation"
-              name="insulation"
-              defaultValue={asset?.insulation}
-              maxLength={200}
-            />
-            <p className="text-xs text-muted-foreground">Optional. Leave blank if not specified.</p>
-          </div>
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="asset-description">Description</Label>
-          <Textarea
-            id="asset-description"
-            name="description"
-            defaultValue={asset?.description}
-            maxLength={2000}
-            rows={3}
+          <TextField
+            id="asset-identifier"
+            name="identifier"
+            label="Asset identifier"
+            defaultValue={asset?.identifier}
+            maxLength={80}
+            required
+            hint="Unique within this workspace. Letters, numbers, dots, underscores, slashes and hyphens."
+            error={fieldError("identifier")}
+          />
+          <TextField
+            id="asset-name"
+            name="name"
+            label="Asset name"
+            defaultValue={asset?.name}
+            maxLength={200}
+            required
+            error={fieldError("name")}
+          />
+          <SelectField
+            id="asset-type"
+            name="assetType"
+            label="Asset type"
+            defaultValue={asset?.assetType ?? "flowline"}
+            error={fieldError("assetType")}
+          >
+            <option value="flowline">Flowline</option>
+            <option value="export_pipeline">Export pipeline</option>
+            <option value="riser">Riser</option>
+            <option value="jumper">Jumper</option>
+          </SelectField>
+          <SelectField
+            id="asset-status"
+            name="status"
+            label="Status"
+            defaultValue={asset?.status ?? "draft"}
+            error={fieldError("status")}
+          >
+            <option value="draft">Draft</option>
+            <option value="active">Active</option>
+            <option value="retired">Retired</option>
+          </SelectField>
+          <TextField
+            id="asset-material"
+            name="material"
+            label="Material specification"
+            defaultValue={asset?.material}
+            maxLength={200}
+            required
+            error={fieldError("material")}
+          />
+          <TextField
+            id="asset-insulation"
+            name="insulation"
+            label="Insulation specification"
+            defaultValue={asset?.insulation}
+            maxLength={200}
+            hint="Optional. Leave blank if not specified."
+            error={fieldError("insulation")}
           />
         </div>
+        <TextareaField
+          id="asset-description"
+          name="description"
+          label="Description"
+          defaultValue={asset?.description}
+          maxLength={2000}
+          rows={3}
+          error={fieldError("description")}
+        />
       </fieldset>
       <fieldset className="space-y-4 border-t border-border pt-5" disabled={busy}>
         <legend className="text-sm font-semibold">Engineering specifications</legend>
@@ -304,19 +288,17 @@ export function AssetForm({
         </p>
         <div className="grid gap-5 sm:grid-cols-2">
           {specificationFields.map((field) => (
-            <div key={field.name} className="space-y-1.5">
-              <Label htmlFor={`asset-${field.name}`}>{field.label}</Label>
-              <Input
-                id={`asset-${field.name}`}
-                name={field.name}
-                type="number"
-                step="any"
-                min={field.minimum}
-                defaultValue={asset?.specifications[field.name]}
-                required
-                aria-invalid={issues.some((issue) => issue.path === `specifications.${field.name}`)}
-              />
-            </div>
+            <NumberField
+              key={field.name}
+              id={`asset-${field.name}`}
+              name={field.name}
+              label={field.label}
+              step="any"
+              min={field.minimum}
+              defaultValue={asset?.specifications[field.name]}
+              required
+              error={fieldError(`specifications.${field.name}`)}
+            />
           ))}
         </div>
         <p className="text-xs text-muted-foreground">
@@ -324,9 +306,16 @@ export function AssetForm({
           than the outer diameter.
         </p>
       </fieldset>
-      <Button type="submit" disabled={busy || options.length === 0}>
-        {busy ? "Saving…" : asset ? "Save asset" : "Create asset"}
-      </Button>
+      <div className="sticky bottom-0 flex flex-wrap justify-end gap-2 border-t border-border bg-background/95 py-3 backdrop-blur">
+        {onCancel && (
+          <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>
+            Cancel
+          </Button>
+        )}
+        <Button type="submit" disabled={busy || options.length === 0}>
+          {busy ? "Saving…" : asset ? "Save asset" : "Create asset"}
+        </Button>
+      </div>
     </form>
   );
 }

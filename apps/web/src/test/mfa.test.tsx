@@ -152,7 +152,7 @@ describe("MFA frontend", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Confirm replacement" }));
     expect(await screen.findByText("new-private-code")).toBeInTheDocument();
     expect(screen.getByLabelText("Current password")).toHaveValue("");
-    fireEvent.click(screen.getByRole("button", { name: "I stored these codes — hide them" }));
+    fireEvent.click(screen.getByRole("button", { name: "I stored these codes: hide them" }));
     expect(screen.queryByText("new-private-code")).not.toBeInTheDocument();
   });
   it("warns when a replacement response is unreadable after the server accepted it", async () => {

@@ -62,7 +62,7 @@ async function readAdmin(path: string) {
   if (!response.ok)
     throw new Error(
       response.status === 401 || response.status === 403
-        ? "Platform access requires a current grant and a fresh sign-in."
+        ? "Platform access requires a current grant and a fresh sign in."
         : "Platform reporting is unavailable. Please try again.",
     );
   return response.json();
@@ -187,7 +187,7 @@ export const runServerAdminModelDemo = createServerFn({ method: "POST" })
     if (!response.ok) {
       if (response.status === 401 || response.status === 403)
         throw new Error(
-          "Fresh platform access and MFA verification are required. Refresh your sign-in and try again.",
+          "Fresh platform access and MFA verification are required. Refresh your sign in and try again.",
         );
       if (response.status === 429)
         throw new Error(

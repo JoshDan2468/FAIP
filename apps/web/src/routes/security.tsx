@@ -13,7 +13,7 @@ export const Route = createFileRoute("/security")({
   gcTime: 0,
   head: () => ({
     meta: [
-      { title: "Account security — FAIP" },
+      { title: "Account security: FAIP" },
       { name: "robots", content: "noindex, nofollow" },
       { name: "referrer", content: "no-referrer" },
     ],
