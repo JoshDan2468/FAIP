@@ -4,7 +4,7 @@ import { validatePublicEnv, publicEnvSchema } from "@/lib/env";
 describe("Frontend Environment Validation", () => {
   it("provides sensible defaults for local development", () => {
     const validated = validatePublicEnv({});
-    expect(validated.VITE_APP_NAME).toBe("FAIP — Flow Assurance Intelligence Platform");
+    expect(validated.VITE_APP_NAME).toBe("FAIP: Flow Assurance Intelligence Platform");
     expect(validated.VITE_APP_ENV).toBe("development");
     expect(validated.VITE_API_BASE_URL).toBe("http://localhost:4000/api");
     expect(validated.VITE_ENABLE_DEMO_MODE).toBe(false);

@@ -81,6 +81,24 @@ describe("workspace pipeline asset explorer", () => {
     expect(screen.getByText("EXPORT-LINE")).toBeInTheDocument();
   });
 
+  it("opens the requested saved asset directly from its 3D asset link", () => {
+    const selected = asset("00000000-0000-4000-8000-000000000006", "Selected riser");
+    render(
+      <PipelineAssetExplorer
+        organisationId={organisationId}
+        initialPage={{ items: [asset(firstAssetId, "North flowline")], nextCursor: null }}
+        initialRecord={selected}
+        initialAssetId={selected.id}
+        projectNames={new Map([[projectId, "North development"]])}
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "Selected riser" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Workspace pipeline asset" })).toHaveValue(
+      selected.id,
+    );
+  });
+
   it("filters out an asset tagged with another workspace", () => {
     renderExplorer([
       asset(firstAssetId, "North flowline"),
@@ -142,12 +160,12 @@ describe("workspace pipeline asset explorer", () => {
 
   it("switches between cross-section and hydrate illustration modes with explicit labels", () => {
     renderExplorer([asset(firstAssetId, "North flowline")]);
-    fireEvent.click(screen.getByRole("button", { name: "Cross-section" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cross section" }));
     expect(screen.getByText(/Schematic cutaway only/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Hydrate illustration" }));
     expect(
-      screen.getByText("Illustrative visualization — not a calculated prediction."),
+      screen.getByText("Illustrative visualization: not a calculated prediction."),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Severe restriction" }));
     expect(screen.getByRole("button", { name: "Severe restriction" })).toHaveAttribute(
@@ -169,7 +187,7 @@ describe("workspace pipeline asset explorer", () => {
       "true",
     );
     expect(
-      screen.queryByText("Illustrative visualization — not a calculated prediction."),
+      screen.queryByText("Illustrative visualization: not a calculated prediction."),
     ).not.toBeInTheDocument();
   });
 
@@ -251,7 +269,7 @@ describe("workspace pipeline asset explorer", () => {
       expect(screen.getByRole("button", { name })).toBeInTheDocument();
     }
     expect(
-      screen.getByText("Illustrative visualization — not a calculated prediction."),
+      screen.getByText("Illustrative visualization: not a calculated prediction."),
     ).toBeInTheDocument();
     const stageControls = container.querySelector('[aria-label="Illustration stage"]');
     expect(stageControls).toHaveClass("grid-cols-2", "xl:grid-cols-4");

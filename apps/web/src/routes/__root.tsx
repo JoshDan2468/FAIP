@@ -1,5 +1,7 @@
 import { SessionMonitor } from "@/components/auth/SessionMonitor";
 import { Toaster } from "@/components/ui/sonner";
+import { AppearanceProvider, useAppearance } from "@/components/ui/appearance-provider";
+import { appearanceInitScript } from "@/components/ui/appearance-init-script";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -81,13 +83,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "FAIP is an AI-powered predictive engineering platform for pipeline flow assurance: hydrate risk assessment, operating scenario analysis and technical reporting.",
+          "Organise pipeline projects, teams and engineering context in one secure flow assurance workspace.",
       },
       { property: "og:title", content: env.VITE_APP_NAME },
       {
         property: "og:description",
         content:
-          "Predict the Risk. Protect the Flow. Intelligent pipeline flow assurance assessment for engineering teams.",
+          "A secure workspace for pipeline teams to organise projects, assets and engineering context.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -96,19 +98,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         rel: "stylesheet",
         href: appCss,
-      },
-      {
-        rel: "preconnect",
-        href: "https://fonts.googleapis.com",
-      },
-      {
-        rel: "preconnect",
-        href: "https://fonts.gstatic.com",
-        crossOrigin: "anonymous",
-      },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap",
       },
     ],
   }),
@@ -120,8 +109,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: appearanceInitScript }} />
         <HeadContent />
       </head>
       <body>
@@ -137,10 +127,17 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <SessionMonitor />
-      <Outlet />
-      <Toaster />
+      <AppearanceProvider>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <SessionMonitor />
+        <Outlet />
+        <AppearanceToaster />
+      </AppearanceProvider>
     </QueryClientProvider>
   );
+}
+
+function AppearanceToaster() {
+  const { resolved } = useAppearance();
+  return <Toaster theme={resolved} />;
 }

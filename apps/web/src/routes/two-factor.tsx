@@ -7,7 +7,7 @@ import { getPendingInvitation } from "@/lib/pending-invitation";
 export const Route = createFileRoute("/two-factor")({
   head: () => ({
     meta: [
-      { title: "Verify second factor — FAIP" },
+      { title: "Verify second factor: FAIP" },
       { name: "robots", content: "noindex, nofollow" },
       { name: "referrer", content: "no-referrer" },
     ],
@@ -21,7 +21,7 @@ function TwoFactorScreen() {
       <ShieldCheck className="mb-5 h-8 w-8 text-teal-strong" aria-hidden="true" />
       <h1 className="text-2xl font-semibold">Verify your second factor</h1>
       <p className="mt-3 text-sm leading-6 text-muted-foreground">
-        Complete your sign-in or refresh a sensitive session. A challenge alone does not grant
+        Complete your sign in or refresh a sensitive session. A challenge alone does not grant
         access.
       </p>
       <MfaChallenge
@@ -35,7 +35,7 @@ function TwoFactorScreen() {
         }}
       />
       <p className="mt-6 text-xs leading-5 text-muted-foreground">
-        If your sign-in challenge expired,{" "}
+        If your sign in challenge expired,{" "}
         <Link to="/login" className="font-medium text-teal-strong">
           sign in again
         </Link>

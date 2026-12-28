@@ -112,8 +112,8 @@ describe("completed analysis visualization", () => {
         .getByRole("complementary", { name: "Layer structure legend", hidden: true })
         .closest("details"),
     ).not.toHaveAttribute("open");
-    fireEvent.click(screen.getByRole("button", { name: "Cross-section" }));
-    expect(screen.getByRole("button", { name: "Cross-section" })).toHaveAttribute(
+    fireEvent.click(screen.getByRole("button", { name: "Cross section" }));
+    expect(screen.getByRole("button", { name: "Cross section" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );

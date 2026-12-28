@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { sql, eq } from "drizzle-orm";
+import { and, sql, eq, isNull } from "drizzle-orm";
 import {
   sandboxBillingSchema,
   sandboxCheckoutInputSchema,
@@ -12,8 +12,12 @@ import {
   type AuthenticatedIdentity,
 } from "@faip/contracts";
 import type { Database } from "../database/client.js";
-import { withOrganisation } from "../database/context.js";
-import { sandboxBillingAccounts, sandboxBillingOperations } from "../database/schema.js";
+import { withIdentity, withOrganisation } from "../database/context.js";
+import {
+  platformAdministrators,
+  sandboxBillingAccounts,
+  sandboxBillingOperations,
+} from "../database/schema.js";
 import type { ServerEnv } from "../config/env.js";
 import { ApiError } from "../shared/errors.js";
 import { parseRequest } from "../middleware/validation.js";
@@ -32,6 +36,7 @@ export function sandboxRoutes(
   router.get("/organisations/:organisationId/billing", async (req, res) => {
     const identity = await requireIdentity(auth, req),
       org = parseRequest(organisationParamsSchema, req.params).organisationId;
+    await requirePlatformBillingAdministrator(database, identity);
     res.setHeader("Cache-Control", "private, no-store");
     res.json(
       await withOrganisation(database, identity, org, async (db) => {
@@ -87,7 +92,7 @@ export function sandboxRoutes(
     const identity = await requireIdentity(auth, req),
       org = parseRequest(organisationParamsSchema, req.params).organisationId,
       input = parseRequest(sandboxPreviewInputSchema, req.body);
-    requireFreshAdministrator(identity);
+    await requirePlatformBillingAdministrator(database, identity);
     if (!integration) throw new ApiError(503, "BILLING_DISABLED", "Sandbox billing unavailable");
     const a = await withOrganisation(database, identity, org, async (db) => {
       const role = await db.execute(
@@ -118,7 +123,7 @@ export function sandboxRoutes(
     const identity = await requireIdentity(auth, req),
       org = parseRequest(organisationParamsSchema, req.params).organisationId,
       input = parseRequest(sandboxCancelInputSchema, req.body);
-    requireFreshAdministrator(identity);
+    await requirePlatformBillingAdministrator(database, identity);
     if (!integration) throw new ApiError(503, "BILLING_DISABLED", "Sandbox billing unavailable");
     const a = await withOrganisation(
       database,
@@ -168,7 +173,7 @@ export function sandboxRoutes(
     },
     kind: "checkout" | "seats" | "cancel",
   ) => {
-    requireFreshAdministrator(identity); // Same fresh password AND current-session MFA rule; no platform grant implied.
+    await requirePlatformBillingAdministrator(database, identity);
     if (!integration)
       throw new ApiError(503, "BILLING_DISABLED", "Sandbox billing is not configured");
     await integration.adapter.checkCatalog();
@@ -227,4 +232,25 @@ export function sandboxRoutes(
       res.json(await command(identity, org, input, kind));
     });
   return router;
+}
+
+async function requirePlatformBillingAdministrator(
+  database: Database,
+  identity: AuthenticatedIdentity,
+) {
+  requireFreshAdministrator(identity);
+  const authorized = await withIdentity(database, identity, async (db) => {
+    const rows = await db
+      .select({ userId: platformAdministrators.userId })
+      .from(platformAdministrators)
+      .where(
+        and(
+          eq(platformAdministrators.userId, identity.userId),
+          isNull(platformAdministrators.revokedAt),
+        ),
+      );
+    return rows.length > 0;
+  });
+  if (!authorized)
+    throw new ApiError(403, "PLATFORM_ACCESS_DENIED", "Platform administrator permission required");
 }

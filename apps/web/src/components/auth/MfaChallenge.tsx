@@ -78,7 +78,7 @@ export function MfaChallenge({
         <p className="text-xs leading-5 text-muted-foreground">
           {recovery
             ? "A recovery code can be used once. Enter it exactly as saved."
-            : "Enter the current six-digit code from your authenticator app."}
+            : "Enter the current six digit code from your authenticator app."}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-3">

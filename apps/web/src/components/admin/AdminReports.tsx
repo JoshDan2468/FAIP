@@ -42,7 +42,7 @@ export function ReportError({ retry }: { retry(): void }) {
     <div role="alert" className="rounded-lg border border-border bg-background p-6">
       <h2 className="font-semibold">Reporting unavailable</h2>
       <p className="mt-2 text-sm text-muted-foreground">
-        Your access may have changed, your sign-in may need refreshing, or the reporting service is
+        Your access may have changed, your sign in may need refreshing, or the reporting service is
         unavailable.
       </p>
       <Button className="mt-4" variant="outline" onClick={retry}>
@@ -130,7 +130,7 @@ export function OverviewReport({ data }: { data: AdminOverview }) {
           </div>
           {data.recentActivity.length === 0 ? (
             <p className="px-5 py-8 text-sm text-muted-foreground">
-              No recorded organisation activity in this 30-day window.
+              No recorded organisation activity in the last 30 days.
             </p>
           ) : (
             <ul className="divide-y divide-border">
@@ -157,7 +157,7 @@ export function OverviewReport({ data }: { data: AdminOverview }) {
       <div className="mt-6 flex items-start gap-3 rounded-lg border border-teal/25 bg-teal-soft p-4 text-sm">
         <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-teal-strong" aria-hidden="true" />
         <p>
-          Read-only access. Account changes, organisation actions and other administrative mutations
+          Read only access. Account changes, organisation actions and other administrative changes
           remain disabled until their separate authorisation and approval controls are implemented.
         </p>
       </div>

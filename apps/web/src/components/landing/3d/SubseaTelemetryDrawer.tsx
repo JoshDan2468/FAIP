@@ -89,7 +89,7 @@ export function SubseaTelemetryDrawer({ station, onClose }: SubseaTelemetryDrawe
           </h4>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div className="rounded-lg bg-black/20 p-2.5 border border-white/5">
-              <span className="text-white/50 text-[11px] block">In-Situ Fluid Temp</span>
+              <span className="text-white/50 text-[11px] block">In situ fluid temperature</span>
               <span className="font-mono text-base font-semibold text-white">
                 {station.fluidTempC} °C
               </span>
@@ -140,7 +140,7 @@ export function SubseaTelemetryDrawer({ station, onClose }: SubseaTelemetryDrawe
               <span className="font-mono font-medium text-white">{station.waterCutPercent} %</span>
             </div>
             <div className="flex justify-between items-center py-1.5 border-b border-white/5">
-              <span className="text-white/60">Gas-to-Oil Ratio (GOR)</span>
+              <span className="text-white/60">Gas to oil ratio (GOR)</span>
               <span className="font-mono font-medium text-white">
                 {station.gasOilRatioSm3} Sm³/Sm³
               </span>
@@ -205,7 +205,7 @@ export function SubseaTelemetryDrawer({ station, onClose }: SubseaTelemetryDrawe
             </Link>
           </Button>
           <p className="mt-2 text-center text-[10px] text-white/40 font-mono">
-            Full Peng-Robinson thermodynamic models available in platform workspace
+            Peng Robinson thermodynamic models are available in the platform workspace
           </p>
         </div>
       </div>

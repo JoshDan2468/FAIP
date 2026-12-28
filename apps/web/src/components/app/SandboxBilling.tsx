@@ -287,7 +287,7 @@ export function SandboxBilling({
               Sandbox subscription controls
             </h3>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              Every billing change requires recent server-verified MFA.{" "}
+              Every billing change requires recent MFA verification by the server.{" "}
               <Link to="/two-factor" className="font-medium text-teal-strong underline">
                 Verify MFA
               </Link>{" "}
@@ -323,7 +323,7 @@ export function SandboxBilling({
               >
                 {!agreementEditable && (
                   <p className="rounded-md border border-border bg-muted/40 p-3 text-sm leading-6">
-                    This agreement is read-only while payment is unresolved, coverage has ended, or
+                    This agreement is read only while payment is unresolved, coverage has ended, or
                     a renewal change or cancellation is scheduled. No replacement checkout is
                     created from this page.
                   </p>
@@ -364,8 +364,8 @@ export function SandboxBilling({
                 </div>
                 <p className="text-xs leading-5 text-muted-foreground">
                   Immediate seat increases are disabled until the provider guarantees the approved
-                  charge. Decreases apply at renewal without an automatic mid-cycle refund. Recovery
-                  lasts seven days with no unfunded paid-feature access.
+                  charge. Decreases apply at renewal without an automatic refund during the cycle.
+                  Recovery lasts seven days with no unfunded access to paid features.
                 </p>
                 <div className="flex flex-wrap gap-3">
                   <Button
@@ -394,14 +394,14 @@ export function SandboxBilling({
               </form>
             ) : (
               <p className="mt-4 text-sm text-muted-foreground">
-                Only an organisation owner can change billing. Your billing information is
-                read-only.
+                Only an organisation owner can change billing. Your billing information is read
+                only.
               </p>
             )}
             {recoveryAvailable && (
               <div className="mt-4 rounded-md border border-teal/30 bg-teal-soft p-4">
                 <p className="text-sm leading-6">
-                  Your seven-day recovery window is open. Update the payment method in Paddle's
+                  Your seven day recovery window is open. Update the payment method in Paddle's
                   sandbox portal. Paid features remain unavailable until the server verifies funded
                   coverage.
                 </p>
@@ -475,8 +475,8 @@ export function SandboxBilling({
                   <p className="mt-1 text-xs text-muted-foreground">{date(operation.createdAt)}</p>
                   {operation.reasonCode === "PRORATION_CONFIRMATION_REQUIRED" && (
                     <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                      The provider quote exceeded your approved limit. No seat-change charge was
-                      attempted. Immediate seat increases remain disabled until the provider
+                      The provider quote exceeded your approved limit. No charge for a seat change
+                      was attempted. Immediate seat increases remain disabled until the provider
                       guarantees the approved charge.
                     </p>
                   )}
@@ -526,7 +526,7 @@ export function SandboxBilling({
         <p className="flex items-start gap-2 border-t border-border pt-4 text-xs leading-5 text-muted-foreground">
           <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           Live billing remains disabled. Trials, discounts and Enterprise invoicing are unavailable.
-          Model predictions remain closed pending model-owner validation.
+          Model predictions remain closed pending model owner validation.
         </p>
       </div>
     </section>

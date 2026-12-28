@@ -73,7 +73,7 @@ describe("Paddle sandbox billing UI", () => {
         },
       ],
     });
-    expect(screen.getByText(/No seat-change charge was attempted/)).toBeInTheDocument();
+    expect(screen.getByText(/No charge for a seat change was attempted/)).toBeInTheDocument();
     expect(screen.getByText(/Immediate seat increases remain disabled/)).toBeInTheDocument();
     expect(initialize).not.toHaveBeenCalled();
   });
@@ -174,7 +174,7 @@ describe("Paddle sandbox billing UI", () => {
   it("leaves ordinary members read-only and links to server MFA verification", () => {
     show({ ...data, canManage: false });
     expect(screen.queryByRole("button", { name: "Open sandbox checkout" })).not.toBeInTheDocument();
-    expect(screen.getByText(/Your billing information is read-only/)).toBeInTheDocument();
+    expect(screen.getByText(/Your billing information is read only/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Verify MFA" })).toHaveAttribute("href", "/two-factor");
   });
   it("submits interval, seats, version and request identity then opens only the server transaction", async () => {

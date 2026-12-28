@@ -35,6 +35,7 @@ import { Route as AppWorkspacesOrganisationIdAssessmentsRouteImport } from './ro
 import { Route as AppWorkspacesOrganisationIdAssetsRouteImport } from './routes/app.workspaces.$organisationId.assets'
 import { Route as AppWorkspacesOrganisationIdBillingRouteImport } from './routes/app.workspaces.$organisationId.billing'
 import { Route as AppWorkspacesOrganisationIdExplorerRouteImport } from './routes/app.workspaces.$organisationId.explorer'
+import { Route as AppWorkspacesOrganisationIdHelpRouteImport } from './routes/app.workspaces.$organisationId.help'
 import { Route as AppWorkspacesOrganisationIdProjectsRouteImport } from './routes/app.workspaces.$organisationId.projects'
 import { Route as AppWorkspacesOrganisationIdReportsRouteImport } from './routes/app.workspaces.$organisationId.reports'
 import { Route as AppWorkspacesOrganisationIdSettingsRouteImport } from './routes/app.workspaces.$organisationId.settings'
@@ -177,6 +178,12 @@ const AppWorkspacesOrganisationIdExplorerRoute =
     path: '/explorer',
     getParentRoute: () => AppWorkspacesOrganisationIdRoute,
   } as any)
+const AppWorkspacesOrganisationIdHelpRoute =
+  AppWorkspacesOrganisationIdHelpRouteImport.update({
+    id: '/help',
+    path: '/help',
+    getParentRoute: () => AppWorkspacesOrganisationIdRoute,
+  } as any)
 const AppWorkspacesOrganisationIdProjectsRoute =
   AppWorkspacesOrganisationIdProjectsRouteImport.update({
     id: '/projects',
@@ -234,6 +241,7 @@ export interface FileRoutesByFullPath {
   '/app/workspaces/$organisationId/assets': typeof AppWorkspacesOrganisationIdAssetsRoute
   '/app/workspaces/$organisationId/billing': typeof AppWorkspacesOrganisationIdBillingRoute
   '/app/workspaces/$organisationId/explorer': typeof AppWorkspacesOrganisationIdExplorerRoute
+  '/app/workspaces/$organisationId/help': typeof AppWorkspacesOrganisationIdHelpRoute
   '/app/workspaces/$organisationId/projects': typeof AppWorkspacesOrganisationIdProjectsRoute
   '/app/workspaces/$organisationId/reports': typeof AppWorkspacesOrganisationIdReportsRoute
   '/app/workspaces/$organisationId/settings': typeof AppWorkspacesOrganisationIdSettingsRoute
@@ -264,6 +272,7 @@ export interface FileRoutesByTo {
   '/app/workspaces/$organisationId/assets': typeof AppWorkspacesOrganisationIdAssetsRoute
   '/app/workspaces/$organisationId/billing': typeof AppWorkspacesOrganisationIdBillingRoute
   '/app/workspaces/$organisationId/explorer': typeof AppWorkspacesOrganisationIdExplorerRoute
+  '/app/workspaces/$organisationId/help': typeof AppWorkspacesOrganisationIdHelpRoute
   '/app/workspaces/$organisationId/projects': typeof AppWorkspacesOrganisationIdProjectsRoute
   '/app/workspaces/$organisationId/reports': typeof AppWorkspacesOrganisationIdReportsRoute
   '/app/workspaces/$organisationId/settings': typeof AppWorkspacesOrganisationIdSettingsRoute
@@ -298,6 +307,7 @@ export interface FileRoutesById {
   '/app/workspaces/$organisationId/assets': typeof AppWorkspacesOrganisationIdAssetsRoute
   '/app/workspaces/$organisationId/billing': typeof AppWorkspacesOrganisationIdBillingRoute
   '/app/workspaces/$organisationId/explorer': typeof AppWorkspacesOrganisationIdExplorerRoute
+  '/app/workspaces/$organisationId/help': typeof AppWorkspacesOrganisationIdHelpRoute
   '/app/workspaces/$organisationId/projects': typeof AppWorkspacesOrganisationIdProjectsRoute
   '/app/workspaces/$organisationId/reports': typeof AppWorkspacesOrganisationIdReportsRoute
   '/app/workspaces/$organisationId/settings': typeof AppWorkspacesOrganisationIdSettingsRoute
@@ -333,6 +343,7 @@ export interface FileRouteTypes {
     | '/app/workspaces/$organisationId/assets'
     | '/app/workspaces/$organisationId/billing'
     | '/app/workspaces/$organisationId/explorer'
+    | '/app/workspaces/$organisationId/help'
     | '/app/workspaces/$organisationId/projects'
     | '/app/workspaces/$organisationId/reports'
     | '/app/workspaces/$organisationId/settings'
@@ -363,6 +374,7 @@ export interface FileRouteTypes {
     | '/app/workspaces/$organisationId/assets'
     | '/app/workspaces/$organisationId/billing'
     | '/app/workspaces/$organisationId/explorer'
+    | '/app/workspaces/$organisationId/help'
     | '/app/workspaces/$organisationId/projects'
     | '/app/workspaces/$organisationId/reports'
     | '/app/workspaces/$organisationId/settings'
@@ -396,6 +408,7 @@ export interface FileRouteTypes {
     | '/app/workspaces/$organisationId/assets'
     | '/app/workspaces/$organisationId/billing'
     | '/app/workspaces/$organisationId/explorer'
+    | '/app/workspaces/$organisationId/help'
     | '/app/workspaces/$organisationId/projects'
     | '/app/workspaces/$organisationId/reports'
     | '/app/workspaces/$organisationId/settings'
@@ -606,6 +619,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppWorkspacesOrganisationIdExplorerRouteImport
       parentRoute: typeof AppWorkspacesOrganisationIdRoute
     }
+    '/app/workspaces/$organisationId/help': {
+      id: '/app/workspaces/$organisationId/help'
+      path: '/help'
+      fullPath: '/app/workspaces/$organisationId/help'
+      preLoaderRoute: typeof AppWorkspacesOrganisationIdHelpRouteImport
+      parentRoute: typeof AppWorkspacesOrganisationIdRoute
+    }
     '/app/workspaces/$organisationId/projects': {
       id: '/app/workspaces/$organisationId/projects'
       path: '/projects'
@@ -661,6 +681,7 @@ interface AppWorkspacesOrganisationIdRouteChildren {
   AppWorkspacesOrganisationIdAssetsRoute: typeof AppWorkspacesOrganisationIdAssetsRoute
   AppWorkspacesOrganisationIdBillingRoute: typeof AppWorkspacesOrganisationIdBillingRoute
   AppWorkspacesOrganisationIdExplorerRoute: typeof AppWorkspacesOrganisationIdExplorerRoute
+  AppWorkspacesOrganisationIdHelpRoute: typeof AppWorkspacesOrganisationIdHelpRoute
   AppWorkspacesOrganisationIdProjectsRoute: typeof AppWorkspacesOrganisationIdProjectsRoute
   AppWorkspacesOrganisationIdReportsRoute: typeof AppWorkspacesOrganisationIdReportsRoute
   AppWorkspacesOrganisationIdSettingsRoute: typeof AppWorkspacesOrganisationIdSettingsRoute
@@ -679,6 +700,7 @@ const AppWorkspacesOrganisationIdRouteChildren: AppWorkspacesOrganisationIdRoute
       AppWorkspacesOrganisationIdBillingRoute,
     AppWorkspacesOrganisationIdExplorerRoute:
       AppWorkspacesOrganisationIdExplorerRoute,
+    AppWorkspacesOrganisationIdHelpRoute: AppWorkspacesOrganisationIdHelpRoute,
     AppWorkspacesOrganisationIdProjectsRoute:
       AppWorkspacesOrganisationIdProjectsRoute,
     AppWorkspacesOrganisationIdReportsRoute:

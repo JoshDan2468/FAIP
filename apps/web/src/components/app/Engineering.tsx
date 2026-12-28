@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useRouter } from "@tanstack/react-router";
-import { ArrowLeft, FolderOpen, RotateCcw } from "lucide-react";
+import { ArrowLeft, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { workspaceRequest } from "@/lib/workspace-client";
 import { dateTime } from "@/lib/engineering";
@@ -26,12 +26,9 @@ export function EngineeringHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <header className="engineering-page-header mb-6 flex flex-wrap items-start justify-between gap-4">
       <div>
-        <p className="mb-2 text-xs font-medium tracking-widest text-primary uppercase">
-          Engineering records
-        </p>
-        <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
+        <h1 className="engineering-page-title">{title}</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>
       </div>
       {children}
@@ -39,12 +36,32 @@ export function EngineeringHeader({
   );
 }
 
-export function EngineeringEmpty({ title, children }: { title: string; children: ReactNode }) {
+export function EngineeringEmpty({
+  title,
+  children,
+  icon = "projects-briefcase.png",
+  className = "",
+  page = false,
+}: {
+  title: string;
+  children: ReactNode;
+  icon?: string;
+  className?: string;
+  page?: boolean;
+}) {
   return (
-    <div className="rounded-xl border border-dashed border-border bg-background px-6 py-12 text-center">
-      <FolderOpen className="mx-auto mb-4 size-7 text-primary" aria-hidden="true" />
+    <div className={`engineering-empty-state${page ? " is-page-empty" : ""} ${className}`}>
+      <img
+        src={`/icons/fluent-emoji-3d/${icon}`}
+        alt=""
+        aria-hidden="true"
+        width={56}
+        height={56}
+      />
       <h3 className="font-semibold">{title}</h3>
-      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">{children}</p>
+      <div className="engineering-empty-state-copy mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
+        {children}
+      </div>
     </div>
   );
 }

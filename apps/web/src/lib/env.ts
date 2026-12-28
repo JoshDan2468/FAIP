@@ -9,7 +9,7 @@ import { z } from "zod";
  * - Defaults are provided so local development works smoothly out of the box.
  */
 export const publicEnvSchema = z.object({
-  VITE_APP_NAME: z.string().default("FAIP — Flow Assurance Intelligence Platform"),
+  VITE_APP_NAME: z.string().default("FAIP: Flow Assurance Intelligence Platform"),
   VITE_APP_ENV: z.enum(["development", "test", "staging", "production"]).default("development"),
   VITE_API_BASE_URL: z.string().url().default("http://localhost:4000/api"),
   VITE_ENABLE_DEMO_MODE: z

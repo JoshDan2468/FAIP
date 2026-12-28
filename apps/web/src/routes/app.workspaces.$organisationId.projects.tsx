@@ -1,13 +1,15 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { Plus, ArrowUpRight, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { projectSchema, type ProjectInput } from "@faip/contracts";
 import { getProjects, engineeringSearchSchema, dateTime } from "@/lib/engineering";
 import { workspaceRequest, emptyResponse, WorkspaceError } from "@/lib/workspace-client";
 import { feedback } from "@/lib/feedback";
+import { refreshAfterProjectEdit } from "@/lib/project-edit-refresh";
 import { Route as WorkspaceRoute } from "./app.workspaces.$organisationId";
 import { Button } from "@/components/ui/button";
 import { ProjectForm } from "@/components/app/ProjectForm";
+import { useProjectCreate } from "@/components/app/ProjectCreateContext";
 import { ProjectAssetsSection } from "@/components/app/ProjectAssetsSection";
 import {
   Dialog,
@@ -22,7 +24,6 @@ import {
   EngineeringError,
   RecordHistory,
   RecordMetadata,
-  BackButton,
 } from "@/components/app/Engineering";
 
 export const Route = createFileRoute("/app/workspaces/$organisationId/projects")({
@@ -32,7 +33,7 @@ export const Route = createFileRoute("/app/workspaces/$organisationId/projects")
     getProjects({ data: { organisationId: params.organisationId, ...deps } }),
   staleTime: 0,
   gcTime: 0,
-  head: () => ({ meta: [{ title: "Projects — FAIP" }] }),
+  head: () => ({ meta: [{ title: "Projects: FAIP" }] }),
   pendingComponent: () => (
     <p role="status" className="py-8 text-sm text-muted-foreground">
       Loading projects…
@@ -49,140 +50,180 @@ function Projects() {
   const search = Route.useSearch();
   const router = useRouter();
   const navigate = Route.useNavigate();
-  const [creating, setCreating] = useState(false);
-  const [notice, setNotice] = useState("");
+  const { openProjectCreate } = useProjectCreate();
+  const [editing, setEditing] = useState(false);
+  const [refreshAfterEdit, setRefreshAfterEdit] = useState(false);
+  const [restoreEditFocus, setRestoreEditFocus] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const deletePending = useRef(false);
   const [deleteError, setDeleteError] = useState("");
-  const [reloadKey, setReloadKey] = useState(0);
   const canWrite = workspace.permissions.includes("engineering.write");
   const canDelete = workspace.permissions.includes("engineering.delete");
   const base = `/organisations/${organisationId}/projects`;
 
-  async function save(input: ProjectInput) {
-    const saved = await workspaceRequest(
-      record && !creating ? `${base}/${record.id}` : base,
-      projectSchema,
-      record && !creating ? "PATCH" : "POST",
-      record && !creating ? { ...input, expectedVersion: record.version } : input,
+  useEffect(() => {
+    if (!refreshAfterEdit) return;
+    setRefreshAfterEdit(false);
+    void refreshAfterProjectEdit(
+      () => router.invalidate(),
+      () => {
+        feedback.warning(
+          "project-save",
+          "Project saved, but the page could not refresh. Reload to view it.",
+        );
+      },
     );
-    setCreating(false);
-    setNotice("");
+  }, [refreshAfterEdit, router]);
+
+  useEffect(() => {
+    if (!restoreEditFocus || editing) return;
+    setRestoreEditFocus(false);
+    requestAnimationFrame(() => {
+      document.querySelector<HTMLElement>("#project-edit-trigger")?.focus();
+    });
+  }, [editing, restoreEditFocus]);
+
+  useEffect(() => {
+    if (!search.create) return;
+    openProjectCreate();
+    void navigate({ search: { after: search.after } });
+  }, [navigate, openProjectCreate, search.after, search.create]);
+
+  async function save(input: ProjectInput) {
+    if (!record) throw new Error("This project is no longer available. Reload and try again.");
+    const saved = await workspaceRequest(`${base}/${record.id}`, projectSchema, "PATCH", {
+      ...input,
+      expectedVersion: record.version,
+    });
     feedback.success("project-save", `Project saved as revision ${saved.version}.`);
-    try {
-      await navigate({ search: { id: saved.id } });
-      await router.invalidate();
-    } catch {
-      feedback.warning(
-        "project-save",
-        "Project saved, but the page could not refresh. Reload to view it.",
-      );
-    }
   }
 
   return (
     <>
       <EngineeringHeader
         title="Projects"
-        description="Organise pipeline assets into engineering projects. Every saved change creates a revision."
+        description="Organise pipeline assets and prediction history."
       >
-        {canWrite && !creating && (
-          <Button
-            onClick={() => {
-              setCreating(true);
-              setConfirmDelete(false);
-              setNotice("");
-            }}
-          >
-            <Plus aria-hidden="true" /> New project
+        {canWrite && (
+          <Button onClick={(event) => openProjectCreate(event.currentTarget)}>
+            Create project
           </Button>
         )}
       </EngineeringHeader>
-      {notice && (
-        <p role="status" className="mb-5 rounded-lg border border-teal/30 bg-teal/5 p-3 text-sm">
-          {notice}
-        </p>
-      )}
       {!canWrite && (
         <p className="mb-5 text-sm text-muted-foreground">
-          Your workspace role provides read-only access to engineering records.
+          Your workspace role provides read only access to engineering records.
         </p>
       )}
-      {creating || record ? (
-        <>
-          <BackButton
-            onClick={() => {
-              setCreating(false);
+      {record ? (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open) {
+              setEditing(false);
               setConfirmDelete(false);
               setDeleteError("");
-              void navigate({ search: {} });
-            }}
-          />
-          <section className="rounded-xl border border-border bg-background p-5 sm:p-8">
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-              <h3 className="break-words text-lg font-semibold">
-                {creating ? "Create project" : record?.name}
-              </h3>
-              {record && !creating && (
-                <span className="rounded-md border border-border bg-surface-alt px-2.5 py-1 text-xs capitalize">
-                  {record.status} · Revision {record.version}
-                </span>
-              )}
+              void navigate({ search: { after: search.after } }).then(() => {
+                requestAnimationFrame(() => {
+                  document
+                    .querySelector<HTMLElement>(`[data-project-details-trigger="${record.id}"]`)
+                    ?.focus();
+                });
+              });
+            }
+          }}
+        >
+          <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-4xl overflow-y-auto sm:rounded-2xl">
+            <DialogHeader className="pr-8">
+              <DialogTitle>Project details</DialogTitle>
+              <DialogDescription>
+                Saved information and records for {record.name}.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4 pr-8">
+              <div className="flex min-w-0 items-start gap-3">
+                <img
+                  src="/icons/fluent-emoji-3d/projects-briefcase.png"
+                  alt=""
+                  aria-hidden="true"
+                  width={44}
+                  height={44}
+                  className="shrink-0 object-contain"
+                />
+                <div className="min-w-0">
+                  <h3 className="break-words text-lg font-semibold">{record.name}</h3>
+                  <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">
+                    {record.description || "No description entered."}
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-md border border-border bg-surface-alt px-2.5 py-1 text-xs capitalize">
+                {record.status} · Revision {record.version}
+              </span>
             </div>
-            {canWrite ? (
+            {!editing && (canWrite || canDelete) && (
+              <div className="flex flex-wrap gap-2">
+                {canWrite && (
+                  <Button id="project-edit-trigger" onClick={() => setEditing(true)}>
+                    Edit project
+                  </Button>
+                )}
+                {canDelete && (
+                  <Button variant="outline" onClick={() => setConfirmDelete(true)}>
+                    <Trash2 aria-hidden="true" /> Delete project
+                  </Button>
+                )}
+              </div>
+            )}
+            {editing && canWrite ? (
               <ProjectForm
-                key={creating ? "new" : `${record?.id}-${record?.version}-${reloadKey}`}
-                {...(!creating && record ? { project: record } : {})}
+                key={`project-form-${record.id}-${record.version}`}
+                project={record}
                 onSave={save}
-                onReload={() => {
-                  void router.invalidate().then(() => setReloadKey((value) => value + 1));
+                onSaved={() => {
+                  setEditing(false);
+                  setRefreshAfterEdit(true);
+                  setRestoreEditFocus(true);
                 }}
+                onCancel={() => {
+                  setEditing(false);
+                  setRestoreEditFocus(true);
+                }}
+                onReload={() => void router.invalidate()}
               />
             ) : (
-              record && (
-                <dl className="grid gap-4 text-sm">
-                  <div>
-                    <dt className="text-muted-foreground">Project name</dt>
-                    <dd className="mt-1 font-medium">{record.name}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted-foreground">Description</dt>
-                    <dd className="mt-1 whitespace-pre-wrap">
-                      {record.description || "No description entered."}
-                    </dd>
-                  </div>
-                </dl>
-              )
+              <dl className="grid gap-4 text-sm sm:grid-cols-2">
+                <div>
+                  <dt className="text-muted-foreground">Project name</dt>
+                  <dd className="mt-1 font-medium">{record.name}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Status</dt>
+                  <dd className="mt-1 capitalize">{record.status}</dd>
+                </div>
+              </dl>
             )}
-            {record && !creating && (
-              <>
-                <RecordMetadata record={record} displayActorNames />
-              </>
+            <RecordMetadata record={record} displayActorNames />
+            {assets && (
+              <ProjectAssetsSection
+                key={record.id}
+                organisationId={organisationId}
+                project={record}
+                initialPage={assets}
+                projects={page}
+                canWrite={canWrite}
+              />
             )}
-          </section>
-          {record && assets && !creating && (
-            <ProjectAssetsSection
-              key={record.id}
-              organisationId={organisationId}
-              project={record}
-              initialPage={assets}
-              canWrite={canWrite}
-            />
-          )}
-          {record && revisions && !creating && (
-            <RecordHistory
-              key={`${record.id}-${record.version}`}
-              initial={revisions}
-              path={`${base}/${record.id}/revisions`}
-              displayActorNames
-            />
-          )}
-          {record && canDelete && !creating && (
-            <section className="mt-6 border-t border-border pt-5">
-              <Button variant="outline" onClick={() => setConfirmDelete(true)}>
-                <Trash2 aria-hidden="true" /> Delete project
-              </Button>
+            {revisions && (
+              <RecordHistory
+                key={`project-history-${record.id}-${record.version}`}
+                initial={revisions}
+                path={`${base}/${record.id}/revisions`}
+                displayActorNames
+              />
+            )}
+            {canDelete && (
               <Dialog
                 open={confirmDelete}
                 onOpenChange={(open) => !deleting && setConfirmDelete(open)}
@@ -214,14 +255,17 @@ function Projects() {
                             expectedVersion: record.version,
                           });
                           setConfirmDelete(false);
-                          setNotice("Project deleted. Revision history is retained.");
+                          feedback.success(
+                            "project-delete",
+                            "Project deleted. Revision history is retained.",
+                          );
                           try {
-                            await navigate({ search: {} });
+                            await navigate({ search: { after: search.after } });
                             await router.invalidate();
                           } catch {
                             feedback.warning(
                               "project-delete",
-                              "Project deleted, but the page could not refresh. Reload to view the register.",
+                              "Project deleted, but the register could not refresh. Reload to view it.",
                             );
                           }
                         } catch (cause) {
@@ -248,59 +292,81 @@ function Projects() {
                   </div>
                 </DialogContent>
               </Dialog>
-            </section>
-          )}
-        </>
+            )}
+          </DialogContent>
+        </Dialog>
       ) : (
         <>
-          {page.items.length === 0 ? (
-            <EngineeringEmpty title="No projects yet">
-              {canWrite
-                ? "Create a project to begin organising your pipeline assets and their engineering specifications."
-                : "Projects created by your engineering team will appear here."}
-            </EngineeringEmpty>
-          ) : (
-            <section
-              className="overflow-hidden rounded-xl border border-border bg-background"
-              aria-label="Project register"
-            >
-              <div className="flex items-center justify-between border-b border-border bg-surface-alt px-5 py-3 text-xs text-muted-foreground">
-                <span>Project register</span>
-                <span>{page.items.length} on this page</span>
-              </div>
-              <ul className="divide-y divide-border">
+          <section className="engineering-register-panel" aria-label="Project register">
+            <div className="engineering-register-heading">
+              <h2>All projects</h2>
+              <span className="engineering-record-count">
+                {page.items.length} {page.items.length === 1 ? "project" : "projects"}
+                {page.nextCursor ? " on this page" : ""}
+              </span>
+            </div>
+            {page.items.length === 0 ? (
+              <EngineeringEmpty
+                title="No projects yet"
+                icon="projects-briefcase.png"
+                page
+                className="is-compact-register-empty"
+              >
+                {canWrite
+                  ? "Your saved engineering projects will appear here."
+                  : "Projects created by your engineering team will appear here."}
+                {canWrite && (
+                  <Button
+                    className="mt-4"
+                    variant="outline"
+                    size="sm"
+                    onClick={(event) => openProjectCreate(event.currentTarget)}
+                  >
+                    Create project
+                  </Button>
+                )}
+              </EngineeringEmpty>
+            ) : (
+              <ul className="engineering-project-register-list">
                 {page.items.map((project) => (
-                  <li key={project.id}>
-                    <Link
-                      to="/app/workspaces/$organisationId/projects"
-                      params={{ organisationId }}
-                      search={{ id: project.id }}
-                      className="flex items-center justify-between gap-4 px-5 py-5 transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
-                    >
-                      <div className="min-w-0">
-                        <p className="break-words text-sm font-semibold">{project.name}</p>
-                        <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">
-                          {project.description || "No description entered."}
-                        </p>
-                        <p className="mt-2 text-xs text-muted-foreground">
-                          Updated {dateTime(project.updatedAt)}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-3">
-                        <span className="hidden text-xs text-muted-foreground sm:block">
-                          Rev {project.version}
-                        </span>
-                        <span className="rounded-md bg-surface-alt px-2 py-1 text-xs capitalize">
-                          {project.status}
-                        </span>
-                        <ArrowUpRight className="size-4 text-primary" aria-hidden="true" />
-                      </div>
-                    </Link>
+                  <li key={project.id} className="engineering-project-register-row">
+                    <img
+                      src="/icons/fluent-emoji-3d/projects-briefcase.png"
+                      alt=""
+                      aria-hidden="true"
+                      width={44}
+                      height={44}
+                      className="shrink-0 object-contain"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <h3 className="break-words text-sm font-semibold">{project.name}</h3>
+                      <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">
+                        {project.description || "No description entered."}
+                      </p>
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        Updated {dateTime(project.updatedAt)} · Revision {project.version}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3 sm:justify-end">
+                      <span className="rounded-md bg-surface-alt px-2.5 py-1 text-xs capitalize">
+                        {project.status}
+                      </span>
+                      <Button asChild size="sm" variant="outline">
+                        <Link
+                          data-project-details-trigger={project.id}
+                          to="/app/workspaces/$organisationId/projects"
+                          params={{ organisationId }}
+                          search={{ id: project.id }}
+                        >
+                          Details
+                        </Link>
+                      </Button>
+                    </div>
                   </li>
                 ))}
               </ul>
-            </section>
-          )}
+            )}
+          </section>
           {page.nextCursor && (
             <Button asChild variant="outline" className="mt-5">
               <Link

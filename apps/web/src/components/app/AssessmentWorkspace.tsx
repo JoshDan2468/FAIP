@@ -1,13 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import {
-  ArrowUpRight,
-  CircleAlert,
-  Download,
-  FileCheck2,
-  GitCompareArrows,
-  RotateCcw,
-  ShieldAlert,
-} from "lucide-react";
+import { ArrowUpRight, Download, GitCompareArrows, RotateCcw, ShieldAlert } from "lucide-react";
 import {
   hasOrganisationPermission,
   modelInputSpecification,
@@ -23,7 +15,10 @@ import {
   type WorkspaceList,
 } from "@faip/contracts";
 import { Button } from "@/components/ui/button";
-import { fieldLabels } from "./ScenarioInputEditor";
+import { RadixSelectField } from "@/components/ui/fields";
+import { SelectItem } from "@/components/ui/select";
+import { useProjectCreate } from "@/components/app/ProjectCreateContext";
+import { fieldLabels, scenarioInputGroups } from "./ScenarioInputEditor";
 import { PersistentAssessmentHistory } from "@/components/app/PersistentAssessmentHistory";
 import { EngineeringEmpty, EngineeringHeader } from "@/components/app/Engineering";
 import { WorkspaceError, workspaceRequest } from "@/lib/workspace-client";
@@ -61,7 +56,6 @@ export async function readAllPages<T>(path: string, schema: PageSchema<T>): Prom
 }
 
 function RecordSelector({
-  id,
   label,
   value,
   disabled,
@@ -69,7 +63,6 @@ function RecordSelector({
   children,
   onChange,
 }: {
-  id: string;
   label: string;
   value: string;
   disabled?: boolean;
@@ -78,24 +71,19 @@ function RecordSelector({
   onChange(value: string): void;
 }) {
   return (
-    <div className="min-w-0 rounded-xl border border-border bg-background p-4">
-      <label htmlFor={id} className="mb-2 block text-sm font-medium">
-        {label}
-      </label>
-      <select
-        id={id}
+    <div className="min-w-0">
+      <RadixSelectField
         value={value}
-        disabled={disabled || loading}
-        onChange={(event) => onChange(event.target.value)}
-        className="min-h-11 w-full min-w-0 rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
+        disabled={Boolean(disabled || loading)}
+        label={label}
+        width="full"
+        placeholder={
+          loading ? `Loading ${label.toLowerCase()}...` : `Choose ${label.toLowerCase()}`
+        }
+        onValueChange={onChange}
       >
         {children}
-      </select>
-      {loading && (
-        <p role="status" className="mt-2 text-xs text-muted-foreground">
-          Loading {label.toLowerCase()}…
-        </p>
-      )}
+      </RadixSelectField>
     </div>
   );
 }
@@ -119,6 +107,7 @@ export function AssessmentWorkspace({
   workspaces: WorkspaceList["items"];
   initialSelection?: { projectId?: string; assetId?: string; scenarioId?: string } | undefined;
 }) {
+  const { openProjectCreate } = useProjectCreate();
   const canRead = workspace.permissions.includes("engineering.read");
   const initialProjectId = initialSelection?.projectId;
   const initialAssetId = initialSelection?.assetId;
@@ -144,6 +133,12 @@ export function AssessmentWorkspace({
   const [comparisonRetry, setComparisonRetry] = useState(0);
   const [exporting, setExporting] = useState<"review" | "comparison" | null>(null);
   const [exportError, setExportError] = useState("");
+  const [reviewStage, setReviewStage] = useState(0);
+  const savedInputCount = scenario
+    ? modelInputSpecification.filter((field) => scenario.modelInputs[field.name] !== undefined)
+        .length
+    : 0;
+  const reviewGroup = scenarioInputGroups[reviewStage] ?? scenarioInputGroups[0];
 
   const selectableWorkspaces = useMemo(() => {
     const choices = [
@@ -419,8 +414,8 @@ export function AssessmentWorkspace({
     return (
       <>
         <EngineeringHeader
-          title="Assessment preparation"
-          description="Review saved engineering scenario data and readiness findings."
+          title="Project Prediction"
+          description="Select an existing project and prepare your next analysis."
         />
         <section role="alert" className="rounded-xl border border-border bg-background p-5">
           <h3 className="font-semibold">Engineering read access required</h3>
@@ -436,50 +431,52 @@ export function AssessmentWorkspace({
   return (
     <>
       <EngineeringHeader
-        title="Assessment preparation"
-        description="Review a saved operating scenario, prepare an immutable assessment snapshot, and follow its workspace-scoped history. Prediction execution remains unavailable."
-      >
-        <span className="inline-flex min-h-9 items-center gap-2 rounded-full border border-border bg-background px-3 text-xs font-medium text-muted-foreground">
-          <FileCheck2 size={15} aria-hidden="true" /> Preparation only
-        </span>
-      </EngineeringHeader>
+        title="Project Prediction"
+        description="Select an existing project and prepare your next analysis."
+      />
 
-      <section aria-label="Select engineering records" className="mb-6">
-        <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
-          <span className="grid size-6 place-items-center rounded-full bg-primary/10 text-xs text-primary">
-            1
-          </span>
-          Select authorised engineering records
-        </div>
-        <div className="grid min-w-0 gap-3 lg:grid-cols-4">
-          <div className="min-w-0 rounded-xl border border-border bg-background p-4">
-            <label htmlFor="assessment-workspace" className="mb-2 block text-sm font-medium">
-              Workspace
-            </label>
-            <select
-              id="assessment-workspace"
+      <section
+        aria-label="Select project data"
+        className="mb-6 max-w-5xl rounded-xl border border-border bg-background p-4 shadow-[0_2px_4px_rgb(14_42_62_/_4%)] sm:p-5"
+      >
+        <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+          {selectableWorkspaces.length > 1 ? (
+            <RadixSelectField
+              label="Workspace"
               value={organisationId}
-              onChange={(event) => {
-                const nextId = event.target.value;
+              width="full"
+              placeholder="Choose workspace"
+              onValueChange={(nextId) => {
                 if (nextId && nextId !== organisationId) {
                   window.location.assign(
                     `/app/workspaces/${encodeURIComponent(nextId)}/assessments`,
                   );
                 }
               }}
-              className="min-h-11 w-full min-w-0 rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {selectableWorkspaces.map((item) => (
-                <option key={item.id} value={item.id}>
+                <SelectItem key={item.id} value={item.id}>
                   {item.name}
-                </option>
+                </SelectItem>
               ))}
-            </select>
-          </div>
+            </RadixSelectField>
+          ) : (
+            <div className="min-w-0">
+              <span className="mb-1.5 block px-1 text-xs font-medium text-muted-foreground">
+                Workspace
+              </span>
+              <div
+                className="flex h-12 min-w-0 items-center rounded-[14px] bg-[var(--field-readonly)] px-3.5 text-sm font-medium text-foreground shadow-[inset_0_1px_2px_rgb(7_24_39_/_5%)]"
+                title={workspace.organisation.name}
+              >
+                <span className="truncate">{workspace.organisation.name}</span>
+              </div>
+            </div>
+          )}
           <RecordSelector
-            id="assessment-project"
             label="Project"
             value={projectId}
+            disabled={projectRecords.length === 0 || Boolean(projectLoad.error)}
             loading={projectLoad.loading}
             onChange={(next) => {
               setProjectId(next);
@@ -490,15 +487,13 @@ export function AssessmentWorkspace({
               setComparisonScenario(null);
             }}
           >
-            <option value="">Choose a project</option>
             {projectRecords.map((item) => (
-              <option key={item.id} value={item.id}>
+              <SelectItem key={item.id} value={item.id}>
                 {item.name}
-              </option>
+              </SelectItem>
             ))}
           </RecordSelector>
           <RecordSelector
-            id="assessment-asset"
             label="Pipeline asset"
             value={assetId}
             disabled={!projectId || projectLoad.loading || assetRecords.length === 0}
@@ -511,32 +506,30 @@ export function AssessmentWorkspace({
               setComparisonScenario(null);
             }}
           >
-            <option value="">Choose an asset</option>
             {assetRecords.map((item) => (
-              <option key={item.id} value={item.id}>
+              <SelectItem key={item.id} value={item.id}>
                 {item.identifier} · {item.name}
-              </option>
+              </SelectItem>
             ))}
           </RecordSelector>
           <RecordSelector
-            id="assessment-scenario"
             label="Operating scenario"
             value={scenarioId}
             disabled={!assetId || scenarioRecords.length === 0}
             loading={scenarioLoad.loading}
             onChange={(next) => {
               setScenarioId(next);
+              setReviewStage(0);
               if (next === comparisonScenarioId) {
                 setComparisonScenarioId("");
                 setComparisonScenario(null);
               }
             }}
           >
-            <option value="">Choose a draft scenario</option>
             {scenarioRecords.map((item) => (
-              <option key={item.id} value={item.id}>
+              <SelectItem key={item.id} value={item.id}>
                 {item.name} · Revision {item.version}
-              </option>
+              </SelectItem>
             ))}
           </RecordSelector>
         </div>
@@ -551,30 +544,32 @@ export function AssessmentWorkspace({
         )}
         {projectRecords.length === 0 && !projectLoad.loading && !projectLoad.error && (
           <div className="mt-4">
-            <EngineeringEmpty title="No projects in this workspace">
-              Create or join an engineering project before preparing an assessment.
+            <EngineeringEmpty title="No projects in this workspace" icon="projects-briefcase.png">
+              Create a project to organise its assets and operating scenarios.
               {workspace.permissions.includes("engineering.write") && (
-                <a
-                  className="mt-3 block font-medium text-primary underline underline-offset-4"
-                  href={`/app/workspaces/${organisationId}/projects`}
+                <Button
+                  className="mt-4"
+                  type="button"
+                  onClick={(event) => openProjectCreate(event.currentTarget)}
                 >
                   Create a project
-                </a>
+                </Button>
               )}
             </EngineeringEmpty>
           </div>
         )}
         {projectId && assetRecords.length === 0 && !assetLoad.loading && !assetLoad.error && (
           <div className="mt-4">
-            <EngineeringEmpty title="No pipeline assets in this project">
+            <EngineeringEmpty title="No pipeline assets in this project" icon="pipeline-flow.svg">
               Add a pipeline asset to the selected project before choosing an operating scenario.
               {workspace.permissions.includes("engineering.write") && (
-                <a
-                  className="mt-3 block font-medium text-primary underline underline-offset-4"
-                  href={`/app/workspaces/${organisationId}/assets?projectId=${projectId}&create=true`}
-                >
-                  Add a pipeline asset
-                </a>
+                <Button className="mt-4" asChild variant="outline">
+                  <a
+                    href={`/app/workspaces/${organisationId}/assets?projectId=${projectId}&create=true`}
+                  >
+                    Add pipeline asset
+                  </a>
+                </Button>
               )}
             </EngineeringEmpty>
           </div>
@@ -584,16 +579,20 @@ export function AssessmentWorkspace({
           !scenarioLoad.loading &&
           !scenarioLoad.error && (
             <div className="mt-4">
-              <EngineeringEmpty title="No operating scenario drafts for this asset">
+              <EngineeringEmpty
+                title="No operating scenario drafts for this asset"
+                icon="assessment-clipboard.png"
+              >
                 Create a draft in the asset’s Scenarios section, then return here to review its
                 readiness.
                 {workspace.permissions.includes("engineering.write") && (
-                  <a
-                    className="mt-3 block font-medium text-primary underline underline-offset-4"
-                    href={`/app/workspaces/${organisationId}/assets?id=${assetId}&projectId=${projectId}&section=scenarios`}
-                  >
-                    Create an operating scenario
-                  </a>
+                  <Button className="mt-4" asChild variant="outline">
+                    <a
+                      href={`/app/workspaces/${organisationId}/assets?id=${assetId}&projectId=${projectId}&section=scenarios`}
+                    >
+                      Manage operating scenarios
+                    </a>
+                  </Button>
                 )}
               </EngineeringEmpty>
             </div>
@@ -633,34 +632,179 @@ export function AssessmentWorkspace({
         </div>
       )}
       {scenario && project && asset && (
-        <AssessmentReview
+        <section
+          className="prediction-workflow prediction-project-workflow"
+          aria-label="Project prediction review"
+        >
+          <nav className="prediction-progress" aria-label="Saved scenario review stages">
+            {[...scenarioInputGroups.map((group) => group.title), "Review & save"].map(
+              (label, index) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-label={`Stage ${index + 1}: ${label}`}
+                  aria-current={reviewStage === index ? "step" : undefined}
+                  onClick={() => setReviewStage(index)}
+                  className={
+                    reviewStage === index ? "is-active" : reviewStage > index ? "is-complete" : ""
+                  }
+                >
+                  <span className="prediction-progress-number">
+                    {reviewStage > index ? "✓" : index + 1}
+                  </span>
+                  <span className="prediction-progress-label">{label}</span>
+                </button>
+              ),
+            )}
+          </nav>
+          <div className="prediction-workflow-layout">
+            <aside className="prediction-workflow-rail" aria-label="Saved scenario sections">
+              <p className="prediction-rail-label">Workflow</p>
+              {[...scenarioInputGroups.map((group) => group.title), "Review & save"].map(
+                (label, index) => (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-label={`Stage ${index + 1}: ${label}`}
+                    aria-current={reviewStage === index ? "step" : undefined}
+                    onClick={() => setReviewStage(index)}
+                    className={reviewStage === index ? "is-active" : ""}
+                  >
+                    <span className="prediction-rail-number">{index + 1}</span>
+                    <span className="prediction-rail-copy">
+                      <strong>{label}</strong>
+                      <small>
+                        {index === 5
+                          ? "Assessment preparation"
+                          : `${scenarioInputGroups[index]?.fields.length ?? 0} saved model inputs`}
+                      </small>
+                    </span>
+                  </button>
+                ),
+              )}
+              <div className="prediction-completion-card">
+                <strong>Saved input progress</strong>
+                <b>{savedInputCount} / 18</b>
+                <progress max={18} value={savedInputCount} aria-label="Saved input completeness" />
+                <small>Saved scenario · revision {scenario.version}</small>
+              </div>
+            </aside>
+            <div className="prediction-workflow-content">
+              <div className="prediction-workflow-mobile-status" aria-live="polite">
+                <span>Step {reviewStage + 1} of 6</span>
+                <label className="sr-only" htmlFor="saved-scenario-stage">
+                  Choose review stage
+                </label>
+                <select
+                  id="saved-scenario-stage"
+                  value={reviewStage}
+                  onChange={(event) => setReviewStage(Number(event.target.value))}
+                >
+                  {[...scenarioInputGroups.map((group) => group.title), "Review & save"].map(
+                    (label, index) => (
+                      <option key={label} value={index}>
+                        {label}
+                      </option>
+                    ),
+                  )}
+                </select>
+                <span>{savedInputCount} / 18 values</span>
+              </div>
+              {reviewStage < 5 && reviewGroup ? (
+                <section className="prediction-input-panel" aria-labelledby="saved-stage-title">
+                  <div className="prediction-panel-heading">
+                    <div>
+                      <h3 id="saved-stage-title">{reviewGroup.title}</h3>
+                      <p>Saved values and recorded source notes for this scenario.</p>
+                    </div>
+                    <span>Step {reviewStage + 1} of 6</span>
+                  </div>
+                  <dl className="prediction-saved-fields">
+                    {reviewGroup.fields.map((name) => {
+                      const spec = modelInputSpecification.find((item) => item.name === name)!;
+                      const value = scenario.modelInputs[name as keyof typeof scenario.modelInputs];
+                      const source =
+                        scenario.inputSources[name as keyof typeof scenario.inputSources];
+                      return (
+                        <div key={name}>
+                          <dt>
+                            {fieldLabels[name as keyof typeof fieldLabels]} <code>{name}</code>
+                          </dt>
+                          <dd>{value === undefined ? "Missing" : String(value)}</dd>
+                          <small>Source: {source?.trim() || "Not provided"}</small>
+                          <small>
+                            {spec.expectedType === "integer" ? "Whole number" : "Numeric input"} ·
+                            unit not confirmed
+                          </small>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                  <div className="prediction-workflow-actions">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={reviewStage === 0}
+                      onClick={() => setReviewStage((stage) => Math.max(0, stage - 1))}
+                    >
+                      Back
+                    </Button>
+                    <span>Review saved scenario values</span>
+                    <Button
+                      type="button"
+                      onClick={() => setReviewStage((stage) => Math.min(5, stage + 1))}
+                    >
+                      Next:{" "}
+                      {reviewStage === 4
+                        ? "Review & save"
+                        : (scenarioInputGroups[reviewStage + 1]?.title ?? "Review & save")}
+                    </Button>
+                  </div>
+                </section>
+              ) : (
+                <>
+                  <AssessmentReview
+                    organisationId={organisationId}
+                    workspaceName={workspace.organisation.name}
+                    project={project}
+                    asset={asset}
+                    scenario={scenario}
+                    comparisonRecords={scenarioRecords}
+                    comparisonScenarioId={comparisonScenarioId}
+                    comparisonScenario={comparisonScenario}
+                    comparisonLoad={comparisonLoad}
+                    onComparisonScenarioChange={(next) => {
+                      setComparisonScenarioId(next);
+                      setExportError("");
+                    }}
+                    onRetryComparison={() => setComparisonRetry((value) => value + 1)}
+                    onExportReview={() => void exportReview(false)}
+                    onExportComparison={() => void exportReview(true)}
+                    exporting={exporting}
+                    exportError={exportError}
+                  />
+                  <PersistentAssessmentHistory
+                    organisationId={organisationId}
+                    workspace={workspace}
+                    project={project}
+                    asset={asset}
+                    scenario={scenario}
+                  />
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+      {!scenario && (
+        <PersistentAssessmentHistory
           organisationId={organisationId}
-          workspaceName={workspace.organisation.name}
+          workspace={workspace}
           project={project}
           asset={asset}
-          scenario={scenario}
-          comparisonRecords={scenarioRecords}
-          comparisonScenarioId={comparisonScenarioId}
-          comparisonScenario={comparisonScenario}
-          comparisonLoad={comparisonLoad}
-          onComparisonScenarioChange={(next) => {
-            setComparisonScenarioId(next);
-            setExportError("");
-          }}
-          onRetryComparison={() => setComparisonRetry((value) => value + 1)}
-          onExportReview={() => void exportReview(false)}
-          onExportComparison={() => void exportReview(true)}
-          exporting={exporting}
-          exportError={exportError}
+          scenario={null}
         />
       )}
-      <PersistentAssessmentHistory
-        organisationId={organisationId}
-        workspace={workspace}
-        project={project}
-        asset={asset}
-        scenario={scenario}
-      />
     </>
   );
 }
@@ -831,7 +975,7 @@ function AssessmentReview({
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 id="assessment-readiness-title" className="text-base font-semibold">
-                Assessment readiness — blocked
+                Assessment readiness: blocked
               </h3>
               <span className="rounded-md border border-amber-500/35 px-2 py-1 text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-200">
                 Preparation only
@@ -852,7 +996,7 @@ function AssessmentReview({
               <div className="rounded-lg border border-border/70 bg-background/70 p-3">
                 <dt className="text-xs font-semibold">Engineering configuration</dt>
                 <dd className="mt-1 text-sm text-muted-foreground">
-                  Not assessed — there are no approved configuration validation rules for this model
+                  Not assessed: there are no approved configuration validation rules for this model
                   contract.
                 </dd>
               </div>
@@ -872,16 +1016,6 @@ function AssessmentReview({
                 emptyText="No missing source notes reported"
               />
             </dl>
-            <div className="mt-4 flex items-start gap-2 rounded-lg border border-border/70 bg-background/70 p-3 text-sm">
-              <CircleAlert
-                className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-300"
-                aria-hidden="true"
-              />
-              <p>
-                <strong>Model execution unavailable.</strong> This scenario is not scientifically
-                validated, and FAIP prediction execution is disabled.
-              </p>
-            </div>
           </div>
         </div>
       </section>
@@ -954,7 +1088,7 @@ function AssessmentReview({
               <li key={field.name} className="py-3 text-sm">
                 <p>
                   <code className="font-semibold">{field.name}</code>{" "}
-                  <span className="text-muted-foreground">— {field.meaning}</span>
+                  <span className="text-muted-foreground">: {field.meaning}</span>
                 </p>
                 <p className="mt-1 text-xs leading-5 text-muted-foreground">
                   Unresolved: {field.unresolved}
@@ -998,7 +1132,7 @@ function ScenarioComparisonPanel({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-xs font-medium tracking-widest text-primary uppercase">
-            Same-asset review
+            Same asset review
           </p>
           <h3 id="scenario-comparison-title" className="mt-1 text-base font-semibold">
             Compare operating scenarios
@@ -1036,7 +1170,7 @@ function ScenarioComparisonPanel({
 
       {scenarioRecords.length < 2 ? (
         <div className="mt-4">
-          <EngineeringEmpty title="A second scenario is needed">
+          <EngineeringEmpty title="A second scenario is needed" icon="assessment-clipboard.png">
             Save another operating scenario for this same pipeline asset before comparing values.
           </EngineeringEmpty>
         </div>
@@ -1164,7 +1298,7 @@ function ScenarioReadinessCard({
         <div className="rounded-lg border border-border/70 bg-background/70 p-2 sm:col-span-2">
           <dt className="text-xs font-semibold">Engineering configuration</dt>
           <dd className="mt-1 text-xs text-muted-foreground">
-            Not assessed — no approved validation rules.
+            Not assessed: no approved validation rules.
           </dd>
         </div>
       </dl>

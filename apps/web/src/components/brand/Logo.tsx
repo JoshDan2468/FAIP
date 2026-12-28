@@ -10,11 +10,13 @@ export function Logo({
   tone = "dark",
   size = "md",
   showSubtitle = true,
+  subtitleLayout = "inline",
 }: {
   className?: string;
   tone?: "dark" | "light";
   size?: "sm" | "md" | "lg";
   showSubtitle?: boolean;
+  subtitleLayout?: "inline" | "stacked";
 }) {
   const textSize = size === "lg" ? "text-2xl" : size === "sm" ? "text-base" : "text-xl";
   return (
@@ -26,32 +28,28 @@ export function Logo({
         fill="none"
       >
         <rect x="1.5" y="1.5" width="29" height="29" rx="7" className="fill-teal" />
-        <path
-          d="M8 21.5c0-5 3.6-6.8 8-6.8s8 1.2 8-4.2"
-          stroke="oklch(0.128 0.027 236.9)"
-          strokeWidth="2.6"
-          strokeLinecap="round"
-        />
-        <circle cx="8" cy="21.5" r="2.4" fill="oklch(0.128 0.027 236.9)" />
-        <circle cx="24" cy="10.5" r="2.4" fill="oklch(1 0 0)" />
+        <path d="M10 7h13v3H13v4h9v3h-9v8h-3z" fill="white" />
       </svg>
-      <span
-        className={cn(
-          "font-semibold tracking-tight",
-          textSize,
-          tone === "light" ? "text-primary-foreground" : "text-foreground",
-        )}
-      >
-        FAIP
+      <span className={cn(subtitleLayout === "stacked" && "flex min-w-0 flex-col gap-1")}>
+        <span
+          className={cn(
+            "font-semibold tracking-tight",
+            textSize,
+            tone === "light" ? "text-primary-foreground" : "text-foreground",
+          )}
+        >
+          FAIP
+        </span>
         {showSubtitle && (
           <span
             className={cn(
-              "ml-2 font-normal",
+              subtitleLayout === "inline" && "ml-2",
+              "font-normal text-[10px] leading-none tracking-normal",
+              subtitleLayout === "inline" && "whitespace-nowrap",
               tone === "light" ? "text-primary-foreground/60" : "text-muted-foreground",
             )}
           >
-            <span className="hidden sm:inline">Flow Assurance Intelligence Platform</span>
-            <span className="sm:hidden">FAIP</span>
+            Flow assurance intelligence
           </span>
         )}
       </span>

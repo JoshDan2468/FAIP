@@ -78,8 +78,8 @@ export function ModelDemonstration({
         </p>
         <h1 className="text-3xl font-semibold tracking-tight text-navy">Model Demonstration</h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-          Runs the verified server-controlled baseline through the private model service. Customer
-          scenario execution and prediction entitlements remain disabled.
+          Runs the verified baseline through the private model service. Customer scenario execution
+          and prediction entitlements remain disabled.
         </p>
       </header>
 
@@ -91,7 +91,7 @@ export function ModelDemonstration({
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
           <div>
             <p className="font-semibold">
-              Internal demonstration only - scientifically unvalidated
+              Internal demonstration only. Not scientifically validated.
             </p>
             <p className="mt-1 text-sm leading-5">
               Do not use these outputs for operating decisions. Input units and scientific
@@ -107,7 +107,7 @@ export function ModelDemonstration({
           <div>
             <h2 className="text-lg font-semibold text-navy">Verified baseline inputs</h2>
             <p className="mt-1 break-all font-mono text-xs text-muted-foreground">
-              SHA-256 {baseline.inputSha256}
+              SHA 256 {baseline.inputSha256}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               Model bundle {baseline.modelVersion}. Units are unresolved for all inputs.
@@ -193,7 +193,7 @@ export function ModelDemonstration({
             <div className="grid min-w-0 lg:grid-cols-[minmax(190px,0.72fr)_minmax(0,1.9fr)_minmax(220px,0.82fr)]">
               <aside className="border-b border-[#24404f] bg-[#0a202c] p-5 lg:border-b-0 lg:border-r">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-300">
-                  Model-returned risk label
+                  Model returned risk label
                 </p>
                 <p className="mt-3 break-words text-3xl font-semibold tracking-tight text-white">
                   {result.prediction.risk_level}
@@ -355,7 +355,7 @@ export function ModelDemonstration({
                   </p>
                 </div>
                 <p className="break-all font-mono text-[10px] leading-5 text-slate-300">
-                  Input SHA-256 {result.inputSha256}
+                  Input SHA 256 {result.inputSha256}
                 </p>
               </div>
             </footer>
@@ -364,7 +364,7 @@ export function ModelDemonstration({
           <section className="rounded-lg border border-border bg-background p-5">
             <h2 className="font-semibold text-navy">Shutdown analysis</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              A separate shutdown-analysis result is not exposed by the private FAIP inference
+              A separate shutdown analysis result is not exposed by the private FAIP inference
               service. No shutdown recommendation is generated here.
             </p>
           </section>

@@ -6,7 +6,7 @@ export const Route = createFileRoute("/app/workspaces/$organisationId/results/$a
   loader: ({ params }) => getCompletedAnalysis({ data: params }),
   staleTime: 0,
   gcTime: 0,
-  head: () => ({ meta: [{ title: "Hydrate Risk Analysis — FAIP" }] }),
+  head: () => ({ meta: [{ title: "Hydrate Risk Analysis: FAIP" }] }),
   pendingComponent: () => (
     <p role="status" className="p-8 text-sm text-muted-foreground">
       Opening saved analysis…

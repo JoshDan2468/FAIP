@@ -162,7 +162,7 @@ export async function createInternalModelDemoPdf(
     doc.line(margin, height - 34, width - margin, height - 34);
     doc.setFontSize(8);
     doc.setTextColor(92, 111, 127);
-    doc.text("Internal demonstration only - not scientifically validated", margin, height - 21);
+    doc.text("Internal demonstration only: not scientifically validated", margin, height - 21);
     doc.text(`Page ${page} of ${pages}`, width - margin, height - 21, { align: "right" });
   }
   return new Uint8Array(doc.output("arraybuffer"));

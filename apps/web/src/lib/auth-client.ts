@@ -11,7 +11,7 @@ export class AuthenticationError extends Error {
 }
 const messages: Record<string, string> = {
   EMAIL_ALREADY_REGISTERED: "An account with this email already exists.",
-  EMAIL_NOT_VERIFIED: "Verify your email with a six-digit code before signing in.",
+  EMAIL_NOT_VERIFIED: "Verify your email with a six digit code before signing in.",
   EMAIL_CODE_INVALID:
     "That code could not verify your email. Check the code, or sign in if your email is already verified.",
   EMAIL_CODE_EXPIRED: "This verification code expired. Request a new code.",

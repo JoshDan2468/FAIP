@@ -10,7 +10,7 @@ import { AuthenticationError, authRequest } from "@/lib/auth-client";
 export const Route = createFileRoute("/verify-email")({
   beforeLoad: redirectAuthenticatedUser,
   head: () => ({
-    meta: [{ title: "Email Verification — FAIP" }, { name: "referrer", content: "no-referrer" }],
+    meta: [{ title: "Email Verification: FAIP" }, { name: "referrer", content: "no-referrer" }],
   }),
   component: Verification,
 });
@@ -35,7 +35,7 @@ function Verification() {
       setEmail(stored);
       setDeadline(Date.now() + 60_000);
       setStatus(
-        "If this address can be verified, check your inbox and spam folder for a six-digit code. If you already have an account, sign in or reset your password.",
+        "If this address can be verified, check your inbox and spam folder for a six digit code. If you already have an account, sign in or reset your password.",
       );
     }
   }, []);
@@ -113,7 +113,7 @@ function Verification() {
 
   const [local = "", domain = ""] = email.split("@");
   return (
-    <AuthShell>
+    <AuthShell mode="verify">
       <div className="auth-form-heading">
         <h1 ref={success} tabIndex={-1}>
           {verified ? "Email verified" : "Verify your email"}
@@ -122,7 +122,7 @@ function Verification() {
           {verified
             ? "Sign in to continue setting up your engineering workspace."
             : email
-              ? `Enter the six-digit verification code for ${local.slice(0, 1)}•••@${domain}.`
+              ? `Enter the six digit verification code for ${local.slice(0, 1)}•••@${domain}.`
               : "Enter your registered email to use an existing code or request a new one."}
         </p>
       </div>
@@ -145,7 +145,7 @@ function Verification() {
             )}
             {email ? (
               <>
-                <Label htmlFor="verification-code">Six-digit code</Label>
+                <Label htmlFor="verification-code">Six digit code</Label>
                 <Input
                   ref={codeInput}
                   key="code"

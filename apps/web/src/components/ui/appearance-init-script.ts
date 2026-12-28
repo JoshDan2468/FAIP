@@ -1,0 +1,2 @@
+/** Synchronous document-head initializer to apply a persisted theme before the first paint. */
+export const appearanceInitScript = `(function(){try{var p=localStorage.getItem('faip-appearance');if(p!=='light'&&p!=='dark'&&p!=='system')p='light';var d=p==='dark'||(p==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d)}catch(_){}})();`;

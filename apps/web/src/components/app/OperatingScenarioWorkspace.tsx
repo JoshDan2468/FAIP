@@ -347,7 +347,7 @@ export function OperatingScenarioWorkspace({
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-600" aria-hidden="true" />
           <div className="min-w-0">
             <h3 id="scenario-readiness-heading" className="font-semibold">
-              Assessment readiness — blocked
+              Assessment readiness: blocked
             </h3>
             <p className="mt-1 text-sm leading-6 text-muted-foreground">
               {readiness?.explanation ??
@@ -397,7 +397,7 @@ export function OperatingScenarioWorkspace({
           <div className="lg:col-span-2">
             <h4 className="font-medium">Source / provenance</h4>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              Values are user-entered scenario draft data. Optional source notes are not
+              Scenario draft values are entered by the user. Optional source notes are not
               independently verified.
               {sourceNotesMissing.length > 0 &&
                 ` No source note is attached to: ${listNames(sourceNotesMissing)}.`}
@@ -626,9 +626,9 @@ export function OperatingScenarioWorkspace({
                   </div>
                 </div>
                 <p className="rounded-lg border border-border bg-surface-alt p-3 text-xs leading-5 text-muted-foreground">
-                  The legacy model requires all 18 values. This progressive draft allows omissions
-                  while you prepare data. Inputs show raw names and types only; no unit conversion
-                  or scientific range validation is applied.
+                  Drafts may be incomplete. Field guidance is available from each information
+                  control. Use documented values; approved units and scientific ranges are not
+                  defined in this workspace.
                 </p>
                 {copyOrigin && (
                   <p className="rounded-lg border border-teal/30 bg-teal/5 p-3 text-sm leading-5">
@@ -792,8 +792,8 @@ export function OperatingScenarioWorkspace({
             <div className="rounded-xl border border-border bg-background p-4 sm:p-5">
               <h4 className="font-semibold">Saved raw inputs</h4>
               <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                No units are displayed because model-owner confirmation is outstanding. Source notes
-                are user-entered references.
+                No units are displayed because model owner confirmation is outstanding. Source notes
+                are references entered by the user.
               </p>
               <dl className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
                 {modelInputSpecification.map((field) => {

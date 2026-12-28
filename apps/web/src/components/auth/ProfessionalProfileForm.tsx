@@ -213,10 +213,10 @@ export function ProfessionalProfileForm({
               className="flex w-full border border-input bg-background px-3 text-sm"
             >
               <option value="">Prefer not to say</option>
-              <option value="0-2">0–2 years</option>
-              <option value="3-5">3–5 years</option>
-              <option value="6-10">6–10 years</option>
-              <option value="11-20">11–20 years</option>
+              <option value="0-2">0 to 2 years</option>
+              <option value="3-5">3 to 5 years</option>
+              <option value="6-10">6 to 10 years</option>
+              <option value="11-20">11 to 20 years</option>
               <option value="20+">More than 20 years</option>
             </select>
           </div>
@@ -248,7 +248,7 @@ export function ProfessionalProfileForm({
         </div>
       </details>
       <p className="border-t border-border pt-4 text-xs leading-5 text-muted-foreground">
-        Profile details are self-declared. FAIP does not verify qualifications or professional
+        Profile details are self declared. FAIP does not verify qualifications or professional
         memberships during signup.
       </p>
       <div className="flex flex-wrap gap-3">

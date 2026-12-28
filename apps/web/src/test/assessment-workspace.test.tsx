@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import {
   assessmentListSchema,
   assessmentPreparationResponseSchema,
@@ -10,8 +10,10 @@ import {
   type OperatingScenario,
   type OperatingScenarioSummary,
   type Workspace,
+  type WorkspaceList,
 } from "@faip/contracts";
 import { AssessmentWorkspace } from "@/components/app/AssessmentWorkspace";
+import { ProjectCreateContext } from "@/components/app/ProjectCreateContext";
 import { compareScenarioInputs } from "@/lib/engineering-review-pdf";
 import { WorkspaceError, workspaceRequest } from "@/lib/workspace-client";
 
@@ -157,16 +159,40 @@ const workspace = {
 } as unknown as Workspace;
 const requestMock = vi.mocked(workspaceRequest);
 const emptyAssessmentList = { items: [], nextCursor: null };
+const openProjectCreate = vi.fn();
 
-function renderAssessment(currentWorkspace = workspace) {
+function renderAssessment(currentWorkspace = workspace, workspaces: WorkspaceList["items"] = []) {
   return render(
-    <AssessmentWorkspace organisationId={orgId} workspace={currentWorkspace} workspaces={[]} />,
+    <ProjectCreateContext.Provider value={{ openProjectCreate }}>
+      <AssessmentWorkspace
+        organisationId={orgId}
+        workspace={currentWorkspace}
+        workspaces={workspaces}
+      />
+    </ProjectCreateContext.Provider>,
   );
+}
+
+async function chooseOption(label: string, optionName: string | RegExp) {
+  const trigger = await screen.findByRole("combobox", { name: label });
+  await waitFor(() => expect(trigger).not.toBeDisabled());
+  fireEvent.click(trigger);
+  const option = await screen.findByRole("option", { name: optionName });
+  fireEvent.click(option);
+}
+
+async function openReviewStage() {
+  const reviewButtons = await screen.findAllByRole("button", { name: "Stage 6: Review & save" });
+  fireEvent.click(reviewButtons[0]!);
 }
 
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+});
+
+beforeAll(() => {
+  HTMLElement.prototype.scrollIntoView = vi.fn();
 });
 
 describe("assessment preparation workspace", () => {
@@ -184,47 +210,62 @@ describe("assessment preparation workspace", () => {
     });
 
     renderAssessment();
-    const projectSelect = await screen.findByLabelText("Project");
-    await screen.findByRole("option", { name: "North export project" });
-    fireEvent.change(projectSelect, { target: { value: projectId } });
-    await screen.findByRole("option", { name: /FL-201 · North export flowline/ });
-    fireEvent.change(screen.getByLabelText("Pipeline asset"), { target: { value: assetId } });
-    await screen.findByRole("option", { name: /Shutdown envelope · Revision 3/ });
-    fireEvent.change(screen.getByLabelText("Operating scenario"), {
-      target: { value: scenarioId },
-    });
+    await chooseOption("Project", "North export project");
+    await chooseOption("Pipeline asset", /FL-201 · North export flowline/);
+    await chooseOption("Operating scenario", /Shutdown envelope · Revision 3/);
 
+    expect(await screen.findByRole("heading", { name: "Inlet & flow" })).toBeInTheDocument();
+    expect(screen.getByText("12.5")).toBeInTheDocument();
+    await openReviewStage();
     expect(await screen.findByRole("heading", { name: "Shutdown envelope" })).toBeInTheDocument();
     expect(screen.getByText(/Revision 3 · updated/)).toBeInTheDocument();
-    expect(screen.getByText("Assessment readiness — blocked")).toBeInTheDocument();
+    expect(screen.getByText("Assessment readiness: blocked")).toBeInTheDocument();
     expect(screen.getByText("Engineering configuration").parentElement).toHaveTextContent(
       "Not assessed",
     );
     expect(screen.getAllByText("T_inlet", { selector: "code" }).length).toBeGreaterThan(0);
-    expect(screen.getByText("12.5")).toBeInTheDocument();
     expect(screen.getByText("Synthetic QA design basis")).toBeInTheDocument();
     expect(screen.getAllByText("Unit unresolved")).toHaveLength(18);
-    expect(screen.getByText(/Model execution unavailable/)).toBeInTheDocument();
+    const safeguards = screen.getByRole("button", { name: "Scientific safeguards" });
+    expect(safeguards).toBeInTheDocument();
+    fireEvent.click(safeguards);
+    expect(screen.getByRole("dialog", { name: "Scientific safeguards" })).toHaveTextContent(
+      "Scientific definitions, units and approved operating ranges remain unresolved.",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("button", { name: /Run|Predict/i })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Prepare assessment snapshot" })).toBeDisabled();
     expect(screen.getByRole("link", { name: "Asset configuration" })).toHaveAttribute(
       "href",
       `/app/workspaces/${orgId}/assets?id=${assetId}&projectId=${projectId}&section=configuration`,
     );
-  });
+  }, 15000);
 
-  it("offers a real project entry only to engineering writers when prerequisites are missing", async () => {
+  it("shows the approved page copy and opens project creation only for engineering writers", async () => {
     requestMock.mockResolvedValue({ items: [], nextCursor: null } as never);
     const { rerender } = renderAssessment({
       ...workspace,
       permissions: ["engineering.read", "engineering.write"],
     });
-    expect(await screen.findByRole("link", { name: "Create a project" })).toHaveAttribute(
-      "href",
-      `/app/workspaces/${orgId}/projects`,
+    expect(screen.getByRole("heading", { name: "Project Prediction" })).toBeInTheDocument();
+    expect(
+      screen.getByText("Select an existing project and prepare your next analysis."),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Workspace" })).not.toBeInTheDocument();
+    expect(screen.getByText("QA engineering workspace")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Project" })).toBeDisabled();
+    expect(await screen.findByRole("button", { name: "Create a project" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "No assessments yet" })).toBeInTheDocument();
+    expect(screen.getByText("Your saved assessments will appear here.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Create a project" }));
+    expect(openProjectCreate).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <ProjectCreateContext.Provider value={{ openProjectCreate }}>
+        <AssessmentWorkspace organisationId={orgId} workspace={workspace} workspaces={[]} />
+      </ProjectCreateContext.Provider>,
     );
-    rerender(<AssessmentWorkspace organisationId={orgId} workspace={workspace} workspaces={[]} />);
-    expect(screen.queryByRole("link", { name: "Create a project" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Create a project" })).not.toBeInTheDocument();
   });
 
   it("does not request or expose engineering records without read permission", async () => {
@@ -284,15 +325,41 @@ describe("assessment preparation workspace", () => {
       "Unable to connect. Please try again.",
     );
     fireEvent.click(screen.getByRole("button", { name: "Retry projects" }));
-    expect(await screen.findByRole("option", { name: "North export project" })).toBeInTheDocument();
+    expect(await screen.findByRole("combobox", { name: "Project" })).toBeInTheDocument();
   });
 
   it("keeps selectors in a single-column-first responsive layout", () => {
     requestMock.mockResolvedValue({ items: [], nextCursor: null } as never);
     renderAssessment();
     const projectSelect = screen.getByLabelText("Project");
-    expect(projectSelect.closest(".lg\\:grid-cols-4")).not.toBeNull();
+    expect(projectSelect.closest(".sm\\:grid-cols-2")).not.toBeNull();
+    expect(projectSelect.closest('[aria-label="Select project data"]')).toHaveClass("max-w-5xl");
     expect(screen.queryByText("Run prediction")).not.toBeInTheDocument();
+  });
+
+  it("offers workspace switching only when another readable workspace is available", async () => {
+    requestMock.mockResolvedValue({ items: [], nextCursor: null } as never);
+    const otherWorkspace = {
+      id: "00000000-0000-4000-8000-000000000007",
+      name: "QA team workspace",
+      status: "active",
+      createdAt: stamp,
+      updatedAt: stamp,
+      industry: "",
+      country: "",
+      description: "",
+      version: 1,
+      role: "owner",
+      workspaceKind: "company",
+      organisationSize: "",
+      website: "",
+      registrationNumber: "",
+      emailDomain: "",
+      verificationStatus: "not_requested",
+    } as WorkspaceList["items"][number];
+    renderAssessment(workspace, [otherWorkspace]);
+    fireEvent.click(screen.getByRole("combobox", { name: "Workspace" }));
+    expect(await screen.findByRole("option", { name: "QA team workspace" })).toBeInTheDocument();
   });
 
   it("compares two scenarios from the selected asset and marks changed, unchanged, and missing fields", async () => {
@@ -309,27 +376,24 @@ describe("assessment preparation workspace", () => {
     });
 
     renderAssessment();
-    fireEvent.change(await screen.findByLabelText("Project"), { target: { value: projectId } });
-    await screen.findByRole("option", { name: /FL-201 · North export flowline/ });
-    fireEvent.change(screen.getByLabelText("Pipeline asset"), { target: { value: assetId } });
-    await screen.findByRole("option", { name: /Restart envelope · Revision 4/ });
-    fireEvent.change(screen.getByLabelText("Operating scenario"), {
-      target: { value: scenarioId },
-    });
+    await chooseOption("Project", "North export project");
+    await chooseOption("Pipeline asset", /FL-201 · North export flowline/);
+    await chooseOption("Operating scenario", /Restart envelope · Revision 4/);
 
-    expect(await screen.findByRole("heading", { name: "Shutdown envelope" })).toBeInTheDocument();
+    await openReviewStage();
+    expect(await screen.findByRole("heading", { name: "Restart envelope" })).toBeInTheDocument();
     fireEvent.change(
       await screen.findByLabelText("Compare with another scenario from this asset"),
-      { target: { value: secondScenarioId } },
+      { target: { value: scenarioId } },
     );
 
-    expect(await screen.findByRole("heading", { name: "Restart envelope" })).toBeInTheDocument();
+    expect(await screen.findByText("Shutdown envelope", { selector: "h5" })).toBeInTheDocument();
     expect(screen.getAllByText("draft · Revision 3").length).toBeGreaterThan(0);
     expect(screen.getAllByText("draft · Revision 4").length).toBeGreaterThan(0);
     expect(screen.getByText("Changed", { selector: "span" })).toBeInTheDocument();
     expect(screen.getByText("Unchanged", { selector: "span" })).toBeInTheDocument();
     expect(screen.getAllByText("Missing in both", { selector: "span" }).length).toBeGreaterThan(0);
-    expect(screen.getByText("Synthetic QA restart note")).toBeInTheDocument();
+    expect(screen.getAllByText("Synthetic QA restart note").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Unit unresolved").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Engineering configuration").length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "Download comparison PDF" })).toBeInTheDocument();
@@ -354,14 +418,11 @@ describe("assessment preparation workspace", () => {
     });
 
     renderAssessment();
-    fireEvent.change(await screen.findByLabelText("Project"), { target: { value: projectId } });
-    await screen.findByRole("option", { name: /FL-201 · North export flowline/ });
-    fireEvent.change(screen.getByLabelText("Pipeline asset"), { target: { value: assetId } });
-    await screen.findByRole("option", { name: /Shutdown envelope · Revision 3/ });
-    fireEvent.change(screen.getByLabelText("Operating scenario"), {
-      target: { value: scenarioId },
-    });
+    await chooseOption("Project", "North export project");
+    await chooseOption("Pipeline asset", /FL-201 · North export flowline/);
+    await chooseOption("Operating scenario", /Shutdown envelope · Revision 3/);
 
+    await openReviewStage();
     expect(await screen.findByText("A second scenario is needed")).toBeInTheDocument();
     expect(
       screen.queryByLabelText("Compare with another scenario from this asset"),
@@ -384,14 +445,11 @@ describe("assessment preparation workspace", () => {
     });
 
     renderAssessment();
-    fireEvent.change(await screen.findByLabelText("Project"), { target: { value: projectId } });
-    await screen.findByRole("option", { name: /FL-201 · North export flowline/ });
-    fireEvent.change(screen.getByLabelText("Pipeline asset"), { target: { value: assetId } });
-    await screen.findByRole("option", { name: /Shutdown envelope · Revision 3/ });
-    fireEvent.change(screen.getByLabelText("Operating scenario"), {
-      target: { value: scenarioId },
-    });
+    await chooseOption("Project", "North export project");
+    await chooseOption("Pipeline asset", /FL-201 · North export flowline/);
+    await chooseOption("Operating scenario", /Shutdown envelope · Revision 3/);
 
+    await openReviewStage();
     expect(await screen.findByText("A second scenario is needed")).toBeInTheDocument();
     expect(screen.queryByRole("option", { name: /Restart envelope/ })).not.toBeInTheDocument();
   });
@@ -489,14 +547,11 @@ describe("assessment preparation workspace", () => {
       permissions: ["engineering.read", "engineering.write"],
     } as unknown as Workspace;
     renderAssessment(writeWorkspace);
-    fireEvent.change(await screen.findByLabelText("Project"), { target: { value: projectId } });
-    await screen.findByRole("option", { name: /FL-201 · North export flowline/ });
-    fireEvent.change(screen.getByLabelText("Pipeline asset"), { target: { value: assetId } });
-    await screen.findByRole("option", { name: /Shutdown envelope · Revision 3/ });
-    fireEvent.change(screen.getByLabelText("Operating scenario"), {
-      target: { value: scenarioId },
-    });
+    await chooseOption("Project", "North export project");
+    await chooseOption("Pipeline asset", /FL-201 · North export flowline/);
+    await chooseOption("Operating scenario", /Shutdown envelope · Revision 3/);
 
+    await openReviewStage();
     const prepareButton = await screen.findByRole("button", {
       name: "Prepare assessment snapshot",
     });

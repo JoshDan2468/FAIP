@@ -308,7 +308,9 @@ describe("real authentication frontend", () => {
     vi.spyOn(SignupRoute, "useNavigate").mockReturnValue(mocks.navigate);
     const Component = SignupRoute.options.component as ComponentType;
     render(<Component />);
-    fireEvent.click(await screen.findByRole("button", { name: /Individual -/ }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Individual\s+Manage your own pipeline work/ }),
+    );
     fireEvent.change(screen.getByLabelText("Full name"), {
       target: { value: " Ada N. Engineer " },
     });
@@ -340,6 +342,21 @@ describe("real authentication frontend", () => {
       callbackURL: window.location.origin + "/verify-email",
     });
   });
+  it("keeps account type selection usable when invitation lookup is unavailable", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("API unavailable")));
+    const Component = SignupRoute.options.component as ComponentType;
+    render(<Component />);
+
+    expect(
+      await screen.findByRole("heading", { name: "Choose a personal or team account" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Invite check unavailable. Continue; the server will verify invitations.",
+    );
+    expect(
+      screen.getByRole("button", { name: /Individual\s+Manage your own pipeline work/ }),
+    ).toBeEnabled();
+  });
   it("shows sign-in and recovery actions for an existing email without navigating to verification", async () => {
     const fetcher = vi
       .fn()
@@ -351,7 +368,9 @@ describe("real authentication frontend", () => {
     vi.spyOn(SignupRoute, "useNavigate").mockReturnValue(mocks.navigate);
     const Component = SignupRoute.options.component as ComponentType;
     render(<Component />);
-    fireEvent.click(await screen.findByRole("button", { name: /Individual -/ }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Individual\s+Manage your own pipeline work/ }),
+    );
     fireEvent.change(screen.getByLabelText("Full name"), {
       target: { value: "Existing Engineer" },
     });
@@ -408,7 +427,7 @@ describe("real authentication frontend", () => {
     vi.stubGlobal("fetch", fetcher);
     const Component = VerificationRoute.options.component as ComponentType;
     render(<Component />);
-    const code = await screen.findByLabelText("Six-digit code");
+    const code = await screen.findByLabelText("Six digit code");
     expect(screen.queryByLabelText(/password/i)).not.toBeInTheDocument();
     fireEvent.change(code, { target: { value: "000042" } });
     fireEvent.click(screen.getByRole("button", { name: "Verify email" }));
@@ -435,7 +454,7 @@ describe("real authentication frontend", () => {
       );
     const Component = VerificationRoute.options.component as ComponentType;
     render(<Component />);
-    fireEvent.change(screen.getByLabelText("Six-digit code"), { target: { value: "000042" } });
+    fireEvent.change(screen.getByLabelText("Six digit code"), { target: { value: "000042" } });
     fireEvent.click(screen.getByRole("button", { name: "Verify email" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -635,7 +654,9 @@ describe("real authentication frontend", () => {
     vi.spyOn(SignupRoute, "useNavigate").mockReturnValue(mocks.navigate);
     const Component = SignupRoute.options.component as ComponentType;
     render(<Component />);
-    fireEvent.click(await screen.findByRole("button", { name: /Individual -/ }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Individual\s+Manage your own pipeline work/ }),
+    );
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Ada Engineer" } });
     fireEvent.change(screen.getByLabelText("Email address"), {
       target: { value: "ada@faip.example" },
@@ -660,7 +681,9 @@ describe("real authentication frontend", () => {
     vi.stubGlobal("fetch", fetcher);
     const Component = SignupRoute.options.component as ComponentType;
     render(<Component />);
-    fireEvent.click(await screen.findByRole("button", { name: /Individual -/ }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Individual\s+Manage your own pipeline work/ }),
+    );
     fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "not-an-email" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "short" } });
     fireEvent.submit(screen.getByRole("button", { name: "Register" }).closest("form")!);
@@ -678,7 +701,9 @@ describe("real authentication frontend", () => {
     );
     const Signup = SignupRoute.options.component as ComponentType;
     const signup = render(<Signup />);
-    fireEvent.click(await screen.findByRole("button", { name: /Individual -/ }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Individual\s+Manage your own pipeline work/ }),
+    );
     const password = screen.getByLabelText("Password");
     const confirmation = screen.getByLabelText("Confirm password");
     expect(password).toHaveAttribute("type", "password");

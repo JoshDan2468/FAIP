@@ -25,17 +25,19 @@ export function subscriptionRoutes(
     parseRequest(z.object({}).strict(), req.query);
     res.json(await service.plans(await requireIdentity(auth, req)));
   });
-  for (const section of ["subscription", "seats", "entitlements"] as const)
+  for (const section of ["subscription-summary", "subscription", "seats", "entitlements"] as const)
     router.get(`/organisations/:organisationId/${section}`, async (req, res) => {
       const identity = await requireIdentity(auth, req),
         org = parseRequest(organisationParamsSchema, req.params).organisationId;
       parseRequest(z.object({}).strict(), req.query);
       res.json(
-        section === "entitlements"
-          ? await service.entitlements(identity, org)
-          : section === "seats"
-            ? (await service.current(identity, org)).seats
-            : await service.current(identity, org),
+        section === "subscription-summary"
+          ? await service.summary(identity, org)
+          : section === "entitlements"
+            ? await service.entitlements(identity, org)
+            : section === "seats"
+              ? (await service.current(identity, org)).seats
+              : await service.current(identity, org),
       );
     });
   router.post("/organisations/:organisationId/subscription/configure", async (req, res) =>

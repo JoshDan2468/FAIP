@@ -9,7 +9,7 @@ import { AuthenticationError, authRequest } from "@/lib/auth-client";
 import { feedback } from "@/lib/feedback";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
-    meta: [{ title: "New Password — FAIP" }, { name: "referrer", content: "no-referrer" }],
+    meta: [{ title: "New Password: FAIP" }, { name: "referrer", content: "no-referrer" }],
   }),
   component: ResetPassword,
 });

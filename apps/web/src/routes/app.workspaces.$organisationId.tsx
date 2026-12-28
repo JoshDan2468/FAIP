@@ -1,17 +1,23 @@
 import { useEffect } from "react";
 import { rememberWorkspace } from "@/lib/workspace-preference";
 import { Route as AppRoute } from "./app";
-import { createFileRoute, Link, Outlet, useRouter, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { getServerWorkspace, getServerOrganisations } from "@/lib/workspaces";
+import { getServerWorkspaceBillingSummary } from "@/lib/billing";
 import { WorkspaceNavigation } from "@/components/app/WorkspaceNavigation";
 import { EngineeringPageMain } from "@/components/app/Engineering";
+import { ProjectCreateProvider } from "@/components/app/ProjectCreateProvider";
+import { AssetCreateProvider } from "@/components/app/AssetCreateProvider";
 export const Route = createFileRoute("/app/workspaces/$organisationId")({
   loader: async ({ params }) => {
-    const [workspace, organisations] = await Promise.all([
+    const [workspace, organisations, billing] = await Promise.all([
       getServerWorkspace({ data: { organisationId: params.organisationId } }),
       getServerOrganisations(),
+      getServerWorkspaceBillingSummary({ data: { organisationId: params.organisationId } }).catch(
+        () => null,
+      ),
     ]);
-    return { workspace, organisations };
+    return { workspace, organisations, billing };
   },
   component: WorkspaceLayout,
   pendingComponent: () => (
@@ -34,8 +40,7 @@ export const Route = createFileRoute("/app/workspaces/$organisationId")({
   ),
 });
 function WorkspaceLayout() {
-  const { workspace, organisations } = Route.useLoaderData();
-  const router = useRouter();
+  const { workspace, organisations, billing } = Route.useLoaderData();
   const org = workspace.organisation;
   const { user } = AppRoute.useRouteContext();
   useEffect(() => {
@@ -60,64 +65,22 @@ function WorkspaceLayout() {
     <div className="engineering-workspace">
       <WorkspaceNavigation
         organisationId={org.id}
+        workspaceName={org.name}
         personal={org.workspaceKind === "personal"}
         permissions={workspace.permissions}
+        organisations={organisations.items}
+        billing={billing}
       />
       <div className="engineering-content">
-        {!completedResults && (
-          <header className="engineering-workspace-header">
-            <div>
-              <Link to="/app" search={{ choose: true }} className="engineering-breadcrumb">
-                Workspaces
-              </Link>
-              <h1>{org.name}</h1>
-              <p>
-                {org.workspaceKind === "personal" ? "Personal workspace" : "Company workspace"}{" "}
-                <span aria-hidden="true">·</span>{" "}
-                {workspace.membership.role === "admin"
-                  ? "Administrator"
-                  : workspace.membership.role}
-              </p>
-            </div>
-            <div className="engineering-switcher">
-              <label htmlFor="workspace-switch">Active workspace</label>
-              <select
-                id="workspace-switch"
-                value={org.id}
-                onChange={async (event) => {
-                  const id = event.target.value;
-                  router.options.context.queryClient.clear();
-                  await router.navigate({
-                    to: "/app/workspaces/$organisationId",
-                    params: { organisationId: id },
-                  });
-                }}
-              >
-                {!organisations.items.some((item) => item.id === org.id) && (
-                  <option value={org.id}>{org.name}</option>
-                )}
-                {organisations.items.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-              <Link
-                to="/app"
-                search={{ choose: true }}
-                className="mt-2 inline-block text-xs underline"
-              >
-                All workspaces
-              </Link>
-              <Link to="/app/organisations/new" className="mt-2 block text-sm underline">
-                Create company workspace
-              </Link>
-            </div>
-          </header>
-        )}
-        <EngineeringPageMain className="engineering-main">
-          <Outlet />
-        </EngineeringPageMain>
+        <AssetCreateProvider organisationId={org.id}>
+          <ProjectCreateProvider organisationId={org.id}>
+            <EngineeringPageMain
+              className={`engineering-main${completedResults ? " is-results" : ""}`}
+            >
+              <Outlet />
+            </EngineeringPageMain>
+          </ProjectCreateProvider>
+        </AssetCreateProvider>
       </div>
     </div>
   );

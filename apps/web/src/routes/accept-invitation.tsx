@@ -19,7 +19,7 @@ export const Route = createFileRoute("/accept-invitation")({
   }),
   head: () => ({
     meta: [
-      { title: "Accept Invitation — FAIP" },
+      { title: "Accept Invitation: FAIP" },
       { name: "referrer", content: "no-referrer" },
       { name: "robots", content: "noindex, nofollow" },
     ],

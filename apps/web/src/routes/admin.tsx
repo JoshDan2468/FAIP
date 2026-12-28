@@ -39,7 +39,7 @@ export const Route = createFileRoute("/admin")({
   },
   head: () => ({
     meta: [
-      { title: "Platform Control Room — FAIP" },
+      { title: "Platform Control Room: FAIP" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -55,16 +55,16 @@ export const Route = createFileRoute("/admin")({
         <ShieldCheck className="mb-4 h-8 w-8 text-teal-strong" aria-hidden="true" />
         <h1 className="text-xl font-semibold">Platform access unavailable</h1>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
-          A current platform operator grant, fresh sign-in and server-verified MFA within the last
-          five minutes are required. Organisation administrator permissions do not provide platform
-          access. The service may also be temporarily unavailable.
+          A current platform operator grant, a fresh sign in and MFA verification by the server
+          within the last five minutes are required. Organisation administrator permissions do not
+          provide platform access. The service may also be temporarily unavailable.
         </p>
         <div className="mt-6 flex flex-wrap gap-4">
           <Link to="/security" className="text-sm font-medium text-teal-strong">
             Set up or verify MFA
           </Link>
           <Link to="/login" className="text-sm font-medium text-teal-strong">
-            Refresh your sign-in
+            Refresh your sign in
           </Link>
           <Link to="/app" className="text-sm text-muted-foreground">
             Return to workspaces
@@ -186,7 +186,7 @@ function AdminShell() {
             <span className="font-medium text-foreground">{adminTitles[section]}</span>
           </nav>
           <div className="flex items-center gap-3">
-            <span className="hidden text-xs text-teal-strong sm:inline">Read-only session</span>
+            <span className="hidden text-xs text-teal-strong sm:inline">Read only session</span>
             <span className="max-w-40 truncate text-sm font-medium">{user.displayName}</span>
             <Button
               size="sm"

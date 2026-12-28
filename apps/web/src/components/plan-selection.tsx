@@ -92,7 +92,9 @@ export function PlanSelector({
               )}
             >
               {b}
-              {b === "annual" && <span className="ml-2 text-xs text-teal-strong">−2 months</span>}
+              {b === "annual" && (
+                <span className="ml-2 text-xs text-teal-strong">2 months free</span>
+              )}
             </button>
           ))}
         </div>
@@ -193,13 +195,13 @@ export function PlanSelector({
 
       {value.plan === "Enterprise" && (
         <p className="mt-6 rounded-xl border border-teal/30 bg-teal-soft/50 px-5 py-4 text-xs text-foreground/80">
-          Enterprise is scoped with our team during onboarding — pricing is confirmed per
+          Enterprise is scoped with our team during onboarding: pricing is confirmed per
           organisation.
         </p>
       )}
 
       <p className="mt-4 text-center text-[11px] text-muted-foreground">
-        Illustrative placeholder pricing — this prototype does not process payments.
+        Illustrative placeholder pricing: this prototype does not process payments.
       </p>
     </div>
   );

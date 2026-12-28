@@ -146,9 +146,9 @@ export function WorkspaceCreateForm({
             >
               <option value="">Select team size</option>
               <option value="solo">1 person</option>
-              <option value="2-10">2–10</option>
-              <option value="11-50">11–50</option>
-              <option value="51-200">51–200</option>
+              <option value="2-10">2 to 10</option>
+              <option value="11-50">11 to 50</option>
+              <option value="51-200">51 to 200</option>
               <option value="201+">201+</option>
             </select>
           </div>
@@ -199,7 +199,7 @@ export function WorkspaceCreateForm({
             </details>
           )}
           <p className="text-xs leading-5 text-muted-foreground">
-            Company details are self-declared. Verification has not been requested; creating a
+            Company details are self declared. Verification has not been requested. Creating a
             workspace does not establish legal company status.
           </p>
         </>

@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { authRequest } from "@/lib/auth-client";
 export const Route = createFileRoute("/forgot-password")({
-  head: () => ({ meta: [{ title: "Recover Account — FAIP" }] }),
+  head: () => ({ meta: [{ title: "Recover Account: FAIP" }] }),
   component: ForgotPassword,
 });
 function ForgotPassword() {

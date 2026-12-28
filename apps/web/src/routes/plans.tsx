@@ -1,8 +1,9 @@
 import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
 import { getServerSession } from "@/lib/session";
 import { getServerPlans } from "@/lib/billing";
 import { SubscriptionPlans } from "@/components/app/SubscriptionPlans";
-import { LogoLink } from "@/components/brand/Logo";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/plans")({
   beforeLoad: async () => {
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/plans")({
   staleTime: 0,
   gcTime: 0,
   head: () => ({
-    meta: [{ title: "Plans — FAIP" }, { name: "robots", content: "noindex, nofollow" }],
+    meta: [{ title: "Plans: FAIP" }, { name: "robots", content: "noindex, nofollow" }],
   }),
   pendingComponent: () => (
     <p role="status" className="p-8">
@@ -25,19 +26,16 @@ export const Route = createFileRoute("/plans")({
 function PlansScreen() {
   const { plans } = Route.useLoaderData();
   return (
-    <div className="min-h-svh bg-surface-alt">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-background px-5 py-5 sm:px-8">
-        <LogoLink size="sm" />
-        <Link to="/app" className="text-sm font-medium text-teal-strong">
-          Your workspaces
-        </Link>
+    <div className="min-h-svh bg-[#071b2a] text-white">
+      <header className="flex h-14 items-center border-b border-white/10 px-4 sm:px-6">
+        <Button asChild variant="ghost" size="icon" className="text-white hover:bg-white/10">
+          <Link to="/app" aria-label="Back to workspaces">
+            <ArrowLeft aria-hidden="true" />
+          </Link>
+        </Button>
       </header>
-      <main className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
+      <main className="mx-auto max-w-[1440px] px-5 pb-12 pt-12 sm:px-8 sm:pt-16 lg:px-12">
         <SubscriptionPlans plans={plans} />
-        <p className="mt-8 text-sm leading-6 text-muted-foreground">
-          To configure a plan, open a workspace and choose <strong>Plan & seats</strong>.
-          Organisation owners manage the configuration.
-        </p>
       </main>
     </div>
   );

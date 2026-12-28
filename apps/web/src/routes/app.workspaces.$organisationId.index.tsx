@@ -4,8 +4,11 @@ import { EngineeringOverview } from "@/components/app/EngineeringOverview";
 import { Route as WorkspaceRoute } from "./app.workspaces.$organisationId";
 import { Route as AppRoute } from "./app";
 export const Route = createFileRoute("/app/workspaces/$organisationId/")({
-  loader: ({ params }) =>
-    getEngineeringOverview({ data: { organisationId: params.organisationId } }),
+  loader: async ({ params }) => {
+    const input = { data: { organisationId: params.organisationId } };
+    const data = await getEngineeringOverview(input);
+    return { data };
+  },
   pendingComponent: () => (
     <p role="status" className="py-8 text-sm text-muted-foreground">
       Reading engineering overview…
@@ -15,9 +18,9 @@ export const Route = createFileRoute("/app/workspaces/$organisationId/")({
   component: WorkspaceOverview,
 });
 function WorkspaceOverview() {
-  const { workspace } = WorkspaceRoute.useLoaderData();
+  const { workspace, billing } = WorkspaceRoute.useLoaderData();
   const { user } = AppRoute.useRouteContext();
-  const data = Route.useLoaderData();
+  const { data } = Route.useLoaderData();
   return (
     <EngineeringOverview
       organisationId={workspace.organisation.id}
@@ -33,6 +36,7 @@ function WorkspaceOverview() {
       displayName={user.displayName}
       profileComplete={user.registration.profileComplete ?? !user.registration.required}
       data={data}
+      billing={billing}
     />
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, ClipboardCheck, FileClock, ShieldAlert } from "lucide-react";
+import { ClipboardCheck, Info } from "lucide-react";
 import {
   assessmentListSchema,
   assessmentDemoDiscoverySchema,
@@ -19,6 +19,14 @@ import { fieldLabels } from "./ScenarioInputEditor";
 import { Button } from "@/components/ui/button";
 import { dateTime } from "@/lib/engineering";
 import { WorkspaceError, workspaceRequest } from "@/lib/workspace-client";
+import { EngineeringEmpty } from "@/components/app/Engineering";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 function messageFor(error: unknown, fallback: string) {
   return error instanceof WorkspaceError ? error.message : fallback;
@@ -61,6 +69,7 @@ export function PersistentAssessmentHistory({
   const [detailRetry, setDetailRetry] = useState(0);
   const [executionError, setExecutionError] = useState("");
   const [pollStopped, setPollStopped] = useState(false);
+  const [guidanceOpen, setGuidanceOpen] = useState(false);
   const [demo, setDemo] = useState<ReturnType<typeof assessmentDemoDiscoverySchema.parse> | null>(
     null,
   );
@@ -284,37 +293,47 @@ export function PersistentAssessmentHistory({
   return (
     <section
       aria-labelledby="assessment-history-title"
-      className="space-y-4 rounded-xl border border-border bg-background p-4 sm:p-5"
+      className="space-y-4 rounded-xl border border-border bg-background p-4 shadow-[0_2px_4px_rgb(14_42_62_/_4%)] sm:p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-medium tracking-widest text-primary uppercase">
-            Persistent records
-          </p>
-          <h3 id="assessment-history-title" className="mt-1 text-lg font-semibold">
+          <h3 id="assessment-history-title" className="text-lg font-semibold">
             Assessment history
           </h3>
-          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-            Saved records preserve the selected scenario revision and exact inputs and provenance.
-            Completed internal demonstrations include persisted research-model results.
+          <p className="mt-1 text-sm text-muted-foreground">
+            Review saved assessment snapshots for this workspace.
           </p>
         </div>
-        <span className="inline-flex min-h-8 items-center gap-2 rounded-full border border-border px-3 text-xs font-medium text-muted-foreground">
-          <FileClock size={14} aria-hidden="true" />{" "}
-          {demo?.available ? "Restricted internal demonstration" : "Execution restricted"}
-        </span>
       </div>
 
-      <div className="rounded-lg border border-amber-300/60 bg-amber-50/70 p-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-100">
-        <p className="flex items-center gap-2 font-semibold">
-          <ShieldAlert size={16} aria-hidden="true" /> Scientific authorization required
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-alt/45 px-3 py-2.5 text-sm">
+        <p className="min-w-0 text-muted-foreground">
+          Preparing an assessment saves a review snapshot; it does not run a prediction.
         </p>
-        <p className="mt-1">
-          Units, scientific definitions and approved operating ranges remain unresolved. Preparation
-          records a review snapshot only. Execution is restricted to an explicitly authorized
-          internal demonstration using the exact approved software baseline.
-        </p>
+        <Button type="button" size="sm" variant="outline" onClick={() => setGuidanceOpen(true)}>
+          <Info aria-hidden="true" /> Scientific safeguards
+        </Button>
       </div>
+      <Dialog open={guidanceOpen} onOpenChange={setGuidanceOpen}>
+        <DialogContent className="w-[calc(100%-2rem)] max-w-[520px] rounded-2xl">
+          <DialogHeader>
+            <DialogTitle>Scientific safeguards</DialogTitle>
+            <DialogDescription>
+              Preparation and prediction execution have separate authorization requirements.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2 text-sm leading-6 text-muted-foreground">
+            <p>
+              Preparing an assessment records the selected saved scenario revision and its inputs.
+              It does not create a prediction or establish scientific readiness.
+            </p>
+            <p>
+              Scientific definitions, units and approved operating ranges remain unresolved. Any
+              execution is subject to server-side authorization and workspace permissions.
+            </p>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <div
         className={
@@ -352,9 +371,9 @@ export function PersistentAssessmentHistory({
             </p>
           )}
           {!loading && !error && items.length === 0 && (
-            <div className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
-              No assessment snapshots have been prepared in this workspace.
-            </div>
+            <EngineeringEmpty title="No assessments yet" icon="assessment-clipboard.png">
+              Your saved assessments will appear here.
+            </EngineeringEmpty>
           )}
           {items.length > 0 && (
             <ul className="max-h-80 space-y-2 overflow-y-auto pr-1">
@@ -384,7 +403,7 @@ export function PersistentAssessmentHistory({
                       href={`/app/workspaces/${organisationId}/results/${item.id}`}
                       className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary underline underline-offset-4"
                     >
-                      View results <ArrowUpRight size={14} aria-hidden="true" />
+                      View results
                     </a>
                   )}
                 </li>
@@ -463,7 +482,7 @@ export function PersistentAssessmentHistory({
               <p className="text-xs text-muted-foreground">
                 Prepared {dateTime(selected.createdAt)}.{" "}
                 {selected.status === "completed"
-                  ? "The research-model execution is complete; scientific validation remains unresolved."
+                  ? "The analysis is complete. Scientific validation remains unresolved."
                   : selected.status === "running"
                     ? "The model is processing this saved snapshot."
                     : selected.status === "queued"
@@ -486,10 +505,10 @@ export function PersistentAssessmentHistory({
                         : selected.status === "failed"
                           ? "The analysis could not be completed. Your reviewed snapshot is unchanged."
                           : !demo?.available
-                            ? "Internal demonstration execution is not authorized for this account or environment."
+                            ? "Prediction execution is not authorized for this account or environment."
                             : !baselineMatches
                               ? "This snapshot differs from the authorized demonstration baseline. Modified inputs cannot be executed under this authorization."
-                              : "The saved snapshot matches the authorized internal demonstration baseline. Research-model output is not scientifically validated."}
+                              : "This saved input set is eligible for the current restricted execution path. Results are not scientifically validated."}
                   </p>
                   {canRun && (
                     <Button type="button" onClick={() => void runAnalysis()} disabled={executing}>
@@ -515,14 +534,14 @@ export function PersistentAssessmentHistory({
                   href={`/app/workspaces/${organisationId}/results/${selected.id}`}
                   className="engineering-action"
                 >
-                  Open complete analysis results <ArrowUpRight size={15} aria-hidden="true" />
+                  Open complete analysis results
                 </a>
               )}
               <a
                 className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
                 href={sourceScenarioHref}
               >
-                Return to source scenario <ArrowUpRight size={15} aria-hidden="true" />
+                Return to source scenario
               </a>
               {selected.status !== "completed" && (
                 <div className="grid min-w-0 gap-2 sm:grid-cols-2">

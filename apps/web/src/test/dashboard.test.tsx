@@ -6,6 +6,10 @@ import { EngineeringOverview } from "@/components/app/EngineeringOverview";
 import { EngineeringPageMain } from "@/components/app/Engineering";
 
 vi.mock("@tanstack/react-router", () => ({
+  useRouter: () => ({
+    options: { context: { queryClient: { clear: vi.fn() } } },
+    navigate: vi.fn(),
+  }),
   Link: ({
     to,
     params,
@@ -38,14 +42,9 @@ describe("engineering dashboard", () => {
         permissions={["team.read", "organisation.manage", "engineering.read"]}
       />,
     );
-    expect(screen.queryByRole("link", { name: "Team" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Team management" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Organisation settings" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "New Prediction" })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }));
-    expect(screen.getByRole("button", { name: "Expand sidebar" })).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
     expect(screen.getByRole("link", { name: "Projects" })).toBeInTheDocument();
   });
   it("shows company controls only with their permissions", () => {
@@ -56,7 +55,7 @@ describe("engineering dashboard", () => {
         permissions={["engineering.read"]}
       />,
     );
-    expect(screen.queryByRole("link", { name: "Team" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Team management" })).not.toBeInTheDocument();
     rerender(
       <WorkspaceNavigation
         organisationId={id}
@@ -64,28 +63,39 @@ describe("engineering dashboard", () => {
         permissions={["team.read", "organisation.manage"]}
       />,
     );
-    expect(screen.getByRole("link", { name: "Team" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Team management" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Organisation settings" })).toBeInTheDocument();
   });
-  it("shows Assessments only when the workspace grants engineering read access", () => {
+  it("shows Predictions only when the workspace grants engineering read access", () => {
     const { rerender } = render(
       <WorkspaceNavigation organisationId={id} personal permissions={[]} />,
     );
-    expect(screen.queryByRole("link", { name: "Assessments" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Predictions" })).not.toBeInTheDocument();
     rerender(
       <WorkspaceNavigation organisationId={id} personal permissions={["engineering.read"]} />,
     );
-    expect(screen.getByRole("link", { name: "Assessments" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Predictions" })).toHaveAttribute(
       "href",
       "/app/workspaces/$organisationId/assessments",
     );
   });
   it("opens and closes an accessible mobile navigation drawer", () => {
     render(<WorkspaceNavigation organisationId={id} personal permissions={[]} />);
-    fireEvent.click(screen.getByRole("button", { name: "Navigation" }));
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View plans" })).toHaveAttribute(
+      "href",
+      "/app/workspaces/$organisationId/billing",
+    );
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+  it("keeps the 3D asset explorer reachable under Pipeline Assets", () => {
+    render(<WorkspaceNavigation organisationId={id} personal permissions={["engineering.read"]} />);
+    expect(screen.getByRole("link", { name: "3D Asset Explorer" })).toHaveAttribute(
+      "href",
+      "/app/workspaces/$organisationId/explorer",
+    );
   });
   it("renders honest empty states and permission-aware creation", () => {
     const data = { projects: { count: 0, recent: [] }, assets: { count: 0, recent: [] } };
@@ -100,9 +110,10 @@ describe("engineering dashboard", () => {
       />,
     );
     expect(screen.getByText("No projects yet")).toBeInTheDocument();
-    expect(screen.getByText("No pipeline assets yet")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "New project" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "New asset" })).not.toBeInTheDocument();
+    expect(screen.getByText("Pipeline assets")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Create project" })).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Prediction count unavailable")).toHaveTextContent("—");
+    expect(screen.getByLabelText("Report count unavailable")).toHaveTextContent("—");
   });
   it("shows the server's full counts, independent of the recent record limit", () => {
     render(
@@ -117,11 +128,8 @@ describe("engineering dashboard", () => {
     );
     expect(screen.getByText("108")).toBeInTheDocument();
     expect(screen.getByText("213")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "New project" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "New asset" })).toHaveAttribute(
-      "href",
-      "/app/workspaces/$organisationId/assets",
-    );
+    expect(screen.getAllByRole("button", { name: "Create project" })).toHaveLength(2);
+    expect(screen.queryByRole("link", { name: "View pipeline assets" })).not.toBeInTheDocument();
   });
 
   it("personalizes the welcome with the current user's preferred name", () => {
@@ -154,7 +162,7 @@ describe("engineering dashboard", () => {
     expect(screen.getByRole("heading", { name: "Engineering overview" })).toBeInTheDocument();
   });
 
-  it("makes prediction preparation prominent and reports actual assessment snapshots", () => {
+  it("keeps prediction and report metrics unavailable rather than inventing counts", () => {
     render(
       <EngineeringOverview
         organisationId={id}
@@ -169,17 +177,13 @@ describe("engineering dashboard", () => {
         }}
       />,
     );
-    expect(screen.getByRole("link", { name: "New Prediction" })).toHaveAttribute(
-      "href",
-      "/app/workspaces/$organisationId/assessments",
-    );
-    expect(screen.getByText("17")).toBeInTheDocument();
-    expect(
-      screen.getByText("Saved input snapshots, not completed predictions"),
-    ).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Create project" })).toHaveLength(2);
+    expect(screen.getByLabelText("Prediction count unavailable")).toHaveTextContent("—");
+    expect(screen.getByLabelText("Report count unavailable")).toHaveTextContent("—");
+    expect(screen.queryByText("17")).not.toBeInTheDocument();
     expect(screen.queryByText(id)).not.toBeInTheDocument();
   });
-  it("does not invent an assessment count when the response omits it", () => {
+  it("shows unavailable prediction and report metrics when counts are absent", () => {
     render(
       <EngineeringOverview
         organisationId={id}
@@ -190,10 +194,10 @@ describe("engineering dashboard", () => {
         data={{ projects: { count: 0, recent: [] }, assets: { count: 0, recent: [] } }}
       />,
     );
-    expect(screen.getByText("Assessment count unavailable")).toBeInTheDocument();
+    expect(screen.getAllByText("Count unavailable")).toHaveLength(2);
     expect(screen.queryByRole("link", { name: "New Prediction" })).not.toBeInTheDocument();
   });
-  it("keeps optional professional details from blocking engineering access", () => {
+  it("keeps project creation available without requiring optional profile details", () => {
     render(
       <EngineeringOverview
         organisationId={id}
@@ -204,9 +208,9 @@ describe("engineering dashboard", () => {
         data={{ projects: { count: 0, recent: [] }, assets: { count: 0, recent: [] } }}
       />,
     );
-    expect(screen.getByRole("link", { name: "Complete profile" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "New Prediction" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Create a project first/ })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Create project" })).toHaveLength(2);
+    expect(screen.queryByRole("link", { name: "Complete profile" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "New Prediction" })).not.toBeInTheDocument();
   });
   it("keeps write actions out of read-only navigation while retaining available records", () => {
     const { rerender } = render(

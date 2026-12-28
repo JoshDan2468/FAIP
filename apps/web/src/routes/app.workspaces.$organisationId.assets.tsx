@@ -1,10 +1,15 @@
-import { useEffect, useRef, useState } from "react";
-import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { ArrowUpRight, Plus, Trash2 } from "lucide-react";
-import { pipelineAssetSchema, type PipelineAssetInput } from "@faip/contracts";
-import { getAssets, engineeringSearchSchema, dateTime } from "@/lib/engineering";
+import { useContext, useEffect, useRef, useState } from "react";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { Plus, Trash2 } from "lucide-react";
+import {
+  pipelineAssetSchema,
+  type EngineeringAsset,
+  type PipelineAssetInput,
+} from "@faip/contracts";
+import { getAssets, engineeringSearchSchema } from "@/lib/engineering";
 import { workspaceRequest, emptyResponse, WorkspaceError } from "@/lib/workspace-client";
 import { feedback } from "@/lib/feedback";
+import { AssetCreateContext } from "@/components/app/AssetCreateContext";
 import { Route as WorkspaceRoute } from "./app.workspaces.$organisationId";
 import { Button } from "@/components/ui/button";
 import { AssetForm } from "@/components/app/AssetForm";
@@ -22,7 +27,6 @@ import {
   EngineeringError,
   RecordMetadata,
   RecordHistory,
-  BackButton,
 } from "@/components/app/Engineering";
 
 export const Route = createFileRoute("/app/workspaces/$organisationId/assets")({
@@ -32,7 +36,7 @@ export const Route = createFileRoute("/app/workspaces/$organisationId/assets")({
     getAssets({ data: { organisationId: params.organisationId, ...deps } }),
   staleTime: 0,
   gcTime: 0,
-  head: () => ({ meta: [{ title: "Pipeline Assets — FAIP" }] }),
+  head: () => ({ meta: [{ title: "Pipeline Assets: FAIP" }] }),
   pendingComponent: () => (
     <p role="status" className="py-8 text-sm text-muted-foreground">
       Loading pipeline assets…
@@ -43,260 +47,417 @@ export const Route = createFileRoute("/app/workspaces/$organisationId/assets")({
 });
 
 function Assets() {
-  const { page, record, revisions, projects, selectedProject } = Route.useLoaderData();
+  const { page, record, revisions, projects, selectedProject, assetProjects } =
+    Route.useLoaderData();
   const { workspace } = WorkspaceRoute.useLoaderData();
   const { organisationId } = Route.useParams();
   const search = Route.useSearch();
-  const assetSection = search.section ?? "configuration";
   const router = useRouter();
-  const navigate = Route.useNavigate();
-  const [creating, setCreating] = useState(false);
-  const [notice, setNotice] = useState("");
+  const navigate = useNavigate({ from: Route.fullPath });
+  const assetCreate = useContext(AssetCreateContext);
+  const [editing, setEditing] = useState(false);
+  const [refreshAfterEdit, setRefreshAfterEdit] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const deletePending = useRef(false);
   const [deleteError, setDeleteError] = useState("");
-  const [reloadKey, setReloadKey] = useState(0);
+  const legacyCreateKey = useRef("");
   const canWrite = workspace.permissions.includes("engineering.write");
   const canDelete = workspace.permissions.includes("engineering.delete");
-  const base = `/organisations/${organisationId}/assets`;
+  const canPreparePrediction = workspace.permissions.includes("engineering.read") && canWrite;
+  const base = "/organisations/" + organisationId + "/assets";
+  const assetSection = search.section ?? "configuration";
 
   useEffect(() => {
-    setCreating(
-      Boolean(
-        search.create && !record && canWrite && (projects.items.length > 0 || selectedProject),
-      ),
-    );
-  }, [search.create, record, canWrite, projects.items.length, selectedProject]);
-
-  async function save(input: PipelineAssetInput) {
-    const saved = await workspaceRequest(
-      record && !creating ? `${base}/${record.id}` : base,
-      pipelineAssetSchema,
-      record && !creating ? "PATCH" : "POST",
-      record && !creating ? { ...input, expectedVersion: record.version } : input,
-    );
-    setCreating(false);
-    setNotice("");
-    feedback.success("asset-save", `Asset saved as revision ${saved.version}.`);
-    try {
-      await navigate({ search: { id: saved.id, projectId: saved.projectId } });
-      await router.invalidate();
-    } catch {
+    if (!refreshAfterEdit) return;
+    setRefreshAfterEdit(false);
+    void router.invalidate().catch(() => {
       feedback.warning(
-        "asset-save",
+        "asset-edit",
         "Asset saved, but the page could not refresh. Reload to view it.",
       );
-    }
+    });
+  }, [refreshAfterEdit, router]);
+
+  useEffect(() => {
+    if (!search.create || !canWrite || projects.items.length === 0 || !assetCreate) return;
+    const key = organisationId + ":" + (search.projectId ?? "all");
+    if (legacyCreateKey.current === key) return;
+    legacyCreateKey.current = key;
+    assetCreate.openAssetCreate({ projects, selectedProject });
+    void navigate({
+      search: {
+        ...(search.after ? { after: search.after } : {}),
+        ...(search.projectId ? { projectId: search.projectId } : {}),
+      },
+    });
+  }, [
+    assetCreate,
+    canWrite,
+    navigate,
+    organisationId,
+    projects,
+    search.after,
+    search.create,
+    search.projectId,
+    selectedProject,
+  ]);
+
+  async function save(input: PipelineAssetInput): Promise<EngineeringAsset> {
+    if (!record) throw new Error("The asset to edit is no longer available.");
+    const saved = await workspaceRequest(base + "/" + record.id, pipelineAssetSchema, "PATCH", {
+      ...input,
+      expectedVersion: record.version,
+    });
+    feedback.success("asset-edit", "Asset saved as revision " + saved.version + ".");
+    return saved;
+  }
+
+  function closeDetails() {
+    setEditing(false);
+    setConfirmDelete(false);
+    setDeleteError("");
+    void navigate({
+      search: {
+        ...(search.after ? { after: search.after } : {}),
+        ...(search.projectId ? { projectId: search.projectId } : {}),
+      },
+    });
   }
 
   return (
     <>
       <EngineeringHeader
         title="Pipeline assets"
-        description="Maintain pipeline identification, material and design specifications with explicit units and a saved revision history."
+        description="Manage pipeline specifications within a project."
       >
-        {canWrite && !creating && (
+        {canWrite && assetCreate && (
           <Button
             disabled={projects.items.length === 0}
-            onClick={() => {
-              setCreating(true);
-              setConfirmDelete(false);
-              setNotice("");
-            }}
+            onClick={(event) =>
+              assetCreate.openAssetCreate({
+                projects,
+                selectedProject,
+                trigger: event.currentTarget,
+              })
+            }
           >
-            <Plus aria-hidden="true" /> New asset
+            <Plus aria-hidden="true" /> Add pipeline asset
           </Button>
         )}
       </EngineeringHeader>
-      {notice && (
-        <p role="status" className="mb-5 rounded-lg border border-teal/30 bg-teal/5 p-3 text-sm">
-          {notice}
-        </p>
-      )}
+
       {!canWrite && (
         <p className="mb-5 text-sm text-muted-foreground">
           Your workspace role provides read-only access to engineering records.
         </p>
       )}
-      {creating || record ? (
-        <>
-          <BackButton
-            onClick={() => {
-              setCreating(false);
-              setConfirmDelete(false);
-              setDeleteError("");
-              void navigate({ search: search.projectId ? { projectId: search.projectId } : {} });
-            }}
-          />
-          {selectedProject && (
-            <p className="-mt-2 mb-5 text-xs text-muted-foreground">
-              Project:{" "}
+
+      {projects.items.length === 0 ? (
+        <EngineeringEmpty title="Create a project first" icon="pipeline-flow.svg" page>
+          <span>
+            Assets belong to a project.{" "}
+            {canWrite
+              ? "Create a project to begin organising its pipeline specifications."
+              : "A project must be created by your engineering team before assets can be registered."}
+          </span>
+          {canWrite && (
+            <Button asChild className="mt-4" variant="outline" size="sm">
               <Link
                 to="/app/workspaces/$organisationId/projects"
                 params={{ organisationId }}
-                search={{ id: selectedProject.id }}
-                className="font-medium text-primary underline underline-offset-4"
+                search={{}}
               >
-                {selectedProject.name}
+                View projects
               </Link>
-            </p>
+            </Button>
           )}
-          {!creating && record && (
-            <nav
-              className="mb-5 flex flex-wrap gap-2 border-b border-border pb-3"
-              aria-label="Pipeline asset workflow"
-            >
-              <Button
-                asChild
-                size="sm"
-                variant={assetSection === "configuration" ? "secondary" : "ghost"}
+        </EngineeringEmpty>
+      ) : page.items.length === 0 ? (
+        <EngineeringEmpty title="No pipeline assets yet" icon="pipeline-flow.svg" page>
+          {canWrite
+            ? "Add a pipeline asset to a project to keep its specifications and engineering records together."
+            : "Pipeline assets registered by your engineering team will appear here."}
+        </EngineeringEmpty>
+      ) : (
+        <section className="space-y-3" aria-label="Pipeline asset register">
+          {page.items.map((asset) => {
+            const projectName =
+              asset.projectId === selectedProject?.id
+                ? selectedProject.name
+                : (assetProjects.find((project) => project.id === asset.projectId)?.name ??
+                  "Project details unavailable");
+            return (
+              <article
+                key={asset.id}
+                className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-background p-4 sm:flex-row sm:items-center sm:gap-5 sm:px-5"
               >
-                <Link
-                  to="/app/workspaces/$organisationId/assets"
-                  params={{ organisationId }}
-                  search={{ id: record.id, projectId: record.projectId, section: "configuration" }}
-                  aria-current={assetSection === "configuration" ? "page" : undefined}
-                >
-                  Configuration
-                </Link>
-              </Button>
-              <Button
-                asChild
-                size="sm"
-                variant={assetSection === "scenarios" ? "secondary" : "ghost"}
-              >
-                <Link
-                  to="/app/workspaces/$organisationId/assets"
-                  params={{ organisationId }}
-                  search={{ id: record.id, projectId: record.projectId, section: "scenarios" }}
-                  aria-current={assetSection === "scenarios" ? "page" : undefined}
-                >
-                  Operating scenarios
-                </Link>
-              </Button>
-            </nav>
-          )}
-          {assetSection === "scenarios" && record && !creating ? (
-            <OperatingScenarioWorkspace
-              organisationId={organisationId}
-              asset={record}
-              canWrite={canWrite}
-              initialScenarioId={search.scenarioId}
-            />
-          ) : (
-            <section className="rounded-xl border border-border bg-background p-5 sm:p-8">
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="mb-1 break-all text-xs font-mono text-primary">
-                    {!creating && record ? record.identifier : "Pipeline specification"}
+                <img
+                  src="/icons/fluent-emoji-3d/pipeline-flow.svg"
+                  alt=""
+                  aria-hidden="true"
+                  width={44}
+                  height={44}
+                  className="shrink-0 object-contain"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="break-all font-mono text-xs font-medium text-primary">
+                    {asset.identifier}
                   </p>
-                  <h3 className="break-words text-lg font-semibold">
-                    {creating ? "Create pipeline asset" : record?.name}
-                  </h3>
+                  <h3 className="mt-1 break-words text-sm font-semibold">{asset.name}</h3>
+                  <p className="mt-1 break-words text-xs text-muted-foreground">
+                    {projectName} ·{" "}
+                    <span className="capitalize">{asset.assetType.replaceAll("_", " ")}</span>
+                  </p>
                 </div>
-                {record && !creating && (
-                  <span className="rounded-md border border-border bg-surface-alt px-2.5 py-1 text-xs capitalize">
-                    {record.status} · Revision {record.version}
+                <div className="flex flex-wrap items-center gap-3 sm:justify-end">
+                  <span className="rounded-md bg-surface-alt px-2.5 py-1 text-xs capitalize">
+                    {asset.status}
                   </span>
-                )}
+                  <span className="text-xs text-muted-foreground">Revision {asset.version}</span>
+                  <Button asChild size="sm" variant="outline">
+                    <Link
+                      data-asset-details-trigger={asset.id}
+                      to="/app/workspaces/$organisationId/assets"
+                      params={{ organisationId }}
+                      search={{
+                        id: asset.id,
+                        projectId: asset.projectId,
+                        ...(search.after ? { after: search.after } : {}),
+                      }}
+                    >
+                      Details
+                    </Link>
+                  </Button>
+                </div>
+              </article>
+            );
+          })}
+        </section>
+      )}
+
+      {page.nextCursor && (
+        <Button asChild variant="outline" className="mt-5">
+          <Link
+            to="/app/workspaces/$organisationId/assets"
+            params={{ organisationId }}
+            search={{
+              after: page.nextCursor,
+              ...(search.projectId ? { projectId: search.projectId } : {}),
+            }}
+          >
+            Next page
+          </Link>
+        </Button>
+      )}
+      {search.after && (
+        <Button asChild variant="ghost" className="mt-5">
+          <Link
+            to="/app/workspaces/$organisationId/assets"
+            params={{ organisationId }}
+            search={search.projectId ? { projectId: search.projectId } : {}}
+          >
+            First page
+          </Link>
+        </Button>
+      )}
+
+      <Dialog open={Boolean(record)} onOpenChange={(open) => !open && closeDetails()}>
+        {record && (
+          <DialogContent
+            className="flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[900px] flex-col overflow-hidden rounded-2xl p-0"
+            onCloseAutoFocus={(event) => {
+              const trigger = document.querySelector<HTMLElement>(
+                '[data-asset-details-trigger="' + record.id + '"]',
+              );
+              if (!trigger?.isConnected) return;
+              event.preventDefault();
+              trigger.focus();
+            }}
+          >
+            <DialogHeader className="shrink-0 border-b border-border bg-background px-6 py-5 pr-12">
+              <DialogTitle>Pipeline asset details</DialogTitle>
+              <DialogDescription>
+                Saved specifications and revision history for {record.name}.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+              <div className="mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-border pb-5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <img
+                    src="/icons/fluent-emoji-3d/pipeline-flow.svg"
+                    alt=""
+                    aria-hidden="true"
+                    width={48}
+                    height={48}
+                    className="shrink-0 object-contain"
+                  />
+                  <div className="min-w-0">
+                    <p className="break-all font-mono text-xs font-medium text-primary">
+                      {record.identifier}
+                    </p>
+                    <h2 className="mt-1 break-words text-lg font-semibold">{record.name}</h2>
+                    <p className="mt-1 text-sm capitalize text-muted-foreground">
+                      {record.assetType.replaceAll("_", " ")} · {record.status} · Revision{" "}
+                      {record.version}
+                    </p>
+                  </div>
+                </div>
               </div>
-              {canWrite ? (
+
+              {assetSection === "scenarios" ? (
+                <OperatingScenarioWorkspace
+                  organisationId={organisationId}
+                  asset={record}
+                  canWrite={canWrite}
+                  initialScenarioId={search.scenarioId}
+                />
+              ) : editing && canWrite ? (
                 <AssetForm
-                  key={creating ? "new" : `${record?.id}-${record?.version}-${reloadKey}`}
-                  {...(!creating && record ? { asset: record } : {})}
+                  key={"asset-form-" + record.id + "-" + record.version}
+                  asset={record}
                   initialProjects={projects}
-                  selectedProject={selectedProject}
-                  pinnedProject={Boolean(creating && search.projectId)}
+                  selectedProject={
+                    selectedProject?.id === record.projectId ? selectedProject : null
+                  }
                   organisationId={organisationId}
                   onSave={save}
-                  onReload={() => {
-                    void router.invalidate().then(() => setReloadKey((value) => value + 1));
+                  onSaved={() => {
+                    setEditing(false);
+                    setRefreshAfterEdit(true);
                   }}
+                  onCancel={() => setEditing(false)}
+                  onReload={() => void router.invalidate()}
                 />
               ) : (
-                record && (
-                  <>
-                    <dl className="grid gap-5 text-sm sm:grid-cols-2">
-                      <div>
-                        <dt className="text-muted-foreground">Project</dt>
-                        <dd className="mt-1">
-                          <Link
-                            to="/app/workspaces/$organisationId/projects"
-                            params={{ organisationId }}
-                            search={{ id: record.projectId }}
-                            className="text-primary underline underline-offset-4"
-                          >
-                            {selectedProject?.name ??
-                              projects.items.find((project) => project.id === record.projectId)
-                                ?.name ??
-                              "Open project"}
-                          </Link>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="text-muted-foreground">Asset type</dt>
-                        <dd className="mt-1 capitalize">{record.assetType.replaceAll("_", " ")}</dd>
-                      </div>
-                      <div>
-                        <dt className="text-muted-foreground">Material specification</dt>
-                        <dd className="mt-1">{record.material}</dd>
-                      </div>
-                      <div>
-                        <dt className="text-muted-foreground">Insulation specification</dt>
-                        <dd className="mt-1">{record.insulation || "Not specified"}</dd>
-                      </div>
-                      <div>
-                        <dt className="text-muted-foreground">Length</dt>
-                        <dd className="mt-1">{record.specifications.lengthM} m</dd>
-                      </div>
-                      <div>
-                        <dt className="text-muted-foreground">Outer diameter</dt>
-                        <dd className="mt-1">{record.specifications.outerDiameterMm} mm</dd>
-                      </div>
-                      <div>
-                        <dt className="text-muted-foreground">Wall thickness</dt>
-                        <dd className="mt-1">{record.specifications.wallThicknessMm} mm</dd>
-                      </div>
-                      <div>
-                        <dt className="text-muted-foreground">Design pressure</dt>
-                        <dd className="mt-1">
-                          {record.specifications.designPressureBarg} bar gauge
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="text-muted-foreground">Design temperature</dt>
-                        <dd className="mt-1">{record.specifications.designTemperatureC} °C</dd>
-                      </div>
-                      <div>
-                        <dt className="text-muted-foreground">Water depth</dt>
-                        <dd className="mt-1">{record.specifications.waterDepthM} m</dd>
-                      </div>
-                      <div className="sm:col-span-2">
-                        <dt className="text-muted-foreground">Description</dt>
-                        <dd className="mt-1 whitespace-pre-wrap">
-                          {record.description || "No description entered."}
-                        </dd>
-                      </div>
+                <>
+                  <div className="mb-5 grid gap-4 rounded-xl border border-border bg-surface-alt/50 p-4 sm:grid-cols-2">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Project</p>
+                      <Link
+                        to="/app/workspaces/$organisationId/projects"
+                        params={{ organisationId }}
+                        search={{ id: record.projectId }}
+                        className="mt-1 inline-block break-words text-sm font-medium text-primary"
+                      >
+                        {selectedProject?.id === record.projectId
+                          ? selectedProject.name
+                          : (assetProjects.find((project) => project.id === record.projectId)
+                              ?.name ?? "Open project")}
+                      </Link>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Material specification</p>
+                      <p className="mt-1 break-words text-sm font-medium">{record.material}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Insulation specification</p>
+                      <p className="mt-1 break-words text-sm font-medium">
+                        {record.insulation || "Not specified"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Description</p>
+                      <p className="mt-1 whitespace-pre-wrap break-words text-sm">
+                        {record.description || "No description entered."}
+                      </p>
+                    </div>
+                  </div>
+
+                  <section aria-labelledby="asset-specifications-heading">
+                    <h3 id="asset-specifications-heading" className="mb-3 font-semibold">
+                      Engineering specifications
+                    </h3>
+                    <dl className="grid gap-3 sm:grid-cols-2">
+                      {[
+                        ["Length", record.specifications.lengthM + " m"],
+                        ["Outer diameter", record.specifications.outerDiameterMm + " mm"],
+                        ["Wall thickness", record.specifications.wallThicknessMm + " mm"],
+                        [
+                          "Design pressure",
+                          record.specifications.designPressureBarg + " bar gauge",
+                        ],
+                        ["Design temperature", record.specifications.designTemperatureC + " °C"],
+                        ["Water depth", record.specifications.waterDepthM + " m"],
+                      ].map(([label, value]) => (
+                        <div key={label} className="rounded-lg border border-border px-4 py-3">
+                          <dt className="text-xs text-muted-foreground">{label}</dt>
+                          <dd className="mt-1 text-sm font-medium">{value}</dd>
+                        </div>
+                      ))}
                     </dl>
-                  </>
-                )
+                  </section>
+                </>
               )}
-              {record && !creating && <RecordMetadata record={record} />}
-            </section>
-          )}
-          {record && revisions && !creating && (
-            <RecordHistory
-              key={`${record.id}-${record.version}`}
-              initial={revisions}
-              path={`${base}/${record.id}/revisions`}
-            />
-          )}
-          {record && canDelete && !creating && (
-            <section className="mt-6 border-t border-border pt-5">
-              <Button variant="outline" onClick={() => setConfirmDelete(true)}>
-                <Trash2 aria-hidden="true" /> Delete asset
-              </Button>
+
+              <RecordMetadata record={record} />
+              {revisions && (
+                <RecordHistory
+                  key={"asset-history-" + record.id + "-" + record.version}
+                  initial={revisions}
+                  path={base + "/" + record.id + "/revisions"}
+                />
+              )}
+            </div>
+            <div className="sticky bottom-0 flex shrink-0 flex-wrap gap-2 border-t border-border bg-background px-6 py-4">
+              {assetSection === "configuration" && canWrite && !editing && (
+                <Button onClick={() => setEditing(true)}>Edit asset</Button>
+              )}
+              {assetSection === "configuration" && (
+                <Button asChild variant="outline">
+                  <Link
+                    to="/app/workspaces/$organisationId/explorer"
+                    params={{ organisationId }}
+                    search={{ id: record.id }}
+                  >
+                    View 3D asset
+                  </Link>
+                </Button>
+              )}
+              {assetSection === "configuration" && canPreparePrediction && (
+                <Button asChild variant="outline">
+                  <Link
+                    to="/app/workspaces/$organisationId/assessments"
+                    params={{ organisationId }}
+                    search={{ mode: "project", projectId: record.projectId, assetId: record.id }}
+                  >
+                    Prepare prediction
+                  </Link>
+                </Button>
+              )}
+              {canDelete && assetSection === "configuration" && !editing && (
+                <Button variant="outline" onClick={() => setConfirmDelete(true)}>
+                  <Trash2 aria-hidden="true" /> Delete asset
+                </Button>
+              )}
+              {assetSection === "configuration" && !editing && (
+                <Button asChild variant="ghost" className="ml-auto">
+                  <Link
+                    to="/app/workspaces/$organisationId/assets"
+                    params={{ organisationId }}
+                    search={{ id: record.id, projectId: record.projectId, section: "scenarios" }}
+                  >
+                    Operating scenarios
+                  </Link>
+                </Button>
+              )}
+              {assetSection === "scenarios" && (
+                <Button asChild variant="outline">
+                  <Link
+                    to="/app/workspaces/$organisationId/assets"
+                    params={{ organisationId }}
+                    search={{
+                      id: record.id,
+                      projectId: record.projectId,
+                      section: "configuration",
+                    }}
+                  >
+                    Asset details
+                  </Link>
+                </Button>
+              )}
+            </div>
+            {canDelete && (
               <Dialog
                 open={confirmDelete}
                 onOpenChange={(open) => !deleting && setConfirmDelete(open)}
@@ -323,29 +484,37 @@ function Assets() {
                         deletePending.current = true;
                         setDeleting(true);
                         setDeleteError("");
+                        let deleted = false;
                         try {
-                          await workspaceRequest(`${base}/${record.id}`, emptyResponse, "DELETE", {
+                          await workspaceRequest(base + "/" + record.id, emptyResponse, "DELETE", {
                             expectedVersion: record.version,
                           });
+                          deleted = true;
                           setConfirmDelete(false);
-                          setNotice("Asset deleted. Revision history is retained.");
+                          feedback.success(
+                            "asset-delete",
+                            "Asset deleted. Revision history is retained.",
+                          );
+                          closeDetails();
                           try {
-                            await navigate({
-                              search: search.projectId ? { projectId: search.projectId } : {},
-                            });
                             await router.invalidate();
                           } catch {
                             feedback.warning(
                               "asset-delete",
-                              "Asset deleted, but the page could not refresh. Reload to view the register.",
+                              "Asset deleted, but the register could not refresh. Reload to view it.",
                             );
                           }
                         } catch (cause) {
-                          setDeleteError(
-                            cause instanceof WorkspaceError
-                              ? cause.message
-                              : "Unable to delete asset.",
-                          );
+                          if (deleted) {
+                            feedback.warning(
+                              "asset-delete",
+                              "Asset deleted, but the register could not refresh. Reload to view it.",
+                            );
+                          } else if (cause instanceof WorkspaceError) {
+                            setDeleteError(cause.message);
+                          } else {
+                            setDeleteError("Unable to delete asset.");
+                          }
                         } finally {
                           deletePending.current = false;
                           setDeleting(false);
@@ -355,7 +524,8 @@ function Assets() {
                       {deleting ? "Deleting…" : "Confirm deletion"}
                     </Button>
                     <Button
-                      variant="ghost"
+                      type="button"
+                      variant="outline"
                       disabled={deleting}
                       onClick={() => setConfirmDelete(false)}
                     >
@@ -364,107 +534,10 @@ function Assets() {
                   </div>
                 </DialogContent>
               </Dialog>
-            </section>
-          )}
-        </>
-      ) : (
-        <>
-          {projects.items.length === 0 ? (
-            <EngineeringEmpty title="Create a project first">
-              Assets belong to a project.{" "}
-              {canWrite ? (
-                <Link
-                  to="/app/workspaces/$organisationId/projects"
-                  params={{ organisationId }}
-                  search={{}}
-                  className="font-medium text-primary underline underline-offset-4"
-                >
-                  Open Projects to create one.
-                </Link>
-              ) : (
-                "A project must be created by your engineering team before assets can be registered."
-              )}
-            </EngineeringEmpty>
-          ) : page.items.length === 0 ? (
-            <EngineeringEmpty title="No pipeline assets yet">
-              {canWrite
-                ? "Register your first pipeline asset with its project, dimensions and design specifications."
-                : "Pipeline assets registered by your engineering team will appear here."}
-            </EngineeringEmpty>
-          ) : (
-            <section
-              className="overflow-hidden rounded-xl border border-border bg-background"
-              aria-label="Pipeline asset register"
-            >
-              <div className="flex items-center justify-between border-b border-border bg-surface-alt px-5 py-3 text-xs text-muted-foreground">
-                <span>Pipeline asset register</span>
-                <span>{page.items.length} on this page</span>
-              </div>
-              <ul className="divide-y divide-border">
-                {page.items.map((asset) => (
-                  <li key={asset.id}>
-                    <Link
-                      to="/app/workspaces/$organisationId/assets"
-                      params={{ organisationId }}
-                      search={{ id: asset.id, projectId: asset.projectId }}
-                      className="flex items-center justify-between gap-4 px-5 py-5 transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
-                    >
-                      <div className="min-w-0">
-                        <p className="break-all font-mono text-xs font-medium text-primary">
-                          {asset.identifier}
-                        </p>
-                        <p className="mt-1 break-words text-sm font-semibold">{asset.name}</p>
-                        <p className="mt-2 text-xs text-muted-foreground">
-                          <span className="capitalize">{asset.assetType.replaceAll("_", " ")}</span>{" "}
-                          · {asset.specifications.lengthM} m · OD{" "}
-                          {asset.specifications.outerDiameterMm} mm
-                        </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          Updated {dateTime(asset.updatedAt)}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-3">
-                        <span className="hidden text-xs text-muted-foreground sm:block">
-                          Rev {asset.version}
-                        </span>
-                        <span className="rounded-md bg-surface-alt px-2 py-1 text-xs capitalize">
-                          {asset.status}
-                        </span>
-                        <ArrowUpRight className="size-4 text-primary" aria-hidden="true" />
-                      </div>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          {page.nextCursor && (
-            <Button asChild variant="outline" className="mt-5">
-              <Link
-                to="/app/workspaces/$organisationId/assets"
-                params={{ organisationId }}
-                search={{
-                  after: page.nextCursor,
-                  ...(search.projectId ? { projectId: search.projectId } : {}),
-                }}
-              >
-                Next page
-              </Link>
-            </Button>
-          )}
-          {search.after && (
-            <Button asChild variant="ghost" className="mt-5">
-              <Link
-                to="/app/workspaces/$organisationId/assets"
-                params={{ organisationId }}
-                search={search.projectId ? { projectId: search.projectId } : {}}
-              >
-                First page
-              </Link>
-            </Button>
-          )}
-        </>
-      )}
+            )}
+          </DialogContent>
+        )}
+      </Dialog>
     </>
   );
 }

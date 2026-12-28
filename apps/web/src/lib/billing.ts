@@ -2,11 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader, setResponseHeader } from "@tanstack/react-start/server";
 import {
   billingPlansSchema,
+  customerSubscriptionSummarySchema,
   currentSubscriptionSchema,
   currentEntitlementsSchema,
   organisationParamsSchema,
-  sandboxBillingSchema,
 } from "@faip/contracts";
+import { getServerWorkspace } from "@/lib/workspaces";
 
 async function readBilling(path: string) {
   setResponseHeader("Cache-Control", "private, no-store");
@@ -26,23 +27,40 @@ async function readBilling(path: string) {
 export const getServerPlans = createServerFn({ method: "GET" }).handler(async () =>
   billingPlansSchema.parse(await readBilling("/plans")),
 );
+export const getServerWorkspaceBillingSummary = createServerFn({ method: "GET" })
+  .validator(organisationParamsSchema)
+  .handler(async ({ data }) =>
+    customerSubscriptionSummarySchema.parse(
+      await readBilling(`/organisations/${data.organisationId}/subscription-summary`),
+    ),
+  );
 export const getServerBilling = createServerFn({ method: "GET" })
   .validator(organisationParamsSchema)
   .handler(async ({ data }) => {
     const root = `/organisations/${data.organisationId}`;
     const [current, plans, entitlements] = await Promise.all([
-      readBilling(`${root}/subscription`),
+      getServerWorkspaceBillingSummary({ data }),
       readBilling("/plans"),
       readBilling(`${root}/entitlements`),
     ]);
     return {
-      current: currentSubscriptionSchema.parse(current),
+      current,
       ...billingPlansSchema.parse(plans),
       entitlements: currentEntitlementsSchema.parse(entitlements),
     };
   });
-export const getServerSandboxBilling = createServerFn({ method: "GET" })
+export const getServerBillingPage = createServerFn({ method: "GET" })
   .validator(organisationParamsSchema)
-  .handler(async ({ data }) =>
-    sandboxBillingSchema.parse(await readBilling(`/organisations/${data.organisationId}/billing`)),
-  );
+  .handler(async ({ data }) => {
+    const [summary, workspace] = await Promise.all([
+      getServerBilling({ data }),
+      getServerWorkspace({ data }),
+    ]);
+    const currentDetails =
+      summary.current.canManage && workspace.organisation.workspaceKind === "company"
+        ? currentSubscriptionSchema.parse(
+            await readBilling(`/organisations/${data.organisationId}/subscription`),
+          )
+        : null;
+    return { ...summary, currentDetails };
+  });

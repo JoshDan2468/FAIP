@@ -50,7 +50,7 @@ export function addAsset(
     ...input,
     id: nextId,
     riskLevel: "Low",
-    lastAssessmentDate: "—",
+    lastAssessmentDate: "Not recorded",
     lastAssessmentScore: 0,
   };
   writeJson(ASSETS_KEY, [asset, ...assets]);
@@ -89,7 +89,7 @@ export function recordQuickAssessment(input: {
     score,
     classification: riskLevelFromScore(score),
     engineer: input.engineer,
-    note: "Quick assessment — demonstration scoring model, not for design use.",
+    note: "Quick assessment: demonstration scoring model, not for design use.",
   };
   const assessments = [record, ...getAssessments()];
   writeJson(ASSESSMENTS_KEY, assessments);

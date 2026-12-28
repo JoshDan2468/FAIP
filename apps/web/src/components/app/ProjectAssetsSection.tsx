@@ -1,12 +1,17 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Plus } from "lucide-react";
-import { pipelineAssetListSchema, type EngineeringProject } from "@faip/contracts";
+import {
+  pipelineAssetListSchema,
+  projectListSchema,
+  type EngineeringProject,
+} from "@faip/contracts";
 import { z } from "zod";
 import { dateTime } from "@/lib/engineering";
 import { workspaceRequest } from "@/lib/workspace-client";
 import { Button } from "@/components/ui/button";
 import { EngineeringEmpty } from "@/components/app/Engineering";
+import { AssetCreateContext } from "@/components/app/AssetCreateContext";
 
 type AssetPage = z.infer<typeof pipelineAssetListSchema>;
 
@@ -14,13 +19,16 @@ export function ProjectAssetsSection({
   organisationId,
   project,
   initialPage,
+  projects,
   canWrite,
 }: {
   organisationId: string;
   project: EngineeringProject;
   initialPage: AssetPage;
+  projects: z.infer<typeof projectListSchema>;
   canWrite: boolean;
 }) {
+  const assetCreate = useContext(AssetCreateContext);
   const [page, setPage] = useState(initialPage);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -69,22 +77,25 @@ export function ProjectAssetsSection({
             Assets registered under this engineering project.
           </p>
         </div>
-        {canWrite && (
-          <Button asChild size="sm">
-            <Link
-              to="/app/workspaces/$organisationId/assets"
-              params={{ organisationId }}
-              search={{ create: true, projectId: project.id }}
-            >
-              <Plus aria-hidden="true" /> Add asset
-            </Link>
+        {canWrite && assetCreate && (
+          <Button
+            size="sm"
+            onClick={(event) =>
+              assetCreate.openAssetCreate({
+                projects,
+                selectedProject: project,
+                trigger: event.currentTarget,
+              })
+            }
+          >
+            <Plus aria-hidden="true" /> Add pipeline asset
           </Button>
         )}
       </div>
 
       {page.items.length === 0 ? (
         <div className="p-4 sm:p-5">
-          <EngineeringEmpty title="No pipeline assets linked yet">
+          <EngineeringEmpty title="No pipeline assets linked yet" icon="pipeline-flow.svg">
             {canWrite
               ? "Add a pipeline asset to keep this project’s engineering records together."
               : "Pipeline assets associated with this project will appear here."}

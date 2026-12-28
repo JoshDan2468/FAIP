@@ -34,7 +34,7 @@ const capabilities = [
     label: "Assessment & reporting",
     status: "Validation required",
     title: "Evidence before conclusions.",
-    body: "Assessment history, scenario comparison and technical reporting form the product direction. Prediction access depends on model-owner engineering validation.",
+    body: "Assessment history, scenario comparison and technical reporting form the product direction. Prediction access depends on engineering validation by the model owner.",
     nodes: ["Scenario context", "Engineering review", "Documented findings"],
     note: "Customer-facing predictions are unavailable while validation is outstanding.",
   },

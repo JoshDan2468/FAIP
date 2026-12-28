@@ -100,5 +100,21 @@ export const getAssets = createServerFn({ method: "GET" })
       ? (projects.items.find((project) => project.id === selectedProjectId) ??
         projectSchema.parse(await read(`${root}/projects/${selectedProjectId}`)))
       : null;
-    return { page, record, revisions, projects, selectedProject };
+    const listedProjectIds = new Set(projects.items.map((project) => project.id));
+    const missingProjectIds = [...new Set(page.items.map((asset) => asset.projectId))].filter(
+      (projectId) => !listedProjectIds.has(projectId),
+    );
+    const associatedProjects = await Promise.all(
+      missingProjectIds.map((projectId) =>
+        read(`${root}/projects/${projectId}`).then((value) => projectSchema.parse(value)),
+      ),
+    );
+    return {
+      page,
+      record,
+      revisions,
+      projects,
+      selectedProject,
+      assetProjects: [...projects.items, ...associatedProjects],
+    };
   });

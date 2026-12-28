@@ -30,7 +30,7 @@ export function AssessmentResults({ assessment }: { assessment: PersistentAssess
       <header>
         <p className="engineering-eyebrow">Saved analysis</p>
         <h3 id="analysis-results-title" className="text-xl font-semibold">
-          Research-model results
+          Research model results
         </h3>
         <p className="mt-2 text-sm text-muted-foreground">
           Completed{" "}
@@ -41,7 +41,7 @@ export function AssessmentResults({ assessment }: { assessment: PersistentAssess
         </p>
       </header>
       <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm leading-6 text-amber-950">
-        Internal demonstration only. These research-model outputs are scientifically unvalidated and
+        Internal demonstration only. These research model outputs are scientifically unvalidated and
         must not be used for operational engineering decisions. Input definitions, units and
         operating ranges remain unapproved.
       </p>
@@ -59,7 +59,7 @@ export function AssessmentResults({ assessment }: { assessment: PersistentAssess
         <TabsContent value="overview" className="space-y-5 pt-4">
           <dl className="grid gap-4 sm:grid-cols-2">
             <Output
-              label="Model-returned hydrate risk"
+              label="Model returned hydrate risk"
               value={output.riskLabel}
               note={`Classification code: ${output.classification}. This is the model's classification, not a verified pipeline condition.`}
             />
@@ -71,7 +71,7 @@ export function AssessmentResults({ assessment }: { assessment: PersistentAssess
             <Output
               label="Hydrate detection flag"
               value={output.hydrateFlag ? "True" : "False"}
-              note="Model-returned flag; not field confirmation."
+              note="Model returned flag. Not field confirmation."
             />
             <Output
               label="Maximum subcooling"
@@ -88,10 +88,10 @@ export function AssessmentResults({ assessment }: { assessment: PersistentAssess
             href={`/app/workspaces/${assessment.organisationId}/reports`}
             className="inline-flex min-h-10 items-center text-sm font-medium text-primary underline underline-offset-4"
           >
-            Open input-review PDF exports
+            Open input review PDF exports
           </a>
           <p className="text-xs text-muted-foreground">
-            Existing exports contain saved input and provenance review only. Prediction-result PDF
+            Existing exports contain saved input and provenance review only. Prediction result PDF
             reporting is not available here.
           </p>
         </TabsContent>
@@ -102,7 +102,7 @@ export function AssessmentResults({ assessment }: { assessment: PersistentAssess
             </h4>
             <p className="mt-1 text-xs text-muted-foreground">
               {trace.length} persisted model samples. Horizontal axis: model time (unit unresolved).
-              Vertical axis: temperature (unit unresolved). Dashed line: model-returned hydrate
+              Vertical axis: temperature (unit unresolved). Dotted line: model returned hydrate
               equilibrium.
             </p>
             <div
@@ -207,7 +207,7 @@ export function AssessmentResults({ assessment }: { assessment: PersistentAssess
             </div>
           </dl>
           <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
-            <li>Research-model outputs are not validated for operational engineering decisions.</li>
+            <li>Research model outputs are not validated for operational engineering decisions.</li>
             <li>
               Input definitions, units, operating ranges and acceptance thresholds remain
               unapproved.
